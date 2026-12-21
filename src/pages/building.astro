@@ -9,6 +9,14 @@ try {
   if (response.ok) built = await response.json();
 } catch {}
 
+// Before anything is published, `npm run dev` previews the real numbers from this Mac.
+if (!built && import.meta.env.DEV) {
+  try {
+    const { execFileSync } = await import('node:child_process');
+    built = JSON.parse(execFileSync('usage-dash', ['export'], { encoding: 'utf8' }));
+  } catch {}
+}
+
 const embed = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 ---
 
