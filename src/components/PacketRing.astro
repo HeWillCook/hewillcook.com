@@ -1,0 +1,146 @@
+---
+// The e1000 transmit ring: the driver adds a packet at the tail, the card sends
+// one from the head. Plays once when it comes into view or its project is picked.
+const SLOTS = 16;
+const CX = 448;
+const CY = 200;
+const OUTER = 124;
+const INNER = 90;
+const waiting = [13, 14, 15, 0];
+
+const point = (radius: number, degrees: number) => {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+  return `${(CX + radius * Math.cos(angle)).toFixed(2)} ${(CY + radius * Math.sin(angle)).toFixed(2)}`;
+};
+
+const slots = Array.from({ length: SLOTS }, (_, i) => {
+  const middle = (i * 360) / SLOTS;
+  const from = middle - 9.85;
+  const to = middle + 9.85;
+  return `M${point(OUTER, from)}A${OUTER} ${OUTER} 0 0 1 ${point(OUTER, to)}L${point(INNER, to)}A${INNER} ${INNER} 0 0 0 ${point(INNER, from)}Z`;
+});
+---
+
+<svg
+  viewBox="0 0 640 400"
+  role="img"
+  aria-label="A ring of 16 slots. My driver adds packets at one end and the network card sends them from the other."
+  data-ring
+>
+  <g data-slots>
+    {slots.map((d, i) => <path class:list={['slot', { waiting: waiting.includes(i) }]} d={d} />)}
+  </g>
+  <g data-moving></g>
+  <path class="tail" data-tail d="M0 -78l7 12h-14z" style={`transform: translate(${CX}px, ${CY}px) rotate(22.5deg)`} />
+  <path class="head" data-head d="M0 -78l7 12h-14z" style={`transform: translate(${CX}px, ${CY}px) rotate(292.5deg)`} />
+  <text class="title" x="40" y="164">Transmit ring</text>
+  <path class="tail" d="M40 212l8-14 8 14z" />
+  <text class="key" x="68" y="213">My driver adds</text>
+  <path class="head" d="M40 249l8-14 8 14z" />
+  <text class="key" x="68" y="250">The card sends</text>
+</svg>
+
+<style>
+  .slot {
+    fill: #222b36;
+  }
+
+  .slot.waiting,
+  .tail {
+    fill: var(--pf-scarlet);
+  }
+
+  .slot.sending,
+  .head {
+    fill: var(--pf-cobalt);
+  }
+
+  .title {
+    font: 600 30px var(--font-display);
+    letter-spacing: -0.02em;
+    fill: var(--pf-chalk);
+  }
+
+  .key {
+    font: 500 21px var(--font-sans);
+    fill: var(--pf-prose);
+  }
+</style>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('[data-ring]')!;
+  const slots = [...svg.querySelectorAll<SVGPathElement>('.slot')];
+  const moving = svg.querySelector('[data-moving]')!;
+  const headMark = svg.querySelector<SVGPathElement>('[data-head]')!;
+  const tailMark = svg.querySelector<SVGPathElement>('[data-tail]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = 'cubic-bezier(.3, 0, .1, 1)';
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  let run = 0;
+
+  function aim(mark: SVGPathElement, slot: number, ms = 0) {
+    mark.style.transition = ms ? `transform ${ms}ms ${ease}` : 'none';
+    mark.style.transform = `translate(448px, 200px) rotate(${slot * 22.5}deg)`;
+  }
+
+  function set(slot: number, state: '' | 'waiting' | 'sending') {
+    slots[slot].classList.remove('waiting', 'sending');
+    if (state) slots[slot].classList.add(state);
+  }
+
+  /** A copy of a slot that can slide in or out of the ring. */
+  function packet(slot: number, state: 'waiting' | 'sending') {
+    const copy = slots[slot].cloneNode() as SVGPathElement;
+    copy.classList.remove('waiting', 'sending');
+    copy.classList.add(state);
+    moving.append(copy);
+    const angle = ((slot * 22.5 - 90) * Math.PI) / 180;
+    return { copy, outside: `translate(${40 * Math.cos(angle)}px, ${40 * Math.sin(angle)}px)` };
+  }
+
+  async function play() {
+    if (reduced.matches) return;
+    const id = ++run;
+    moving.replaceChildren();
+    slots.forEach((_, i) => set(i, [13, 14, 15, 0].includes(i) ? 'waiting' : ''));
+    aim(headMark, 13);
+    aim(tailMark, 17);
+
+    await wait(450);
+    if (id !== run) return;
+    const added = packet(1, 'waiting');
+    await added.copy.animate(
+      [{ transform: added.outside, opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }],
+      { duration: 620, easing: ease },
+    ).finished;
+    if (id !== run) return;
+    set(1, 'waiting');
+    added.copy.remove();
+    aim(tailMark, 18, 260);
+
+    await wait(560);
+    if (id !== run) return;
+    set(13, 'sending');
+    await wait(320);
+    if (id !== run) return;
+    const sent = packet(13, 'sending');
+    set(13, '');
+    aim(headMark, 14, 260);
+    await sent.copy.animate(
+      [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.5 }, { transform: sent.outside, opacity: 0 }],
+      { duration: 620, easing: 'cubic-bezier(.5, 0, .7, 1)' },
+    ).finished;
+    sent.copy.remove();
+  }
+
+  svg.closest('.item')?.addEventListener('shown', play);
+
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      play();
+    },
+    { threshold: 0.7 },
+  ).observe(svg);
+</script>
