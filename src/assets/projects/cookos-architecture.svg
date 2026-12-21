@@ -22,7 +22,7 @@
   <rect width="960" height="3" fill="url(#stripe)"/>
 
   <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">CookOS · The Counter &amp; The Kitchen</text>
-  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">Thin MacBook Air front-end · Always-on Proxmox server back-end · Precision Forge stack</text>
+  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">The Counter runs today · The Kitchen is planned</text>
 
   <!-- Left: The Counter -->
   <rect x="42" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
@@ -53,9 +53,9 @@
   <text x="480" y="310" text-anchor="middle" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">SSH · rsync</text>
 
   <!-- Right: The Kitchen -->
-  <rect x="530" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
+  <rect x="530" y="96" width="388" height="402" rx="12" fill="#14171C" stroke="#4A5464" stroke-width="1.3" stroke-dasharray="6 5"/>
   <rect x="530" y="96" width="388" height="4" rx="2" fill="#4F8DFF"/>
-  <text x="552" y="128" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE KITCHEN · PROXMOX HOST</text>
+  <text x="552" y="128" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE KITCHEN · PLANNED PROXMOX HOST</text>
   <text x="552" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">Always-On Compute &amp; Hosting</text>
 
   <rect x="552" y="172" width="344" height="86" rx="8" fill="#12151A" stroke="#2D343E"/>
