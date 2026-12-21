@@ -77,7 +77,7 @@ while IFS= read -r -d '' file; do
   else
     PUBLISHED=$((PUBLISHED + 1))
   fi
-done < <(find "$SITE_DIR/src/content/writing" -maxdepth 3 -name '*.md' ! -path '*/.obsidian/*' ! -path '*/_templates/*' ! -name 'README.md' -print0)
+done < <(find "$SITE_DIR/writing/posts" -maxdepth 3 -name '*.md' ! -name 'README.md' -print0)
 
 echo "  Posts      $PUBLISHED published ($DRAFTS drafts skipped)"
 

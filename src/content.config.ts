@@ -3,8 +3,8 @@ import { glob } from 'astro/loaders';
 
 const writing = defineCollection({
   loader: glob({
-    pattern: ['**/*.md', '!**/.obsidian/**', '!**/_templates/**', '!**/README.md'],
-    base: './src/content/writing',
+    pattern: ['**/*.md', '!**/README.md'],
+    base: './writing/posts',
   }),
   schema: ({ image }) =>
     z.object({

@@ -14,7 +14,7 @@ Most modern computing setups drift toward the same failure mode: everything live
 
 ## How this site works
 
-Every essay here lives as a plain Markdown folder right inside `src/content/writing/`. When I paste a screenshot or diagram into Obsidian, it lands beside the post and renders identically in Obsidian and on the live site:
+Every essay here lives as a plain Markdown folder right inside `writing/posts/`. When I paste a screenshot or diagram into Obsidian, it lands beside the post and renders identically in Obsidian and on the live site:
 
 ![[terrace-card.png|Precision Forge visual identity — Stepped Steel Terraces and the D3.0 mark]]
 *Embedded directly via Obsidian image syntax (`![[terrace-card.png]]`) and optimized automatically at build time.*

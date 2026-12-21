@@ -24,6 +24,25 @@
   --pf-cyan: #68c7e8;
   --pf-violet: #9b8aff;
 
+  /* Override Obsidian's stock neon RGB palette with refined Precision Forge tones */
+  --color-red-rgb: 232, 68, 56;
+  --color-orange-rgb: 214, 146, 98;
+  --color-yellow-rgb: 209, 178, 108;
+  --color-green-rgb: 112, 184, 142;
+  --color-cyan-rgb: 104, 199, 232;
+  --color-blue-rgb: 155, 180, 206;
+  --color-purple-rgb: 155, 138, 255;
+  --color-pink-rgb: 210, 128, 156;
+
+  --color-red: #e84438;
+  --color-orange: #d69262;
+  --color-yellow: #d1b26c;
+  --color-green: #70b88e;
+  --color-cyan: #68c7e8;
+  --color-blue: #9bb4ce;
+  --color-purple: #9b8aff;
+  --color-pink: #d2809c;
+
   /* Core Obsidian surface mapping */
   --background-primary: var(--pf-soot);
   --background-primary-alt: var(--pf-carbon);
@@ -33,7 +52,7 @@
   --background-modifier-border-hover: #3a4452;
   --background-modifier-border-focus: var(--pf-cobalt);
   --background-modifier-hover: rgba(155, 180, 206, 0.08);
-  --background-modifier-active-hover: rgba(79, 141, 255, 0.14);
+  --background-modifier-active-hover: rgba(155, 180, 206, 0.14);
   --background-modifier-form-field: var(--pf-carbon);
 
   /* Text colors */
@@ -43,7 +62,8 @@
   --text-on-accent: #ffffff;
   --text-accent: var(--pf-cobalt);
   --text-accent-hover: var(--pf-cyan);
-  --text-selection: rgba(79, 141, 255, 0.26);
+  --text-selection: rgba(79, 141, 255, 0.24);
+  --text-highlight-bg: rgba(155, 180, 206, 0.2);
 
   /* Accent (Swiss Scarlet for brand warmth, Cobalt for links/focus) */
   --accent-h: 4;
@@ -104,10 +124,31 @@
   --blockquote-color: var(--pf-steel);
   --blockquote-font-style: italic;
 
-  --tag-background: rgba(79, 141, 255, 0.16);
-  --tag-color: var(--pf-cobalt);
-  --tag-background-hover: rgba(79, 141, 255, 0.24);
+  --tag-background: rgba(155, 180, 206, 0.12);
+  --tag-color: var(--pf-steel);
+  --tag-background-hover: rgba(155, 180, 206, 0.22);
   --tag-radius: 5px;
+
+  /* Callout semantic accents (calm, never oversaturated) */
+  --callout-default: 155, 180, 206;   /* Cool Steel */
+  --callout-info: 155, 180, 206;      /* Cool Steel */
+  --callout-todo: 79, 141, 255;       /* Electric Cobalt */
+  --callout-summary: 104, 199, 232;   /* Frost Cyan */
+  --callout-tip: 104, 199, 232;       /* Frost Cyan */
+  --callout-success: 112, 184, 142;   /* Muted Sage */
+  --callout-question: 155, 138, 255;  /* Muted Violet */
+  --callout-example: 155, 138, 255;   /* Muted Violet */
+  --callout-quote: 141, 151, 166;     /* Ash */
+  --callout-warning: 209, 178, 108;   /* Muted Brass */
+  --callout-fail: 232, 68, 56;        /* Swiss Scarlet */
+  --callout-error: 232, 68, 56;       /* Swiss Scarlet */
+  --callout-bug: 232, 68, 56;         /* Swiss Scarlet */
+  --callout-important: 232, 68, 56;   /* Swiss Scarlet */
+
+  --checkbox-color: var(--pf-cobalt);
+  --checkbox-color-hover: var(--pf-cyan);
+  --checkbox-border-color: var(--pf-ash);
+  --checkbox-border-color-hover: var(--pf-steel);
 
   --hr-color: var(--pf-line);
   --bold-color: var(--pf-chalk);
@@ -150,6 +191,47 @@
 /* Active tab Swiss Scarlet top indicator */
 .theme-dark .workspace-tab-header.is-active {
   box-shadow: inset 0 2px 0 var(--pf-scarlet);
+}
+
+/* Callout cards — neutral Carbon surface, subtle left accent bar, Chalk title */
+.theme-dark .callout {
+  background-color: var(--pf-carbon);
+  border: 1px solid var(--pf-line);
+  border-left: 3px solid rgba(var(--callout-color), 0.85);
+  border-radius: 9px;
+  padding: 12px 16px;
+  margin: 1.25em 0;
+}
+
+.theme-dark .callout-title {
+  color: var(--pf-chalk);
+  font-family: var(--h3-font);
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-dark .callout-icon svg.svg-icon {
+  color: rgb(var(--callout-color));
+}
+
+.theme-dark .callout-fold svg.svg-icon {
+  color: var(--pf-ash);
+}
+
+.theme-dark .callout-content {
+  color: var(--pf-prose);
+  border-top: 1px solid rgba(45, 52, 62, 0.6);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.theme-dark .callout.is-collapsed .callout-content {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 /* H2 bottom divider matching hewillcook.com essays */

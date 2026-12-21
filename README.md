@@ -4,24 +4,28 @@ Personal site and blog for **Will Cook** (`@HeWillCook`), styled with the **Prec
 
 ## Writing in Obsidian
 
-Open `src/content/writing` as an Obsidian vault (it is already pre-configured with the 1:1 Precision Forge CSS theme and image settings).
+Open **`~/Developer/hewillcook/writing`** as an Obsidian vault (already pre-configured with the 1:1 Precision Forge CSS theme and relative image attachments).
+
+- `writing/ideas/` — Essay backlog & raw notes (never published)
+- `writing/drafts/` — Works in progress (never published)
+- `writing/posts/` — Published & staged essays (only this folder builds into the site)
+- `writing/_templates/` — Obsidian templates
+
+### Everyday Workflow
 
 1. Start a new post:
    ```sh
    cook new-post "My Essay Title"
    ```
-   This creates `src/content/writing/my-essay-title/index.md` and opens it in Obsidian.
-2. **Embed images** by pasting or dropping them right into the post in Obsidian. Both standard Markdown (`![Alt](./shot.png)`) and Obsidian wikilinks (`![[shot.png]]` or `![[shot.png|Alt text]]`) are automatically optimized into responsive WebP/PNG assets on build. Add `*Caption text*` on the line right after an image for a centered mono caption.
-3. **Preview locally** anytime:
-   ```sh
-   npm run dev
-   ```
-4. **Publish live** when you flip `draft: false`:
+   Creates `writing/posts/my-essay-title/index.md` and opens it in Obsidian.
+2. **Embed images** by pasting or dropping them right into the note. Both `![Alt](./shot.png)` and Obsidian's `![[shot.png|Alt text]]` optimize into WebP automatically.
+3. **Preview locally:** `npm run dev`
+4. **Publish live** after setting `draft: false`:
    ```sh
    cook publish
    ```
-   (or run **Cook: Publish** from Raycast).
+   (or **Cook: Publish** from Raycast).
 
 ## Hosting & Deployment
 
-See [`deploy/DEPLOY.md`](./deploy/DEPLOY.md) for the domain, email (`will@hewillcook.com`), Oven Caddy + Cloudflare Tunnel, and optional Cloudflare Pages setup.
+See [`deploy/DEPLOY.md`](./deploy/DEPLOY.md) for domain, email (`will@hewillcook.com`), Oven Caddy + Cloudflare Tunnel, and optional Cloudflare Pages setup.

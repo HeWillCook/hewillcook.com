@@ -4,5 +4,5 @@ dist/
 .DS_Store
 .env
 .env.*
-src/content/writing/.obsidian/workspace.json
-src/content/writing/.obsidian/workspace-mobile.json
+writing/.obsidian/workspace.json
+writing/.obsidian/workspace-mobile.json
