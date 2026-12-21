@@ -37,3 +37,18 @@ export function formatDate(date: Date): string {
     timeZone: 'UTC',
   });
 }
+
+/** The first plain paragraph of a post, without Markdown syntax. */
+export function openingParagraph(body: string | undefined): string | undefined {
+  const paragraph = body
+    ?.replace(/```[\s\S]*?```/g, '')
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    // Skip headings, quotes, lists, images and rules.
+    .find((block) => block && !/^([#>\-+|!]|\* |\d+\. |\*\*\*)/.test(block));
+  return paragraph
+    ?.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__|\*|`)(.+?)\1/g, '$2')
+    .replace(/\s+/g, ' ')
+    .replace(/(\w)'(\w)/g, '$1’$2');
+}

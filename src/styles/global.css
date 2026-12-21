@@ -1,3 +1,10 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+
 :root {
   /* Precision Forge · 70 / 20 / 10 Palette */
   --pf-soot: #101215;
@@ -15,13 +22,17 @@
   --pf-cyan: #68c7e8;
   --pf-violet: #9b8aff;
 
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* White text on Scarlet needs this darker step to stay readable. */
+  --pf-scarlet-fill: #d33a2e;
 
-  --container: 840px;
-  --measure: 68ch;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --container: 1128px;
+  /* Not in ch: that unit follows each element's own font, so widths would differ. */
+  --measure: 712px;
   --radius: 10px;
 }
 
@@ -35,6 +46,12 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -64,21 +81,6 @@ button:focus-visible {
   border-radius: 4px;
 }
 
-/* Top 3px Precision Forge hardware stripe */
-.forge-stripe {
-  height: 3px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--pf-scarlet) 0 24%,
-    var(--pf-steel) 24% 58%,
-    var(--pf-cobalt) 58% 76%,
-    var(--pf-cyan) 76% 89%,
-    var(--pf-violet) 89% 100%
-  );
-  flex-shrink: 0;
-}
-
 .wrap {
   width: 100%;
   max-width: var(--container);
@@ -96,8 +98,37 @@ button:focus-visible {
   z-index: 20;
 }
 
+/* 3px Precision Forge hardware stripe */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--pf-scarlet) 0 24%,
+    var(--pf-steel) 24% 58%,
+    var(--pf-cobalt) 58% 76%,
+    var(--pf-cyan) 76% 89%,
+    var(--pf-violet) 89% 100%
+  );
+}
+
+/* On the homepage the ridge does the stripe's job. */
+.site-header.over-hero {
+  position: absolute;
+  width: 100%;
+  background: none;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
+.site-header.over-hero::before {
+  display: none;
+}
+
 .nav-inner {
-  height: 62px;
+  min-height: 74px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -123,23 +154,16 @@ button:focus-visible {
   line-height: 1.1;
 }
 
-.brand-sub {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--pf-steel);
-  display: block;
-}
-
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 20px;
-  font-size: 13.5px;
+  gap: 24px;
+  font-size: 14.5px;
   font-weight: 500;
 }
 
 .nav-links a {
-  color: var(--pf-ash);
+  color: var(--pf-steel);
   padding: 4px 0;
   border-bottom: 2px solid transparent;
 }
@@ -153,65 +177,8 @@ button:focus-visible {
   border-bottom-color: var(--pf-scarlet);
 }
 
-.rss-link {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  padding: 3px 8px !important;
-  border-radius: 6px;
-  border: 1px solid var(--pf-line) !important;
-  background: var(--pf-carbon);
-  color: var(--pf-cyan) !important;
-}
-
-.rss-link:hover {
-  border-color: var(--pf-cyan) !important;
-}
-
 main {
   flex: 1;
-}
-
-/* Hero with C3 Stepped Steel Terraces */
-.hero-band {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--pf-line);
-  background: #0b0d10;
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.92;
-  pointer-events: none;
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 1;
-  padding: 64px 24px 58px;
-}
-
-.hero-title {
-  margin: 0 0 14px;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 44px);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-  max-width: 640px;
-}
-
-.hero-lead {
-  margin: 0 0 24px;
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.62;
-  color: var(--pf-prose);
-  max-width: 58ch;
 }
 
 .hero-actions {
@@ -226,14 +193,14 @@ main {
   align-items: center;
   padding: 9px 16px;
   border-radius: 8px;
-  background: var(--pf-scarlet);
+  background: var(--pf-scarlet-fill);
   color: #ffffff;
   font-weight: 600;
   font-size: 13.5px;
 }
 
 .btn-primary:hover {
-  background: #d8392d;
+  background: #bf3227;
   color: #ffffff;
 }
 
@@ -259,29 +226,13 @@ main {
   padding: 44px 0;
 }
 
-.home-grid {
-  display: grid;
-  grid-template-columns: 1.55fr 0.85fr;
-  gap: 32px;
-  align-items: start;
-}
-
 .section-heading {
-  margin: 0 0 18px;
-  font-size: 12px;
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 600;
-  color: var(--pf-steel);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.section-heading::before {
-  content: '';
-  width: 14px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--pf-scarlet);
+  letter-spacing: -0.02em;
+  color: var(--pf-chalk);
 }
 
 /* Essay list */
@@ -346,60 +297,10 @@ main {
   font-weight: 600;
 }
 
-.tag-Systems { background: rgba(79, 141, 255, 0.16); color: var(--pf-cobalt); }
-.tag-CookOS  { background: rgba(232, 68, 56, 0.16); color: var(--pf-scarlet); }
+.tag-Systems { background: rgba(79, 141, 255, 0.16); color: #78aaff; }
+.tag-CookOS  { background: rgba(232, 68, 56, 0.16); color: #ff7a6f; }
 .tag-Writing { background: rgba(155, 138, 255, 0.16); color: var(--pf-violet); }
 .tag-Notes   { background: rgba(104, 199, 232, 0.16); color: var(--pf-cyan); }
-
-/* In the Kitchen sidebar card */
-.kitchen-card {
-  background: var(--pf-carbon);
-  border: 1px solid var(--pf-line);
-  border-left: 3px solid var(--pf-scarlet);
-  border-radius: var(--radius);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.kitchen-card p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--pf-prose);
-  line-height: 1.58;
-}
-
-.kitchen-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--pf-line);
-}
-
-.kitchen-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  object-fit: cover;
-  border: 1px solid var(--pf-line);
-  flex-shrink: 0;
-}
-
-.kitchen-author-name {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--pf-chalk);
-  line-height: 1.2;
-}
-
-.kitchen-author-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--pf-steel);
-}
 
 /* About page portrait header */
 .about-header {
@@ -450,18 +351,10 @@ main {
   flex-shrink: 0;
 }
 
-.kitchen-links {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--pf-line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
 /* Essay Article Prose (1:1 matched to Obsidian Precision Forge snippet!) */
+/* Reading pages center on the text column. */
 .article-wrap {
+  max-width: calc(var(--measure) + 48px);
   padding: 46px 24px 64px;
 }
 
@@ -665,100 +558,17 @@ main {
 }
 
 /* Projects grid & Flagship showcase */
-.section-header-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.section-header-row .section-heading {
-  margin-bottom: 0;
-}
-
-.section-more {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--pf-steel);
-}
-
-.section-more:hover {
-  color: var(--pf-cyan);
-}
-
-/* Homepage 3-card featured strip */
-.featured-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.featured-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--pf-carbon);
-  border: 1px solid var(--pf-line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  color: inherit;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.featured-card:hover {
-  border-color: var(--pf-cobalt);
-  transform: translateY(-2px);
-  color: inherit;
-}
-
-.featured-thumb {
-  aspect-ratio: 16 / 10;
-  width: 100%;
-  background: #101215;
-  border-bottom: 1px solid var(--pf-line);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.featured-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.featured-body {
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: 1;
-}
-
-.featured-body h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--pf-chalk);
-}
-
-.featured-body p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--pf-ash);
-}
-
 /* Flagship showcase cards (/projects) */
 .flagship-list {
   display: flex;
   flex-direction: column;
   gap: 28px;
   margin-bottom: 48px;
+}
+
+.flagship-card,
+.project-card {
+  scroll-margin-top: 94px;
 }
 
 .flagship-card {
@@ -945,8 +755,9 @@ main {
   border: 1px solid var(--pf-line);
   border-left: 3px solid var(--pf-scarlet);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 24px;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 12px 16px;
 }
 
 .snapshot-item {
@@ -964,7 +775,7 @@ main {
 }
 
 .snapshot-value {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--pf-chalk);
   font-weight: 500;
 }
@@ -998,9 +809,7 @@ main {
 }
 
 @media (max-width: 760px) {
-  .home-grid,
   .project-grid,
-  .featured-strip,
   .flagship-card,
   .also-grid,
   .snapshot-card {
@@ -1010,13 +819,6 @@ main {
     border-right: 0;
     border-bottom: 1px solid var(--pf-line);
   }
-  .hero-inner {
-    padding: 44px 24px 40px;
-  }
-  .nav-links {
-    gap: 13px;
-    font-size: 13px;
-  }
   .colophon,
   .about-header {
     flex-direction: column;
@@ -1024,17 +826,23 @@ main {
   }
 }
 
-/* Keep the whole nav on narrow phones; RSS is also in the footer. */
+/* On phones the nav gets its own row, and scrolls away to leave room to read. */
 @media (max-width: 480px) {
-  .nav-inner .brand-sub,
-  .nav-links .rss-link {
-    display: none;
+  .site-header {
+    position: relative;
   }
-  .brand-name {
-    white-space: nowrap;
+  .nav-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 18px 12px;
   }
   .nav-links {
-    gap: 13px;
-    font-size: 13px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .flagship-card,
+  .project-card {
+    scroll-margin-top: 20px;
   }
 }

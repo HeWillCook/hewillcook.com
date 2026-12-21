@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+// Preload the two fonts visible first, so headings do not reflow while loading.
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import sansFont from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -7,6 +10,8 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
+  /** Lay the header over a full-width hero instead of above the page. */
+  overHero?: boolean;
 }
 
 const {
@@ -15,6 +20,7 @@ const {
   ogImage = '/og-default-1200x630.png',
   ogType = 'website',
   publishedTime,
+  overHero = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -68,30 +74,21 @@ const nav = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 
-    <!-- Typography (Precision Forge: Space Grotesk · Newsreader · Plus Jakarta Sans · JetBrains Mono) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts are served from this site: no third-party requests. -->
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="forge-stripe" aria-hidden="true"></div>
-
-    <header class="site-header">
+    <header class:list={['site-header', { 'over-hero': overHero }]}>
       <div class="wrap nav-inner">
         <a class="brand-link" href="/">
           <img
             src="/hewillcook-mark.svg"
-            alt="HeWillCook mark"
+            alt=""
             width="34"
             height="34"
           />
-          <span>
-            <span class="brand-name">Will Cook</span>
-            <span class="brand-sub">hewillcook.com</span>
-          </span>
+          <span class="brand-name">Will Cook</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary">
@@ -103,7 +100,6 @@ const nav = [
               {item.label}
             </a>
           ))}
-          <a class="rss-link" href="/rss.xml" target="_blank" rel="noopener noreferrer" title="Subscribe via RSS">RSS</a>
         </nav>
       </div>
     </header>

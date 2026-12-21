@@ -1,0 +1,319 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import cookosImg from '../assets/projects/cookos-control-center.png';
+import prentisImg from '../assets/projects/prentis-live.png';
+import pixleImg from '../assets/projects/pixle-porch.png';
+import spreadImg from '../assets/projects/spread-cookout.png';
+import stackcraftImg from '../assets/projects/stackcraft-live.png';
+
+// Every screenshot is 16:10, the same shape as the frame, so nothing is cropped.
+// Keep new ones at 16:10 and at least 1280px wide.
+const projects: {
+  id: string;
+  name: string;
+  blurb: string;
+  image?: ImageMetadata;
+  alt?: string;
+}[] = [
+  {
+    id: 'xv6',
+    name: 'xv6 kernel and e1000 driver',
+    blurb: 'Copy-on-write fork, threads, and a network driver.',
+  },
+  {
+    id: 'cookos',
+    name: 'CookOS',
+    blurb: 'My own Mac utilities, terminal and setup command.',
+    image: cookosImg,
+    alt: 'The CookOS Control Center open under the menu bar, with nine workspaces',
+  },
+  {
+    id: 'prentis',
+    name: 'Prentis',
+    blurb: 'A study workspace with a teacher and visual labs.',
+    image: prentisImg,
+    alt: 'Prentis showing an operating systems lesson beside a worker timeline',
+  },
+  {
+    id: 'pixle',
+    name: 'Pixle',
+    blurb: 'A daily five-minute pixel-art game, judged blind.',
+    image: pixleImg,
+    alt: 'Pixle’s home screen, a pixel-art porch at sunset with an easel',
+  },
+  {
+    id: 'spread',
+    name: 'Spread',
+    blurb: 'One link for RSVPs, the shopping list and the bill.',
+    image: spreadImg,
+    alt: 'Spread’s landing page with an example cookout headcount',
+  },
+  {
+    id: 'security',
+    name: 'Stackcraft',
+    blurb: 'Learn x86 memory safety by breaking a live stack.',
+    image: stackcraftImg,
+    alt: 'A Stackcraft mission with a C editor and a live stack inspector',
+  },
+];
+---
+
+<ul class="work" data-work>
+  <li class="cuff" aria-hidden="true"></li>
+  {
+    projects.map((project, i) => (
+      <li class:list={['item', { on: i === 0 }]}>
+        <a href={`/projects/#${project.id}`}>
+          <span class="text">
+            <h3>{project.name}</h3>
+            <p>{project.blurb}</p>
+          </span>
+          <span class="shot">
+            {project.image ? (
+              <Image
+                src={project.image}
+                alt={project.alt ?? ''}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 1128px) 624px, (min-width: 861px) 56vw, (min-width: 620px) 46vw, calc(100vw - 48px)"
+                quality={90}
+              />
+            ) : (
+              <svg viewBox="0 0 640 400" role="img" aria-label="A packet passes from your program, through the driver’s ring in the xv6 kernel, to the Intel e1000 card">
+                <g fill="#181b20">
+                  <rect x="40" y="36" width="560" height="76" rx="5" />
+                  <rect x="40" y="288" width="560" height="76" rx="5" />
+                </g>
+                <rect x="40" y="148" width="560" height="104" rx="5" fill="#1a2432" />
+                <g class="big">
+                  <text x="64" y="81">Your program</text>
+                  <text x="64" y="194">xv6 kernel</text>
+                  <text x="64" y="333">Intel e1000 card</text>
+                </g>
+                <text class="small" x="64" y="219">transmit ring</text>
+                {Array.from({ length: 8 }, (_, n) => (
+                  <rect x={338 + n * 30} y="181" width="25" height="38" rx="2" fill={n > 1 && n < 5 ? '#e84438' : '#2b3746'} />
+                ))}
+                <path d="M500.5 112V168" stroke="#e84438" stroke-width="2.5" />
+                <path d="M493 166h15l-7.5 10z" fill="#e84438" />
+                <path d="M410.5 226V278" stroke="#4f8dff" stroke-width="2.5" />
+                <path d="M403 276h15l-7.5 10z" fill="#4f8dff" />
+              </svg>
+            )}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .work {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 44px 28px;
+  }
+
+  .item a {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 16px;
+    color: inherit;
+  }
+
+  .text {
+    display: block;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--pf-chalk);
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--pf-ash);
+  }
+
+  .shot {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #0b0d10;
+  }
+
+  /* A line drawn over the edge, so dark and light screenshots end the same way. */
+  .shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(155, 180, 206, 0.2);
+  }
+
+  .shot :global(img),
+  .shot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .big {
+    font: 600 22px var(--font-display);
+    letter-spacing: -0.02em;
+    fill: var(--pf-chalk);
+  }
+
+  .small {
+    font: 500 15px var(--font-sans);
+    fill: var(--pf-steel);
+  }
+
+  .cuff {
+    display: none;
+  }
+
+  /* With a mouse and enough room: a list that drives one large preview. */
+  @media (min-width: 861px) and (hover: hover) {
+    .work {
+      --list: 38%;
+      position: relative;
+      display: block;
+      min-height: calc((min(100vw, var(--container)) - 48px) * 0.58 * 0.625);
+    }
+
+    .item a {
+      display: block;
+      width: var(--list);
+      padding: 11px 0 11px 24px;
+    }
+
+    .item h3 {
+      color: var(--pf-ash);
+      transition: color 140ms;
+    }
+
+    .item.on h3 {
+      color: var(--pf-chalk);
+    }
+
+    .item.on p {
+      color: var(--pf-prose);
+    }
+
+    .shot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 58%;
+      visibility: hidden;
+    }
+
+    /* The new preview fades in over the old one, so the background never shows. */
+    .item.was .shot {
+      visibility: visible;
+      z-index: 1;
+    }
+
+    .item.on .shot {
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .work.live .item.on .shot {
+      animation: reveal 180ms ease-out;
+    }
+
+    /* The split cuff from the logo marks the current project. */
+    .work.live .cuff {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: var(--h);
+      transform: translateY(var(--y));
+      border-radius: 2px;
+      background: linear-gradient(var(--pf-scarlet) 0 72%, transparent 72% 78%, var(--pf-cobalt) 78%);
+    }
+
+    .work.moved .cuff {
+      transition:
+        transform 190ms cubic-bezier(0.3, 0, 0.1, 1),
+        height 190ms cubic-bezier(0.3, 0, 0.1, 1);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work.live .item.on .shot {
+      animation: none;
+    }
+
+    .work.moved .cuff {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const work = document.querySelector<HTMLElement>('[data-work]')!;
+  const items = [...work.querySelectorAll<HTMLElement>('.item')];
+  let current = items[0];
+  let wanted = current;
+
+  function placeCuff() {
+    const text = current.querySelector<HTMLElement>('.text')!;
+    work.style.setProperty('--y', `${text.getBoundingClientRect().top - work.getBoundingClientRect().top + 3}px`);
+    work.style.setProperty('--h', `${text.getBoundingClientRect().height - 6}px`);
+  }
+
+  async function show(item: HTMLElement) {
+    wanted = item;
+    if (item === current) return;
+    // Decode first: switching to a half-ready image is what makes galleries flicker.
+    await item.querySelector('img')?.decode().catch(() => {});
+    if (wanted !== item || item === current) return;
+    for (const other of items) other.classList.remove('was');
+    current.classList.replace('on', 'was');
+    item.classList.add('on');
+    current = item;
+    work.classList.add('moved');
+    placeCuff();
+  }
+
+  for (const item of items) {
+    let timer = 0;
+    // A short pause, so sweeping the mouse down the list does not play every preview.
+    item.querySelector('.text')!.addEventListener('pointerenter', () => {
+      timer = window.setTimeout(() => show(item), 90);
+    });
+    item.querySelector('.text')!.addEventListener('pointerleave', () => clearTimeout(timer));
+    item.addEventListener('focusin', () => show(item));
+  }
+
+  placeCuff();
+  work.classList.add('live');
+  // Covers window resizes and the web font arriving.
+  new ResizeObserver(() => {
+    work.classList.remove('moved');
+    placeCuff();
+  }).observe(work);
+</script>
