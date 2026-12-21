@@ -56,17 +56,23 @@ When your Proxmox **Oven** VM/LXC is ready:
 
 ---
 
-## 4. Deploy Option B — Cloudflare Pages (Instant Launch Before Oven Is Built)
+## 4. Deploy Option B: Cloudflare (in use until Oven is built)
 
-If you want `hewillcook.com` live today before setting up Oven:
+The site is served as static assets by a Cloudflare Worker. `cloudflare.config.ts` sets its name and the `hewillcook.com` and `www` custom domains, which Cloudflare creates DNS records for on deploy.
 
-1. Authenticate once on your Mac:
+1. Sign in once on your Mac:
    ```sh
-   npx wrangler login
+   npx cf auth login
    ```
-2. Deploy in one command:
+2. Publish:
    ```sh
-   cook publish --target cloudflare
+   cook publish
    ```
-3. Attach your `hewillcook.com` custom domain in Cloudflare Pages → Custom Domains.
-4. Optional: put `HEWILLCOOK_DEPLOY_TARGET=cloudflare` in `~/Developer/hewillcook/.env` so plain `cook publish` defaults to Cloudflare until Oven is ready (then flip it to `oven`).
+
+To move to Oven later, set up Option A and remove the custom domains from the Worker.
+
+---
+
+## 5. The Building page
+
+`/building/` needs no redeploy to stay current. `usage-dash` on the Mac pushes aggregate numbers to the `usage-data` branch of this repo about hourly when they change, and the page reads that file in the browser. Which projects may be named is set in two places that must agree: `publish.projects` in `~/.config/usage-dash/config.json` and `PROJECTS` in `src/data/usage.ts`.

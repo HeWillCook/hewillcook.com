@@ -12,5 +12,8 @@
     "@astrojs/rss": "^4.0.12",
     "astro": "^5.7.0",
     "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "cf": "^1.2.0"
   }
 }

@@ -9,7 +9,6 @@ cd "$SITE_DIR"
 #   HEWILLCOOK_DEPLOY_TARGET=oven|cloudflare
 #   HEWILLCOOK_OVEN_HOST=oven
 #   HEWILLCOOK_OVEN_PATH=/var/www/hewillcook
-#   HEWILLCOOK_CF_PROJECT=hewillcook
 if [ -f "$SITE_DIR/.env" ]; then
   set -a
   # shellcheck disable=SC1091
@@ -20,7 +19,6 @@ fi
 TARGET="${HEWILLCOOK_DEPLOY_TARGET:-auto}"
 OVEN_HOST="${HEWILLCOOK_OVEN_HOST:-oven}"
 OVEN_PATH="${HEWILLCOOK_OVEN_PATH:-/var/www/hewillcook}"
-CF_PROJECT="${HEWILLCOOK_CF_PROJECT:-hewillcook}"
 DRY_RUN=0
 DO_COMMIT=0
 
@@ -81,7 +79,7 @@ done < <(find "$SITE_DIR/writing/posts" -maxdepth 3 -name '*.md' ! -name 'README
 
 echo "  Posts      $PUBLISHED published ($DRAFTS drafts skipped)"
 
-if [ ! -d "$SITE_DIR/node_modules" ]; then
+if [ ! -x "$SITE_DIR/node_modules/.bin/cf" ]; then
   echo "  Deps       installing npm packages..."
   npm install --silent
 fi
@@ -115,7 +113,7 @@ if [ "$TARGET" = "auto" ]; then
   if ssh -G "$OVEN_HOST" 2>/dev/null | grep -qiE '^hostname ' && \
      [ "$(ssh -G "$OVEN_HOST" 2>/dev/null | awk '/^hostname /{print $2}')" != "$OVEN_HOST" ]; then
     TARGET="oven"
-  elif [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || [ -f "$HOME/Library/Preferences/.wrangler/config/default.toml" ]; then
+  elif npx --no-install cf auth whoami 2>/dev/null | grep -q '"authenticated": true'; then
     TARGET="cloudflare"
   else
     TARGET="local-only"
@@ -134,11 +132,12 @@ case "$TARGET" in
     fi
     ;;
   cloudflare)
+    # Name, domains and 404 handling come from cloudflare.config.ts.
     if [ "$DRY_RUN" -eq 1 ]; then
-      echo "  Deploy     [dry-run] npx wrangler pages deploy dist --project-name $CF_PROJECT"
+      npx --no-install cf deploy ./dist --dry-run
     else
-      echo "  Deploy     uploading dist/ to Cloudflare Pages ($CF_PROJECT)..."
-      npx --yes wrangler pages deploy "$SITE_DIR/dist" --project-name "$CF_PROJECT"
+      echo "  Deploy     uploading dist/ to Cloudflare..."
+      npx --no-install cf deploy ./dist
       echo "  Live       https://hewillcook.com"
     fi
     ;;
@@ -147,7 +146,7 @@ case "$TARGET" in
     echo "  Build verified locally (no remote deploy target configured yet)."
     echo "  To enable one-command live publishing, configure either:"
     echo "    • Oven (recommended): add 'Host oven' to ~/.ssh/config (see deploy/DEPLOY.md)"
-    echo "    • Cloudflare Pages:   run 'npx wrangler login' once, then 'cook publish --target cloudflare'"
+    echo "    • Cloudflare:         run 'npx cf auth login' once, then 'cook publish'"
     echo "    • Local preview:      cd $SITE_DIR && npm run preview"
     ;;
   *)

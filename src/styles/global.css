@@ -1023,3 +1023,18 @@ main {
     align-items: flex-start;
   }
 }
+
+/* Keep the whole nav on narrow phones; RSS is also in the footer. */
+@media (max-width: 480px) {
+  .nav-inner .brand-sub,
+  .nav-links .rss-link {
+    display: none;
+  }
+  .brand-name {
+    white-space: nowrap;
+  }
+  .nav-links {
+    gap: 13px;
+    font-size: 13px;
+  }
+}
