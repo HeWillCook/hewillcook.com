@@ -26,22 +26,22 @@
 
   /* Override Obsidian's stock neon RGB palette with refined Precision Forge tones */
   --color-red-rgb: 232, 68, 56;
-  --color-orange-rgb: 214, 146, 98;
-  --color-yellow-rgb: 209, 178, 108;
-  --color-green-rgb: 112, 184, 142;
+  --color-orange-rgb: 240, 184, 74;
+  --color-yellow-rgb: 240, 184, 74;
+  --color-green-rgb: 95, 194, 149;
   --color-cyan-rgb: 104, 199, 232;
   --color-blue-rgb: 155, 180, 206;
   --color-purple-rgb: 155, 138, 255;
-  --color-pink-rgb: 210, 128, 156;
+  --color-pink-rgb: 184, 171, 255;
 
   --color-red: #e84438;
-  --color-orange: #d69262;
-  --color-yellow: #d1b26c;
-  --color-green: #70b88e;
+  --color-orange: #f0b84a;
+  --color-yellow: #f0b84a;
+  --color-green: #5fc295;
   --color-cyan: #68c7e8;
   --color-blue: #9bb4ce;
   --color-purple: #9b8aff;
-  --color-pink: #d2809c;
+  --color-pink: #b8abff;
 
   /* Core Obsidian surface mapping */
   --background-primary: var(--pf-soot);
@@ -135,11 +135,11 @@
   --callout-todo: 79, 141, 255;       /* Electric Cobalt */
   --callout-summary: 104, 199, 232;   /* Frost Cyan */
   --callout-tip: 104, 199, 232;       /* Frost Cyan */
-  --callout-success: 112, 184, 142;   /* Muted Sage */
+  --callout-success: 95, 194, 149;    /* Patina */
   --callout-question: 155, 138, 255;  /* Muted Violet */
   --callout-example: 155, 138, 255;   /* Muted Violet */
   --callout-quote: 141, 151, 166;     /* Ash */
-  --callout-warning: 209, 178, 108;   /* Muted Brass */
+  --callout-warning: 240, 184, 74;    /* Brass */
   --callout-fail: 232, 68, 56;        /* Swiss Scarlet */
   --callout-error: 232, 68, 56;       /* Swiss Scarlet */
   --callout-bug: 232, 68, 56;         /* Swiss Scarlet */
