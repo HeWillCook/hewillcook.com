@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import willHeadshot from '../../assets/will-headshot.jpg';
 import {
   formatDate,
   getPublishedPosts,
@@ -67,11 +68,12 @@ const readTime = readingTime(post.body);
     </div>
 
     <aside class="colophon">
-      <img
-        src="/hewillcook-mark.svg"
-        alt="HeWillCook mark"
-        width="44"
-        height="44"
+      <Image
+        src={willHeadshot}
+        alt="Will Cook"
+        width={104}
+        height={104}
+        class="colophon-avatar"
       />
       <div class="colophon-text">
         <strong>Written by Will Cook</strong>, Georgia Tech CS student building

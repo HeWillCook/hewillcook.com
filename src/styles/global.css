@@ -370,6 +370,86 @@ main {
   line-height: 1.58;
 }
 
+.kitchen-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--pf-line);
+}
+
+.kitchen-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--pf-line);
+  flex-shrink: 0;
+}
+
+.kitchen-author-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pf-chalk);
+  line-height: 1.2;
+}
+
+.kitchen-author-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--pf-steel);
+}
+
+/* About page portrait header */
+.about-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--measure);
+  margin-bottom: 30px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--pf-line);
+}
+
+.about-portrait-frame {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-carbon);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
+.about-portrait-frame::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pf-scarlet) 0 72%, var(--pf-cobalt) 72% 100%);
+}
+
+.about-portrait-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.colophon-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--pf-line);
+  flex-shrink: 0;
+}
+
 .kitchen-links {
   display: flex;
   flex-direction: column;
@@ -937,7 +1017,8 @@ main {
     gap: 13px;
     font-size: 13px;
   }
-  .colophon {
+  .colophon,
+  .about-header {
     flex-direction: column;
     align-items: flex-start;
   }

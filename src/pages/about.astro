@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import willHeadshot from '../assets/will-headshot.jpg';
 ---
 
 <BaseLayout
@@ -7,12 +9,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="About Will Cook: Georgia Tech computer science student focusing on systems, architecture, cybersecurity, and CookOS."
 >
   <article class="wrap article-wrap">
-    <header class="article-header">
-      <h1 class="article-title" style="margin-top: 0;">About</h1>
-      <p class="article-desc">
-        Computer science student at Georgia Tech focusing on low-level systems,
-        security, personal infrastructure, and writing clearly in public.
-      </p>
+    <header class="about-header">
+      <div class="about-portrait-frame">
+        <Image
+          src={willHeadshot}
+          alt="Portrait of Will Cook"
+          width={224}
+          height={224}
+        />
+      </div>
+      <div>
+        <h1 class="article-title" style="margin-top: 0;">About</h1>
+        <p class="article-desc">
+          Computer science student at Georgia Tech focusing on low-level systems,
+          security, personal infrastructure, and writing clearly in public.
+        </p>
+      </div>
     </header>
 
     <div class="snapshot-card">

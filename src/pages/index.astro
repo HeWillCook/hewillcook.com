@@ -10,6 +10,7 @@ import {
 import xv6Diagram from '../assets/projects/xv6-architecture.svg';
 import prentisImg from '../assets/projects/prentis-live.png';
 import cookosDiagram from '../assets/projects/cookos-architecture.svg';
+import willHeadshot from '../assets/will-headshot.jpg';
 
 const posts = await getPublishedPosts();
 const recentPosts = posts.slice(0, 5);
@@ -126,6 +127,19 @@ const recentPosts = posts.slice(0, 5);
       <aside>
         <h2 class="section-heading">In the Kitchen</h2>
         <div class="kitchen-card">
+          <div class="kitchen-author">
+            <Image
+              src={willHeadshot}
+              alt="Will Cook"
+              width={96}
+              height={96}
+              class="kitchen-avatar"
+            />
+            <div>
+              <div class="kitchen-author-name">Will Cook</div>
+              <div class="kitchen-author-sub">Georgia Tech CS · Atlanta, GA</div>
+            </div>
+          </div>
           <p>
             <strong>B.S. CS at Georgia Tech</strong> (May 2028, 4.00 GPA),
             concentrating in <em>Systems &amp; Architecture</em> and
