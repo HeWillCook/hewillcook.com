@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101215"/>
+      <stop offset="100%" stop-color="#151b24"/>
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E84438"/>
+      <stop offset="28%" stop-color="#E84438"/>
+      <stop offset="28%" stop-color="#9BB4CE"/>
+      <stop offset="60%" stop-color="#9BB4CE"/>
+      <stop offset="60%" stop-color="#4F8DFF"/>
+      <stop offset="78%" stop-color="#4F8DFF"/>
+      <stop offset="78%" stop-color="#68C7E8"/>
+      <stop offset="90%" stop-color="#68C7E8"/>
+      <stop offset="90%" stop-color="#9B8AFF"/>
+      <stop offset="100%" stop-color="#9B8AFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="3" fill="url(#stripe)"/>
+
+  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">CookOS · The Counter &amp; The Kitchen</text>
+  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">Thin MacBook Air front-end · Always-on Proxmox server back-end · Precision Forge stack</text>
+
+  <!-- Left: The Counter -->
+  <rect x="42" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
+  <rect x="42" y="96" width="388" height="4" rx="2" fill="#E84438"/>
+  <text x="64" y="128" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE COUNTER · MACBOOK AIR</text>
+  <text x="64" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">Quiet, Fast Daily Surface</text>
+
+  <rect x="64" y="172" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <text x="80" y="196" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Native SwiftUI Utilities</text>
+  <text x="80" y="218" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">WorkspaceBar · Control Center · Shortcut HUD · Hyper+V Voice</text>
+
+  <rect x="64" y="252" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <text x="80" y="276" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Precision Forge Terminal Stack</text>
+  <text x="80" y="298" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">AeroSpace · Ghostty · tmux · Neovim · Yazi · Lazygit · btop</text>
+
+  <rect x="64" y="332" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <text x="80" y="356" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">One-Command CLI &amp; Publishing</text>
+  <text x="80" y="378" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">cook setup · cook status · cook new-post · cook publish</text>
+
+  <rect x="64" y="412" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <text x="80" y="436" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">1:1 Obsidian Writing Vault</text>
+  <text x="80" y="458" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Markdown + embedded images → identical Astro output</text>
+
+  <!-- Center Bridge -->
+  <line x1="430" y1="296" x2="530" y2="296" stroke="#4F8DFF" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <rect x="440" y="268" width="80" height="56" rx="8" fill="#181B20" stroke="#4F8DFF"/>
+  <text x="480" y="291" text-anchor="middle" fill="#F1F3F5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">Tailscale</text>
+  <text x="480" y="310" text-anchor="middle" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">SSH · rsync</text>
+
+  <!-- Right: The Kitchen -->
+  <rect x="530" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
+  <rect x="530" y="96" width="388" height="4" rx="2" fill="#4F8DFF"/>
+  <text x="552" y="128" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE KITCHEN · PROXMOX HOST</text>
+  <text x="552" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">Always-On Compute &amp; Hosting</text>
+
+  <rect x="552" y="172" width="344" height="86" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <rect x="552" y="172" width="4" height="86" rx="2" fill="#E84438"/>
+  <text x="570" y="198" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Stove · Ubuntu Dev VM</text>
+  <text x="570" y="220" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Heavy builds, QEMU/kernel labs, long-running</text>
+  <text x="570" y="240" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">tmux sessions &amp; background compute</text>
+
+  <rect x="552" y="274" width="344" height="96" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <rect x="552" y="274" width="4" height="96" rx="2" fill="#68C7E8"/>
+  <text x="570" y="300" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Oven · Public Web Guest</text>
+  <text x="570" y="322" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Caddy static server behind Cloudflare Tunnel</text>
+  <text x="570" y="344" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">hewillcook.com · zero open router ports</text>
+  <text x="570" y="360" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Atomic rsync deploy from Counter via cook publish</text>
+
+  <rect x="552" y="386" width="344" height="92" rx="8" fill="#12151A" stroke="#2D343E"/>
+  <rect x="552" y="386" width="4" height="92" rx="2" fill="#9B8AFF"/>
+  <text x="570" y="412" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Pantry &amp; The Pass</text>
+  <text x="570" y="434" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Centralized media, backups &amp; archives</text>
+  <text x="570" y="456" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">cook status telemetry across hosts &amp; disks</text>
+</svg>

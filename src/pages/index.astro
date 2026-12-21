@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   formatDate,
@@ -6,6 +7,9 @@ import {
   postSlug,
   readingTime,
 } from '../utils/posts';
+import xv6Diagram from '../assets/projects/xv6-architecture.svg';
+import prentisImg from '../assets/projects/prentis-live.png';
+import cookosDiagram from '../assets/projects/cookos-architecture.svg';
 
 const posts = await getPublishedPosts();
 const recentPosts = posts.slice(0, 5);
@@ -21,16 +25,74 @@ const recentPosts = posts.slice(0, 5);
     />
     <div class="wrap hero-inner">
       <h1 class="hero-title">
-        Building personal systems, sharp tools, and software worth keeping.
+        Building personal systems, low-level software, and tools worth keeping.
       </h1>
       <p class="hero-lead">
-        I’m Will Cook — a computer science student at Georgia Tech building
-        CookOS, self-hosted infrastructure, and essays on how I think about
-        systems, tools, and craft.
+        I’m Will Cook, a Georgia Tech computer science student focusing on
+        systems, architecture, and security. Here you’ll find my kernel and
+        infrastructure projects, CookOS, and essays on how I think about
+        software.
       </p>
       <div class="hero-actions">
-        <a class="btn-primary" href="/writing/">Read writing</a>
-        <a class="btn-ghost" href="/projects/">Explore projects</a>
+        <a class="btn-primary" href="/projects/">Explore projects</a>
+        <a class="btn-ghost" href="/writing/">Read writing</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom: 12px;">
+    <div class="wrap">
+      <div class="section-header-row">
+        <h2 class="section-heading">Featured Work</h2>
+        <a class="section-more" href="/projects/">All projects →</a>
+      </div>
+
+      <div class="featured-strip">
+        <a class="featured-card" href="/projects/#xv6">
+          <div class="featured-thumb">
+            <img src={xv6Diagram.src} alt="xv6 kernel and Intel e1000 NIC driver architecture diagram" />
+          </div>
+          <div class="featured-body">
+            <span class="tag-badge tag-Systems" style="align-self: flex-start;">Systems</span>
+            <h3>xv6 Kernel &amp; e1000 Driver</h3>
+            <p>
+              ~20 syscalls, 2,000+ lines of C: COW fork, lazy VM, priority
+              scheduler, clone threads, and a PCI e1000 NIC driver from spec.
+            </p>
+          </div>
+        </a>
+
+        <a class="featured-card" href="/projects/#prentis">
+          <div class="featured-thumb">
+            <Image
+              src={prentisImg}
+              alt="Prentis desktop learning workspace showing the Operating Systems missed wake-ups workbench"
+              widths={[480, 720]}
+            />
+          </div>
+          <div class="featured-body">
+            <span class="tag-badge tag-AI" style="align-self: flex-start;">AI Workspace</span>
+            <h3>Prentis</h3>
+            <p>
+              Desktop study workspace pairing a guided teacher with interactive
+              visual workbenches for systems, math, and technical interviews.
+            </p>
+          </div>
+        </a>
+
+        <a class="featured-card" href="/projects/#cookos">
+          <div class="featured-thumb">
+            <img src={cookosDiagram.src} alt="CookOS Counter and Kitchen computing architecture diagram" />
+          </div>
+          <div class="featured-body">
+            <span class="tag-badge tag-CookOS" style="align-self: flex-start;">CookOS</span>
+            <h3>CookOS</h3>
+            <p>
+              Thin MacBook Air front-end (The Counter) paired with a Proxmox
+              home server (The Kitchen), SwiftUI utilities, and Precision Forge.
+            </p>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -65,19 +127,20 @@ const recentPosts = posts.slice(0, 5);
         <h2 class="section-heading">In the Kitchen</h2>
         <div class="kitchen-card">
           <p>
-            <strong>CookOS</strong> is my personal computing setup: a thin
-            MacBook Air (<em>The Counter</em>) paired with a quiet home server
-            (<em>The Kitchen</em>) for heavy compute, storage, and static web
-            hosting.
+            <strong>B.S. CS at Georgia Tech</strong> (May 2028, 4.00 GPA),
+            concentrating in <em>Systems &amp; Architecture</em> and
+            <em>Cybersecurity</em>.
           </p>
           <p>
-            Everything here is drafted in Obsidian, compiled to plain static
-            HTML, and published straight from the terminal.
+            Every essay here is drafted in Obsidian under a 1:1 Precision Forge
+            theme, compiled to static HTML, and published straight from the
+            terminal.
           </p>
           <div class="kitchen-links">
-            <a href="/projects/">→ Projects &amp; CookOS architecture</a>
-            <a href="/about/">→ About &amp; contact</a>
+            <a href="/about/">→ About &amp; background</a>
             <a href="https://github.com/HeWillCook">→ github.com/HeWillCook</a>
+            <a href="https://linkedin.com/in/hewillcook">→ linkedin.com/in/hewillcook</a>
+            <a href="mailto:will@hewillcook.com">→ will@hewillcook.com</a>
           </div>
         </div>
       </aside>

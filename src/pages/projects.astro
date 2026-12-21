@@ -1,47 +1,397 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import xv6Diagram from '../assets/projects/xv6-architecture.svg';
+import cookosDiagram from '../assets/projects/cookos-architecture.svg';
+import prentisImg from '../assets/projects/prentis-live.png';
+import agentDiagram from '../assets/projects/agent-tooling-architecture.svg';
+import pixleImg from '../assets/projects/pixle-porch.png';
+import spreadImg from '../assets/projects/spread-cookout.png';
+import stackcraftImg from '../assets/projects/stackcraft-live.png';
+import campusfixImg from '../assets/projects/campusfix-showcase.png';
 ---
 
 <BaseLayout
   title="Projects · Will Cook"
-  description="CookOS, personal infrastructure, and software projects built by Will Cook."
+  description="Kernel engineering, CookOS infrastructure, interactive learning tools, security labs, and shipped web and mobile apps built by Will Cook."
 >
   <section class="section">
     <div class="wrap">
       <h1 class="article-title" style="margin-top: 0;">Projects</h1>
-      <p class="article-desc" style="margin-bottom: 32px; max-width: 60ch;">
-        Tools and infrastructure I build for my own daily workflow — kept
-        simple, fast, and under my own control.
+      <p class="article-desc" style="margin-bottom: 34px; max-width: 62ch;">
+        Low-level systems work, personal infrastructure, verification-first AI
+        tooling, and shipped applications.
       </p>
 
-      <div class="project-grid">
-        <article class="project-card">
-          <div class="post-meta">
-            <span class="tag-badge tag-CookOS">CookOS</span>
-            <span>Active</span>
+      <h2 class="section-heading">Flagship Work</h2>
+
+      <div class="flagship-list">
+        <!-- 1. xv6 Kernel & e1000 NIC Driver -->
+        <article class="flagship-card" id="xv6">
+          <div class="flagship-media">
+            <img
+              src={xv6Diagram.src}
+              alt="Architecture diagram of Will Cook's xv6 x86 kernel extensions and Intel e1000 NIC driver"
+            />
           </div>
-          <h2>CookOS</h2>
-          <p>
-            A thin-laptop, always-on-server computing architecture: MacBook Air
-            (<em>The Counter</em>) running AeroSpace, Ghostty, tmux, and native
-            SwiftUI utilities, paired with a Proxmox home server (<em>The
-            Kitchen</em>) for heavy compute, storage, and public web hosting.
-          </p>
-          <div class="post-meta">
-            <a href="https://github.com/HeWillCook/cookos">github.com/HeWillCook/cookos →</a>
+          <div class="flagship-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-Systems">Systems</span>
+              <span>Solo · CS 3210</span>
+            </div>
+            <h2>xv6 Kernel &amp; Intel e1000 Driver</h2>
+            <p class="flagship-summary">
+              Solo-implemented ~20 system calls and 2,000+ lines of C extending
+              the xv6 x86 teaching kernel across scheduling, virtual memory,
+              concurrency, and PCI networking.
+            </p>
+            <ul class="flagship-bullets">
+              <li>
+                Built an Intel e1000 NIC driver from the hardware manual (BAR0
+                MMIO registers, DMA TX/RX descriptor rings, interrupts) and an
+                <code>lspci</code> bus enumeration syscall; verified live
+                packet exchange between two QEMU instances with
+                <code>tcpdump</code>.
+              </li>
+              <li>
+                Implemented copy-on-write <code>fork</code> with per-page
+                refcounts, lazy allocation backed by a shared zero page, FIFO/RR
+                priority scheduling, and kernel <code>clone</code> with
+                user-space threads, spinlocks, and mutexes.
+              </li>
+              <li>
+                Root-caused kernel panics and race conditions below userspace by
+                attaching GDB directly to QEMU.
+              </li>
+            </ul>
+            <div class="tech-row">
+              <span class="tech-pill">C</span>
+              <span class="tech-pill">x86</span>
+              <span class="tech-pill">QEMU</span>
+              <span class="tech-pill">GDB</span>
+              <span class="tech-pill">PCI / MMIO / DMA</span>
+              <span class="tech-pill">tcpdump</span>
+            </div>
           </div>
         </article>
 
-        <article class="project-card">
-          <div class="post-meta">
-            <span class="tag-badge tag-Systems">Systems</span>
-            <span>Active</span>
+        <!-- 2. CookOS -->
+        <article class="flagship-card" id="cookos">
+          <div class="flagship-media">
+            <img
+              src={cookosDiagram.src}
+              alt="CookOS architecture diagram connecting The Counter MacBook Air to The Kitchen Proxmox host"
+            />
           </div>
-          <h2>hewillcook.com</h2>
+          <div class="flagship-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-CookOS">CookOS</span>
+              <span>Active · Personal Infrastructure</span>
+            </div>
+            <h2>CookOS</h2>
+            <p class="flagship-summary">
+              A thin-laptop, always-on-server computing architecture: keeping my
+              MacBook Air (<em>The Counter</em>) light while offloading heavy
+              compute, storage, and static web hosting to a Proxmox host
+              (<em>The Kitchen</em>).
+            </p>
+            <ul class="flagship-bullets">
+              <li>
+                Native SwiftUI macOS menu bar utilities: workspace switcher,
+                Control Center, floating Shortcut HUD, pane outline, and a
+                <code>Hyper+V</code> push-to-talk audio recorder.
+              </li>
+              <li>
+                Unified Precision Forge aesthetic across Ghostty, tmux, Neovim,
+                Yazi, Lazygit, btop, Starship, Obsidian, and this site.
+              </li>
+              <li>
+                One-command CLI (<code>cook setup</code>,
+                <code>cook status</code>, <code>cook new-post</code>,
+                <code>cook publish</code>) for reproducible config linking and
+                static site publishing.
+              </li>
+            </ul>
+            <div class="tech-row">
+              <span class="tech-pill">Swift / SwiftUI</span>
+              <span class="tech-pill">POSIX sh</span>
+              <span class="tech-pill">AeroSpace</span>
+              <span class="tech-pill">tmux</span>
+              <span class="tech-pill">Caddy</span>
+              <span class="tech-pill">Tailscale</span>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/HeWillCook/cookos">github.com/HeWillCook/cookos →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Prentis -->
+        <article class="flagship-card" id="prentis">
+          <div class="flagship-media">
+            <Image
+              src={prentisImg}
+              alt="Prentis desktop learning workspace showing the Operating Systems missed wake-ups interactive workbench"
+              widths={[640, 1024]}
+            />
+          </div>
+          <div class="flagship-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-AI">AI Workspace</span>
+              <span>Active · macOS Desktop App</span>
+            </div>
+            <h2>Prentis</h2>
+            <p class="flagship-summary">
+              A local-first desktop learning workspace where you plan a study
+              path with an AI teacher and work inside interactive visual
+              workbenches instead of passive chat walls.
+            </p>
+            <ul class="flagship-bullets">
+              <li>
+                Interactive side-by-side workbenches for systems diagrams (like
+                OS missed wake-up timelines), live math plots, guided checks,
+                and timed technical interview mock rounds.
+              </li>
+              <li>
+                Supports folder-backed subjects, multi-provider headless
+                harnesses (Antigravity, Claude Code, Codex), and out-of-quota
+                model switching without losing study state.
+              </li>
+              <li>
+                Built with Tauri, React, and TypeScript with strict architecture
+                boundary checks and automated unit and native tests.
+              </li>
+            </ul>
+            <div class="tech-row">
+              <span class="tech-pill">Tauri</span>
+              <span class="tech-pill">TypeScript</span>
+              <span class="tech-pill">React</span>
+              <span class="tech-pill">Rust</span>
+              <span class="tech-pill">Vitest</span>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/HeWillCook/prentis">github.com/HeWillCook/prentis →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. AI Agent Tooling -->
+        <article class="flagship-card" id="agent-tooling">
+          <div class="flagship-media">
+            <img
+              src={agentDiagram.src}
+              alt="Architecture diagram of Apply unattended internship pipeline and usage-dash local telemetry"
+            />
+          </div>
+          <div class="flagship-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-AI">AI Systems</span>
+              <span>Automation &amp; Telemetry</span>
+            </div>
+            <h2>Verification-First AI Agent Tooling</h2>
+            <p class="flagship-summary">
+              Tools built around a practical thesis: coding agents are only as
+              reliable as the guardrails, telemetry, and automated checks around
+              them. Agents wrote much of the boilerplate; I designed the
+              architecture, contracts, and verification gates.
+            </p>
+            <ul class="flagship-bullets">
+              <li>
+                <strong><code>apply</code>:</strong> unattended daily agent
+                pipeline sweeping ATS APIs with prompt-injection guardrails for
+                untrusted web pages, fuzzy deduplication, Cloudflare Access JWT
+                auth, and a 103-test validator gate that reverts failed runs
+                rather than publishing bad data.
+              </li>
+              <li>
+                <strong><code>usage-dash</code>:</strong> open-source local
+                Bun/TypeScript/SQLite cockpit ingesting Claude Code, Codex, and
+                OpenCode session logs, estimating empirical rate-limit caps, and
+                requesting routing advice under a strict JSON contract with
+                timeouts, repair, and stale fallback.
+              </li>
+            </ul>
+            <div class="tech-row">
+              <span class="tech-pill">TypeScript</span>
+              <span class="tech-pill">Bun / Node.js</span>
+              <span class="tech-pill">SQLite</span>
+              <span class="tech-pill">Cloudflare Access</span>
+              <span class="tech-pill">MCP</span>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/HeWillCook/ai-usage-dashboard">github.com/HeWillCook/ai-usage-dashboard →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="section-heading">Shipped Apps &amp; Security Work</h2>
+
+      <div class="project-grid">
+        <!-- 5. Pixle -->
+        <article class="project-card" id="pixle">
+          <div class="project-thumb">
+            <Image
+              src={pixleImg}
+              alt="Pixle sunset porch home screen drawn in pixel art with daily leaderboard and painting easel"
+              widths={[480, 860]}
+            />
+          </div>
+          <div class="project-card-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-App">Live Game</span>
+              <span>Multiplayer &amp; Daily</span>
+            </div>
+            <h2>Pixle</h2>
+            <p>
+              A daily 5-minute 32×32 pixel-art challenge judged blind by Claude
+              Haiku, complete with medals, personal galleries, and a live co-op
+              Party canvas where friends paint together while Haiku guesses in
+              real time.
+            </p>
+            <div class="tech-row">
+              <span class="tech-pill">TypeScript</span>
+              <span class="tech-pill">Canvas</span>
+              <span class="tech-pill">Claude Haiku</span>
+              <span class="tech-pill">Real-Time</span>
+            </div>
+            <div class="card-links">
+              <a href="https://pixle.app.space">pixle.app.space →</a>
+              <a href="https://github.com/HeWillCook/pixle">GitHub →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Spread -->
+        <article class="project-card" id="spread">
+          <div class="project-thumb">
+            <Image
+              src={spreadImg}
+              alt="Spread desktop landing page showing a Saturday cookout RSVP headcount and shopping list"
+              widths={[480, 860]}
+            />
+          </div>
+          <div class="project-card-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-App">Live Web App</span>
+              <span>Full-Stack · Solo</span>
+            </div>
+            <h2>Spread</h2>
+            <p>
+              Phone-first event planner: guests RSVP from a single link with no
+              account, and the headcount scales a menu drawn from a 29-dish
+              recipe box, a shopping list rounded to whole store packs, and a
+              fair split with prefilled Venmo links.
+            </p>
+            <div class="tech-row">
+              <span class="tech-pill">Next.js</span>
+              <span class="tech-pill">Postgres / Drizzle</span>
+              <span class="tech-pill">Better Auth</span>
+              <span class="tech-pill">Vitest &amp; Playwright</span>
+            </div>
+            <div class="card-links">
+              <a href="https://spreadparty.vercel.app">spreadparty.vercel.app →</a>
+              <a href="https://github.com/HeWillCook/spread">GitHub →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Security Labs & Stackcraft -->
+        <article class="project-card" id="security">
+          <div class="project-thumb">
+            <Image
+              src={stackcraftImg}
+              alt="Stackcraft browser-local x86 memory safety game showing C editor and live 32-bit stack inspector"
+              widths={[480, 860]}
+            />
+          </div>
+          <div class="project-card-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-Security">Security</span>
+              <span>CS 3235 + Open Source</span>
+            </div>
+            <h2>Security Labs &amp; Stackcraft</h2>
+            <p>
+              Offensive and systems security labs in CS 3235 (x86 ROP chains
+              bypassing DEP/ASLR, SHA-256 length extension, MD5 collisions,
+              padding-oracle and RSA forgery, DNS/TLS socket attacks, and
+              SQLi/XSS/CSRF) paired with <strong>Stackcraft</strong>, a
+              12-mission browser-local x86 memory-safety simulator.
+            </p>
+            <div class="tech-row">
+              <span class="tech-pill">x86 Assembly</span>
+              <span class="tech-pill">C &amp; Python</span>
+              <span class="tech-pill">Wireshark / tcpdump</span>
+              <span class="tech-pill">React / Vite</span>
+            </div>
+            <div class="card-links">
+              <a href="https://github.com/HeWillCook/app-sec-game">github.com/HeWillCook/app-sec-game →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. CampusFix -->
+        <article class="project-card" id="campusfix">
+          <div class="project-thumb">
+            <Image
+              src={campusfixImg}
+              alt="CampusFix Android app screens showing Issue Feed with update history, Analytics charts, and Staff Dashboard"
+              widths={[480, 860]}
+            />
+          </div>
+          <div class="project-card-body">
+            <div class="post-meta">
+              <span class="tag-badge tag-App">Android</span>
+              <span>5-Person Team · CS 2340</span>
+            </div>
+            <h2>CampusFix</h2>
+            <p>
+              Contributed 27 pull requests to a 15,000+ line Android campus
+              issue-reporting app across Jira-tracked sprints: Firestore
+              persistence, role-based staff permissions, issue history, JUnit
+              tests, and a SonarQube GitHub Action resolving 30+ code-quality
+              and security findings (including moving exposed API keys into
+              secrets).
+            </p>
+            <div class="tech-row">
+              <span class="tech-pill">Java</span>
+              <span class="tech-pill">Android MVVM</span>
+              <span class="tech-pill">Firestore</span>
+              <span class="tech-pill">JUnit</span>
+              <span class="tech-pill">SonarQube CI</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="section-heading">Also Shipped</h2>
+      <div class="also-grid">
+        <article class="also-card">
+          <div class="post-meta">
+            <span class="tag-badge tag-App">Live · 20+ Users</span>
+            <span>Co-Developed</span>
+          </div>
+          <h3>RUF.house</h3>
           <p>
-            This site — static HTML built with Astro and the Precision Forge
-            design system, authored directly in Obsidian with 1:1 visual parity
-            and deployed in one command to <em>Oven</em>.
+            Real-time check-in platform used by 20+ students at a shared campus
+            study space, with Supabase authentication, protected routes, live
+            presence, and automatic check-out notifications.
+          </p>
+          <div class="post-meta">
+            <a href="https://ruf.house">ruf.house →</a>
+          </div>
+        </article>
+
+        <article class="also-card">
+          <div class="post-meta">
+            <span class="tag-badge tag-CookOS">Static Site</span>
+            <span>Precision Forge</span>
+          </div>
+          <h3>hewillcook.com</h3>
+          <p>
+            This site: static HTML built with Astro, authored in Obsidian with
+            1:1 visual parity and automatic image optimization, and published in
+            one command to <em>Oven</em>.
           </p>
           <div class="post-meta">
             <a href="/writing/welcome-to-the-kitchen/">Read how it’s built →</a>

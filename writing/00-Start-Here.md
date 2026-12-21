@@ -4,10 +4,10 @@ This folder (`~/Developer/hewillcook/writing`) is your writing workspace for **h
 
 ## Folder Structure
 
-- **`ideas/`** — Scratchpads, essay seeds, reading notes, outlines. *Never published.*
-- **`drafts/`** — Works in progress before they’re ready to go live. *Never published.*
-- **`posts/`** — Published (and staged) blog posts. **Only this folder builds onto hewillcook.com.** Each post lives in its own subfolder (`posts/my-essay/index.md`) so screenshots and diagrams stay right beside the essay.
-- **`_templates/`** — Obsidian note templates (`New Essay.md`). *Never published.*
+- **`ideas/`**: Scratchpads, essay seeds, reading notes, outlines. *Never published.*
+- **`drafts/`**: Works in progress before they’re ready to go live. *Never published.*
+- **`posts/`**: Published (and staged) blog posts. **Only this folder builds onto hewillcook.com.** Each post lives in its own subfolder (`posts/my-essay/index.md`) so screenshots and diagrams stay right beside the essay.
+- **`_templates/`**: Obsidian note templates (`New Essay.md`). *Never published.*
 
 ## Daily Workflow
 

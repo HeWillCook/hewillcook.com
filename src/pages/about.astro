@@ -4,42 +4,114 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="About · Will Cook"
-  description="About Will Cook — Georgia Tech CS student, builder of CookOS, and writer at hewillcook.com."
+  description="About Will Cook: Georgia Tech computer science student focusing on systems, architecture, cybersecurity, and CookOS."
 >
   <article class="wrap article-wrap">
     <header class="article-header">
       <h1 class="article-title" style="margin-top: 0;">About</h1>
       <p class="article-desc">
-        Computer science student at Georgia Tech. Building CookOS, self-hosted
-        systems, and long-form writing on technology and craft.
+        Computer science student at Georgia Tech focusing on low-level systems,
+        security, personal infrastructure, and writing clearly in public.
       </p>
     </header>
 
+    <div class="snapshot-card">
+      <div class="snapshot-item">
+        <span class="snapshot-label">Education</span>
+        <span class="snapshot-value">Georgia Institute of Technology · B.S. CS (May 2028)</span>
+      </div>
+      <div class="snapshot-item">
+        <span class="snapshot-label">Standing</span>
+        <span class="snapshot-value">4.00 / 4.00 GPA · Faculty Honors every semester</span>
+      </div>
+      <div class="snapshot-item">
+        <span class="snapshot-label">Threads</span>
+        <span class="snapshot-value">Systems &amp; Architecture · Cybersecurity</span>
+      </div>
+      <div class="snapshot-item">
+        <span class="snapshot-label">Location</span>
+        <span class="snapshot-value">Atlanta, GA</span>
+      </div>
+    </div>
+
     <div class="prose">
       <p>
-        I’m <strong>Will Cook</strong>. I like owning my own stack — keeping my
-        laptop quiet and lightweight while offloading heavy compute, storage,
-        and public services to a dedicated machine I understand end to end.
+        I came to Georgia Tech on the usual path for an aspiring machine
+        learning student. Then I ran into assembly and C in Operating Systems
+        and Information Security, and the low level gripped me. Since then I
+        have spent my time learning how kernels, virtual memory, concurrency,
+        device drivers, and security boundaries actually behave underneath the
+        abstractions.
       </p>
       <p>
-        This site is where I share what I’m building, what I’m learning, and how
-        I think about software. Most posts start as working notes in Obsidian
-        and land here once the ideas hold up under scrutiny.
+        Debugging below userspace is where I feel most at home. Writing an Intel
+        e1000 network driver from the hardware manual taught me how much a
+        single keyword like <code>volatile</code> matters, and breaking
+        vulnerable binaries and protocols in CS 3235 changed how I think about
+        writing defensive code of my own.
+      </p>
+      <p>
+        Outside of class, I build <strong>CookOS</strong> (keeping my laptop
+        lightweight while offloading heavy compute and hosting to a server I
+        understand end to end) and experiment with disciplined AI tooling:
+        treating external data as untrusted input, gating outputs behind
+        automated validators, and using separate model families to review
+        changes.
       </p>
 
-      <h2>Get in touch</h2>
+      <h2>Technical Focus</h2>
+      <ul>
+        <li>
+          <strong>Languages:</strong> C, x86 Assembly, Python, Java, TypeScript,
+          SQL
+        </li>
+        <li>
+          <strong>Systems &amp; Security:</strong> virtual memory, scheduling,
+          concurrency, PCI/MMIO/DMA device drivers, GDB, QEMU,
+          <code>tcpdump</code>, Wireshark, binary exploitation (ROP/DEP/ASLR),
+          cryptanalysis, web security
+        </li>
+        <li>
+          <strong>Web, Data &amp; Tooling:</strong> Next.js, React, Astro,
+          Postgres (Drizzle ORM, Neon), SQLite, Supabase, Firestore, Android,
+          Linux, Git, GitHub Actions, JUnit, Vitest, Playwright, SonarQube
+        </li>
+      </ul>
+
+      <h2>Leadership &amp; Community</h2>
+      <ul>
+        <li>
+          <strong>Camp All American (Summers 2023 to 2026):</strong> Progressed
+          from counselor to team leader managing up to 20 staff. ACCT Level 1
+          certified (40 hours of technical training), training counselors in
+          belaying, equipment inspection, and risk management, and serving as
+          the ropes-course technical point of contact for 80 to 100 staff.
+        </li>
+        <li>
+          <strong>Theta Xi Fraternity (Jan 2025 to Present):</strong> Chaplain
+          and Inventory Chair. Present weekly to a 100+ member chapter, lead a
+          20-member committee, and built a Google AppSheet inventory system
+          tracking 30+ chapter assets with automated low-stock alerts.
+        </li>
+      </ul>
+
+      <h2>Get in Touch</h2>
       <ul>
         <li>
           <strong>Direct:</strong>
           <a href="mailto:will@hewillcook.com">will@hewillcook.com</a>
         </li>
         <li>
-          <strong>General &amp; inquiries:</strong>
+          <strong>Public inquiries:</strong>
           <a href="mailto:hello@hewillcook.com">hello@hewillcook.com</a>
         </li>
         <li>
           <strong>GitHub:</strong>
           <a href="https://github.com/HeWillCook" rel="me">github.com/HeWillCook</a>
+        </li>
+        <li>
+          <strong>LinkedIn:</strong>
+          <a href="https://linkedin.com/in/hewillcook" rel="me">linkedin.com/in/hewillcook</a>
         </li>
         <li>
           <strong>RSS:</strong>
@@ -51,9 +123,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>
         Set in <strong>Space Grotesk</strong>, <strong>Newsreader</strong>,
         <strong>Plus Jakarta Sans</strong>, and <strong>JetBrains Mono</strong>
-        on the Precision Forge palette. Compiled to static HTML with Astro,
-        written in Obsidian, and served with zero trackers or client-side
-        JavaScript bloat.
+        on the Precision Forge palette. Drafted in Obsidian, compiled to static
+        HTML with Astro, and built to run cleanly on <em>Oven</em> with zero
+        trackers or client-side bloat.
       </p>
     </div>
   </article>

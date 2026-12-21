@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101215"/>
+      <stop offset="100%" stop-color="#151a22"/>
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E84438"/>
+      <stop offset="28%" stop-color="#E84438"/>
+      <stop offset="28%" stop-color="#9BB4CE"/>
+      <stop offset="60%" stop-color="#9BB4CE"/>
+      <stop offset="60%" stop-color="#4F8DFF"/>
+      <stop offset="78%" stop-color="#4F8DFF"/>
+      <stop offset="78%" stop-color="#68C7E8"/>
+      <stop offset="90%" stop-color="#68C7E8"/>
+      <stop offset="90%" stop-color="#9B8AFF"/>
+      <stop offset="100%" stop-color="#9B8AFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="3" fill="url(#stripe)"/>
+
+  <!-- Header -->
+  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">xv6 x86 Kernel &amp; Intel e1000 NIC Driver</text>
+  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">~20 syscalls · 2,000+ lines of C · QEMU / GDB · tcpdump verified</text>
+
+  <!-- User Space Band -->
+  <rect x="42" y="92" width="876" height="66" rx="10" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
+  <rect x="42" y="92" width="4" height="66" rx="2" fill="#9BB4CE"/>
+  <text x="62" y="118" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">USERSPACE · RING 3</text>
+  <text x="62" y="140" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5">User threads (clone) · Spinlocks &amp; mutexes · lspci bus scan · Concurrency test programs</text>
+  <rect x="758" y="109" width="140" height="30" rx="6" fill="#232830" stroke="#4F8DFF" stroke-opacity="0.5"/>
+  <text x="828" y="128" text-anchor="middle" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">int 0x40 syscalls</text>
+
+  <!-- Kernel Space Container -->
+  <rect x="42" y="182" width="876" height="196" rx="10" fill="#14181F" stroke="#2D343E" stroke-width="1.2"/>
+  <text x="62" y="208" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">KERNEL SPACE · RING 0</text>
+
+  <!-- 3 Subsystem Cards -->
+  <rect x="62" y="224" width="264" height="134" rx="8" fill="#181B20" stroke="#2D343E"/>
+  <rect x="62" y="224" width="264" height="3" rx="1.5" fill="#E84438"/>
+  <text x="80" y="252" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Scheduling &amp; Threads</text>
+  <text x="80" y="278" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• FIFO / RR priority queues</text>
+  <text x="80" y="300" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• Runtime policy &amp; prio syscall</text>
+  <text x="80" y="322" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• clone() shared address space</text>
+  <text x="80" y="344" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Kernel spinlocks throughout</text>
+
+  <rect x="348" y="224" width="264" height="134" rx="8" fill="#181B20" stroke="#2D343E"/>
+  <rect x="348" y="224" width="264" height="3" rx="1.5" fill="#4F8DFF"/>
+  <text x="366" y="252" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Virtual Memory</text>
+  <text x="366" y="278" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• Copy-on-write fork()</text>
+  <text x="366" y="300" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• Per-page reference counts</text>
+  <text x="366" y="322" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• Lazy shared read-only zero page</text>
+  <text x="366" y="344" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Deferred page-fault allocation</text>
+
+  <rect x="634" y="224" width="264" height="134" rx="8" fill="#181B20" stroke="#2D343E"/>
+  <rect x="634" y="224" width="264" height="3" rx="1.5" fill="#68C7E8"/>
+  <text x="652" y="252" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">PCI &amp; e1000 Driver</text>
+  <text x="652" y="278" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• lspci vendor/device bus scan</text>
+  <text x="652" y="300" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• BAR0 MMIO volatile registers</text>
+  <text x="652" y="322" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">• DMA TX/RX descriptor rings</text>
+  <text x="652" y="344" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• IRQ handling from spec</text>
+
+  <!-- Connectors -->
+  <line x1="480" y1="158" x2="480" y2="182" stroke="#4F8DFF" stroke-width="2"/>
+  <line x1="766" y1="358" x2="766" y2="404" stroke="#68C7E8" stroke-width="2"/>
+  <line x1="194" y1="358" x2="194" y2="404" stroke="#9B8AFF" stroke-width="2"/>
+
+  <!-- Hardware & Verification Row -->
+  <rect x="42" y="404" width="424" height="96" rx="10" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
+  <rect x="42" y="404" width="4" height="96" rx="2" fill="#9B8AFF"/>
+  <text x="62" y="432" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">DEBUGGING &amp; VERIFICATION</text>
+  <text x="62" y="456" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">GDB Attached to QEMU</text>
+  <text x="62" y="480" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">Root-causing kernel panics, page faults, and races</text>
+
+  <rect x="494" y="404" width="424" height="96" rx="10" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
+  <rect x="494" y="404" width="4" height="96" rx="2" fill="#68C7E8"/>
+  <text x="514" y="432" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">EMULATED HARDWARE &amp; PACKET TRACE</text>
+  <text x="514" y="456" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Two xv6 Instances ↔ tcpdump / pcap</text>
+  <text x="514" y="480" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">Verified live Ethernet frame TX/RX across QEMU e1000</text>
+</svg>

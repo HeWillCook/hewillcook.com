@@ -8,7 +8,7 @@ draft: false
 
 Most modern computing setups drift toward the same failure mode: everything lives on one laptop until the fan runs constantly, the disk fills up, and your public work is scattered across half a dozen platforms you don't control.
 
-**CookOS** is my answer to that — a clear split between *The Counter* (my MacBook Air, kept fast and uncluttered) and *The Kitchen* (an always-on Proxmox server that owns heavy compute, storage, and public web hosting).
+**CookOS** is my answer to that: a clear split between *The Counter* (my MacBook Air, kept fast and uncluttered) and *The Kitchen* (an always-on Proxmox server that owns heavy compute, storage, and public web hosting).
 
 > Keep the counter clean. Let the kitchen handle the heat.
 
@@ -16,7 +16,7 @@ Most modern computing setups drift toward the same failure mode: everything live
 
 Every essay here lives as a plain Markdown folder right inside `writing/posts/`. When I paste a screenshot or diagram into Obsidian, it lands beside the post and renders identically in Obsidian and on the live site:
 
-![[terrace-card.png|Precision Forge visual identity — Stepped Steel Terraces and the D3.0 mark]]
+![[terrace-card.png|Precision Forge visual identity: Stepped Steel Terraces and the D3.0 mark]]
 *Embedded directly via Obsidian image syntax (`![[terrace-card.png]]`) and optimized automatically at build time.*
 
 Publishing a new post takes a single command from anywhere on the Mac:
