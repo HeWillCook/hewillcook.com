@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" fill="none" role="img" aria-label="CookOS Precision Forge — Stepped Steel Terraces Wallpaper (4K)">
+  <title>CookOS Precision Forge — Stepped Steel Terraces (C3 · 4K)</title>
+  <defs>
+    <linearGradient id="c3-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B0D10"/>
+      <stop offset="68%" stop-color="#131923"/>
+      <stop offset="100%" stop-color="#18212E"/>
+    </linearGradient>
+    <radialGradient id="c3-glow" cx="46%" cy="72%" r="48%">
+      <stop offset="0%" stop-color="#4F8DFF" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#E84438" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#101215" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c3-topfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A0C0F" stop-opacity="0.88"/>
+      <stop offset="14%" stop-color="#0B0D10" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#c3-sky)"/>
+  <rect width="3840" height="2160" fill="url(#c3-glow)"/>
+  <!-- Left dark steel slope -->
+  <polygon points="0,1320 1728,1776 1728,2160 0,2160" fill="#101318"/>
+  <!-- Right stepped architectural steel terraces -->
+  <polygon points="1728,1776 3840,900 3840,2160 1728,2160" fill="#18202B"/>
+  <polygon points="1909,1884 3840,1080 3840,2160 1909,2160" fill="#151C26"/>
+  <polygon points="2106,1992 3840,1272 3840,2160 2106,2160" fill="#121821"/>
+  <polygon points="2326,2100 3840,1470 3840,2160 2326,2160" fill="#0F141B"/>
+  <polygon points="2633,2160 3840,1668 3840,2160" fill="#0C1015"/>
+  <!-- Illuminated ridge & terrace rims -->
+  <line x1="0" y1="1320" x2="1728" y2="1776" stroke="#E84438" stroke-opacity="0.64" stroke-width="5"/>
+  <line x1="1728" y1="1776" x2="3840" y2="900" stroke="#4F8DFF" stroke-opacity="0.74" stroke-width="5.5"/>
+  <line x1="1909" y1="1884" x2="3840" y2="1080" stroke="#9BB4CE" stroke-opacity="0.22" stroke-width="3"/>
+  <line x1="2106" y1="1992" x2="3840" y2="1272" stroke="#9BB4CE" stroke-opacity="0.16" stroke-width="3"/>
+  <line x1="2326" y1="2100" x2="3840" y2="1470" stroke="#68C7E8" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Dark top band for crisp transparent macOS menu bar -->
+  <rect width="3840" height="320" fill="url(#c3-topfade)"/>
+</svg>

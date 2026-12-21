@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  getPublishedPosts,
+  postSlug,
+  readingTime,
+} from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Writing · Will Cook"
+  description="Essays and technical notes on systems, CookOS, software craft, and tools."
+>
+  <section class="section">
+    <div class="wrap">
+      <h1 class="article-title" style="margin-top: 0;">Writing</h1>
+      <p class="article-desc" style="margin-bottom: 32px; max-width: 60ch;">
+        Essays, field notes, and opinions on software systems, self-hosted
+        infrastructure, and how I build my own tools.
+      </p>
+
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <a class="post-card" href={`/writing/${postSlug(post.id)}/`}>
+              <h2 class="post-card-title">{post.data.title}</h2>
+              <p class="post-card-desc">{post.data.description}</p>
+              <div class="post-meta">
+                <span class={`tag-badge tag-${post.data.tag}`}>
+                  {post.data.tag}
+                </span>
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span>·</span>
+                <span>{readingTime(post.body)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

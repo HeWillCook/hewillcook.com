@@ -1,0 +1,10 @@
+{
+  "theme": "obsidian",
+  "cssTheme": "",
+  "enabledCssSnippets": [
+    "precision-forge"
+  ],
+  "baseFontSize": 18,
+  "showRibbon": true,
+  "accentColor": "#e84438"
+}

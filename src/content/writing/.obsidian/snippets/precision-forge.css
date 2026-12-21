@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Precision Forge · 1:1 Obsidian Theme Snippet for hewillcook.com & CookOS
+   Canonical source: cookos/brand/obsidian/precision-forge.css
+
+   Matches hewillcook.com's exact 70 / 20 / 10 palette and typography so every
+   essay looks the same in Obsidian Live Preview / Reading View as on the web.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+.theme-dark {
+  /* Precision Forge tokens */
+  --pf-soot: #101215;
+  --pf-carbon: #181b20;
+  --pf-raised: #232830;
+  --pf-line: #2d343e;
+  --pf-chalk: #f1f3f5;
+  --pf-prose: #d9e0e8;
+  --pf-ash: #8d97a6;
+
+  --pf-scarlet: #e84438;
+  --pf-steel: #9bb4ce;
+  --pf-cobalt: #4f8dff;
+  --pf-cyan: #68c7e8;
+  --pf-violet: #9b8aff;
+
+  /* Core Obsidian surface mapping */
+  --background-primary: var(--pf-soot);
+  --background-primary-alt: var(--pf-carbon);
+  --background-secondary: var(--pf-carbon);
+  --background-secondary-alt: #13161b;
+  --background-modifier-border: var(--pf-line);
+  --background-modifier-border-hover: #3a4452;
+  --background-modifier-border-focus: var(--pf-cobalt);
+  --background-modifier-hover: rgba(155, 180, 206, 0.08);
+  --background-modifier-active-hover: rgba(79, 141, 255, 0.14);
+  --background-modifier-form-field: var(--pf-carbon);
+
+  /* Text colors */
+  --text-normal: var(--pf-prose);
+  --text-muted: var(--pf-ash);
+  --text-faint: #636d7c;
+  --text-on-accent: #ffffff;
+  --text-accent: var(--pf-cobalt);
+  --text-accent-hover: var(--pf-cyan);
+  --text-selection: rgba(79, 141, 255, 0.26);
+
+  /* Accent (Swiss Scarlet for brand warmth, Cobalt for links/focus) */
+  --accent-h: 4;
+  --accent-s: 79%;
+  --accent-l: 56%;
+  --interactive-accent: var(--pf-scarlet);
+  --interactive-accent-hover: #d8392d;
+  --interactive-normal: var(--pf-raised);
+  --interactive-hover: #2b313b;
+  --caret-color: var(--pf-scarlet);
+
+  /* Typography — identical to hewillcook.com */
+  --font-interface-theme: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-text-theme: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-monospace-theme: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-text-size: 19px;
+  --line-height-normal: 1.72;
+  --file-line-width: 68ch;
+
+  /* Headings */
+  --h1-font: 'Space Grotesk', system-ui, sans-serif;
+  --h2-font: 'Space Grotesk', system-ui, sans-serif;
+  --h3-font: 'Space Grotesk', system-ui, sans-serif;
+  --h4-font: 'Space Grotesk', system-ui, sans-serif;
+  --h1-size: 2.05em;
+  --h2-size: 1.38em;
+  --h3-size: 1.12em;
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 600;
+  --h1-color: var(--pf-chalk);
+  --h2-color: var(--pf-chalk);
+  --h3-color: var(--pf-steel);
+  --h4-color: var(--pf-steel);
+  --inline-title-font: 'Space Grotesk', system-ui, sans-serif;
+  --inline-title-color: var(--pf-chalk);
+  --inline-title-size: 2.15em;
+  --inline-title-weight: 700;
+  --inline-title-line-height: 1.14;
+
+  /* Links, Tags, Code, Blockquotes */
+  --link-color: var(--pf-cobalt);
+  --link-color-hover: var(--pf-cyan);
+  --link-external-color: var(--pf-cobalt);
+  --link-external-color-hover: var(--pf-cyan);
+  --link-unresolved-color: var(--pf-violet);
+  --link-decoration: underline;
+  --link-external-decoration: underline;
+
+  --code-background: var(--pf-carbon);
+  --code-normal: var(--pf-cyan);
+  --code-size: 0.82em;
+  --code-radius: 6px;
+
+  --blockquote-border-thickness: 3px;
+  --blockquote-border-color: var(--pf-cobalt);
+  --blockquote-background-color: rgba(24, 27, 32, 0.55);
+  --blockquote-color: var(--pf-steel);
+  --blockquote-font-style: italic;
+
+  --tag-background: rgba(79, 141, 255, 0.16);
+  --tag-color: var(--pf-cobalt);
+  --tag-background-hover: rgba(79, 141, 255, 0.24);
+  --tag-radius: 5px;
+
+  --hr-color: var(--pf-line);
+  --bold-color: var(--pf-chalk);
+  --italic-color: var(--pf-prose);
+
+  /* Chrome & Tabs */
+  --titlebar-background: #0d0f12;
+  --titlebar-background-focused: #0d0f12;
+  --tab-background-active: var(--pf-soot);
+  --tab-text-color-focused-active: var(--pf-chalk);
+  --nav-item-color-active: var(--pf-chalk);
+  --nav-item-background-active: rgba(232, 68, 56, 0.14);
+  --ribbon-background: #13161b;
+  --status-bar-background: #13161b;
+  --status-bar-border-color: var(--pf-line);
+  --scrollbar-thumb-bg: #2a313c;
+  --scrollbar-active-thumb-bg: var(--pf-steel);
+}
+
+/* 3px Precision Forge top stripe across the workspace */
+.theme-dark .workspace::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 99;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #e84438 0 24%,
+    #9bb4ce 24% 58%,
+    #4f8dff 58% 76%,
+    #68c7e8 76% 89%,
+    #9b8aff 89% 100%
+  );
+}
+
+/* Active tab Swiss Scarlet top indicator */
+.theme-dark .workspace-tab-header.is-active {
+  box-shadow: inset 0 2px 0 var(--pf-scarlet);
+}
+
+/* H2 bottom divider matching hewillcook.com essays */
+.theme-dark .markdown-rendered h2,
+.theme-dark .HyperMD-header-2 {
+  letter-spacing: -0.02em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--pf-line);
+}
+
+.theme-dark .markdown-rendered h1,
+.theme-dark .inline-title {
+  letter-spacing: -0.03em;
+}
+
+/* Inline code pill border */
+.theme-dark .markdown-rendered :not(pre) > code,
+.theme-dark .cm-s-obsidian span.cm-inline-code {
+  border: 1px solid var(--pf-line);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* Fenced code blocks */
+.theme-dark .markdown-rendered pre,
+.theme-dark .HyperMD-codeblock {
+  background-color: var(--pf-carbon) !important;
+  font-family: var(--font-monospace-theme);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.theme-dark .markdown-rendered pre {
+  border: 1px solid var(--pf-line);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+/* Blockquote polish matching hewillcook.com */
+.theme-dark .markdown-rendered blockquote {
+  border-radius: 0 8px 8px 0;
+  padding: 8px 18px;
+}
+
+/* Embedded images + centered mono captions (identical to blog rendering) */
+.theme-dark .markdown-rendered img,
+.theme-dark .markdown-source-view.mod-cm6 .image-embed img {
+  display: block;
+  margin: 1.4em auto 0.5em;
+  border-radius: 10px;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-carbon);
+  max-width: 100%;
+}
+
+.theme-dark .markdown-rendered p > img + em,
+.theme-dark .markdown-rendered .image-embed + br + em {
+  display: block;
+  text-align: center;
+  font-family: var(--font-monospace-theme);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--pf-ash);
+  margin-bottom: 1.4em;
+}
+
+/* Frontmatter properties panel styling */
+.theme-dark .metadata-container {
+  background: var(--pf-carbon);
+  border: 1px solid var(--pf-line);
+  border-left: 3px solid var(--pf-scarlet);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: var(--font-interface-theme);
+  margin-bottom: 24px;
+}

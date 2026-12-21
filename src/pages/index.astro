@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  getPublishedPosts,
+  postSlug,
+  readingTime,
+} from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const recentPosts = posts.slice(0, 5);
+---
+
+<BaseLayout title="Will Cook · hewillcook.com">
+  <section class="hero-band">
+    <img
+      class="hero-bg"
+      src="/stepped-steel-terraces.svg"
+      alt=""
+      aria-hidden="true"
+    />
+    <div class="wrap hero-inner">
+      <h1 class="hero-title">
+        Building personal systems, sharp tools, and software worth keeping.
+      </h1>
+      <p class="hero-lead">
+        I’m Will Cook — a computer science student at Georgia Tech building
+        CookOS, self-hosted infrastructure, and essays on how I think about
+        systems, tools, and craft.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/writing/">Read writing</a>
+        <a class="btn-ghost" href="/projects/">Explore projects</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap home-grid">
+      <div>
+        <h2 class="section-heading">Recent Writing</h2>
+        <ul class="post-list">
+          {recentPosts.map((post) => (
+            <li>
+              <a class="post-card" href={`/writing/${postSlug(post.id)}/`}>
+                <h3 class="post-card-title">{post.data.title}</h3>
+                <p class="post-card-desc">{post.data.description}</p>
+                <div class="post-meta">
+                  <span class={`tag-badge tag-${post.data.tag}`}>
+                    {post.data.tag}
+                  </span>
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                  <span>·</span>
+                  <span>{readingTime(post.body)}</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside>
+        <h2 class="section-heading">In the Kitchen</h2>
+        <div class="kitchen-card">
+          <p>
+            <strong>CookOS</strong> is my personal computing setup: a thin
+            MacBook Air (<em>The Counter</em>) paired with a quiet home server
+            (<em>The Kitchen</em>) for heavy compute, storage, and static web
+            hosting.
+          </p>
+          <p>
+            Everything here is drafted in Obsidian, compiled to plain static
+            HTML, and published straight from the terminal.
+          </p>
+          <div class="kitchen-links">
+            <a href="/projects/">→ Projects &amp; CookOS architecture</a>
+            <a href="/about/">→ About &amp; contact</a>
+            <a href="https://github.com/HeWillCook">→ github.com/HeWillCook</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,10 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "attachmentFolderPath": ".",
+  "newFileLocation": "current",
+  "readableLineLength": true,
+  "showLineNumber": false,
+  "spellcheck": true,
+  "strictLineBreaks": false
+}

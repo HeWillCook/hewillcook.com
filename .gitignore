@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+src/content/writing/.obsidian/workspace.json
+src/content/writing/.obsidian/workspace-mobile.json

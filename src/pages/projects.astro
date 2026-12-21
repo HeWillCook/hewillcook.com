@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Projects · Will Cook"
+  description="CookOS, personal infrastructure, and software projects built by Will Cook."
+>
+  <section class="section">
+    <div class="wrap">
+      <h1 class="article-title" style="margin-top: 0;">Projects</h1>
+      <p class="article-desc" style="margin-bottom: 32px; max-width: 60ch;">
+        Tools and infrastructure I build for my own daily workflow — kept
+        simple, fast, and under my own control.
+      </p>
+
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="post-meta">
+            <span class="tag-badge tag-CookOS">CookOS</span>
+            <span>Active</span>
+          </div>
+          <h2>CookOS</h2>
+          <p>
+            A thin-laptop, always-on-server computing architecture: MacBook Air
+            (<em>The Counter</em>) running AeroSpace, Ghostty, tmux, and native
+            SwiftUI utilities, paired with a Proxmox home server (<em>The
+            Kitchen</em>) for heavy compute, storage, and public web hosting.
+          </p>
+          <div class="post-meta">
+            <a href="https://github.com/HeWillCook/cookos">github.com/HeWillCook/cookos →</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="post-meta">
+            <span class="tag-badge tag-Systems">Systems</span>
+            <span>Active</span>
+          </div>
+          <h2>hewillcook.com</h2>
+          <p>
+            This site — static HTML built with Astro and the Precision Forge
+            design system, authored directly in Obsidian with 1:1 visual parity
+            and deployed in one command to <em>Oven</em>.
+          </p>
+          <div class="post-meta">
+            <a href="/writing/welcome-to-the-kitchen/">Read how it’s built →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
