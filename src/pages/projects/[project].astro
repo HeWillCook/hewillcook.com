@@ -1,0 +1,29 @@
+---
+import { getImage } from 'astro:assets';
+import FloorPlanLayout from '../../layouts/FloorPlanLayout.astro';
+import FloorPlanApp from '../../components/FloorPlanApp.astro';
+import { PROJECT_PAGES } from '../../data/projects';
+import cookos from '../../assets/projects/cookos-control-center.png';
+import prentis from '../../assets/projects/prentis-live.png';
+import pixle from '../../assets/projects/pixle-porch.png';
+import spread from '../../assets/projects/spread-cookout.png';
+import stackcraft from '../../assets/projects/stackcraft-live.png';
+
+export function getStaticPaths() {
+  return Object.keys(PROJECT_PAGES).map((project) => ({ params: { project } }));
+}
+
+const { project } = Astro.params;
+const { title, description } = PROJECT_PAGES[project];
+
+// Projects without a good screenshot share the site's default preview image.
+const shots: Record<string, ImageMetadata> = { cookos, prentis, pixle, spread, stackcraft };
+const shot = shots[project];
+const ogImage = shot
+  ? (await getImage({ src: shot, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' })).src
+  : undefined;
+---
+
+<FloorPlanLayout title={`${title} · Will Cook`} description={description} ogImage={ogImage}>
+  <FloorPlanApp initialSpace={1} initialProject={project} />
+</FloorPlanLayout>

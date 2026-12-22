@@ -28,40 +28,40 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
     name: 'Prentis',
     blurb:
       'A Mac study app where an AI teacher writes interactive lessons for my classes.',
-    href: '/projects/#prentis',
+    href: '/projects/prentis/',
   },
   cookos: {
     name: 'CookOS',
     blurb:
       'The menu bar app, shortcuts and scripts that run my Mac.',
-    href: '/projects/#cookos',
+    href: '/projects/cookos/',
   },
   pixle: {
     name: 'Pixle',
     blurb: 'A daily pixel-art game. Claude Haiku scores the paintings without seeing who made them.',
-    href: '/projects/#pixle',
+    href: '/projects/pixle/',
   },
   spread: {
     name: 'Spread',
     blurb:
       'A cookout planner. Guests reply from one link, and the shopping list and cost split follow the headcount.',
-    href: '/projects/#spread',
+    href: '/projects/spread/',
   },
   apply: {
     name: 'apply',
     blurb:
       'Checks job boards every morning and ranks the internships that fit me.',
-    href: '/projects/#agent-tooling',
+    href: '/projects/agent-tooling/',
   },
   'usage-dash': {
     name: 'usage-dash',
     blurb: 'Tracks how much I use each AI coding tool. It supplies the numbers on this page.',
-    href: '/projects/#agent-tooling',
+    href: '/projects/agent-tooling/',
   },
   stackcraft: {
     name: 'Stackcraft',
     blurb: 'A browser game that teaches how stack overflows work.',
-    href: '/projects/#stackcraft',
+    href: '/projects/stackcraft/',
   },
   hewillcook: {
     name: 'hewillcook.com',

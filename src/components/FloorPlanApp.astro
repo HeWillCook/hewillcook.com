@@ -9,6 +9,7 @@ import {
   readingTime,
 } from '../utils/posts';
 import { PROJECTS, USAGE_URL, type Usage } from '../data/usage';
+import { PROJECT_PAGES } from '../data/projects';
 
 import pixleRaw from '../assets/projects/pixle-porch.png';
 import pixlePartyRaw from '../assets/projects/pixle-party.png';
@@ -35,9 +36,10 @@ import keyboardRaw from '../../writing/posts/welcome-to-the-kitchen/shortcut-key
 interface Props {
   initialSpace?: number;
   initialEssaySlug?: string;
+  initialProject?: string;
 }
 
-const { initialSpace = 0, initialEssaySlug } = Astro.props;
+const { initialSpace = 0, initialEssaySlug, initialProject } = Astro.props;
 
 const [
   pixleImg,
@@ -122,6 +124,7 @@ const embedJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u00
 const bootData = {
   initialSpace,
   initialEssayIdx,
+  projectTitles: Object.fromEntries(Object.entries(PROJECT_PAGES).map(([id, p]) => [id, p.title])),
   essays: renderedPosts.map((p) => ({
     slug: p.slug,
     title: p.title,
@@ -190,6 +193,7 @@ const bootData = {
             </div>
             <div class="fp-intro-foot">
               <button class="fp-btn" type="button" data-jump="1">See my projects</button>
+              <a class="fp-text-link" href="/will-cook-resume.pdf" target="_blank" rel="noopener">Résumé</a>
               <a class="fp-text-link" href="mailto:will@hewillcook.com">Email</a>
               <a class="fp-text-link" href="https://github.com/HeWillCook" target="_blank" rel="me noopener noreferrer">GitHub</a>
               <a class="fp-text-link" href="https://linkedin.com/in/hewillcook" target="_blank" rel="me noopener noreferrer">LinkedIn</a>
@@ -263,7 +267,7 @@ const bootData = {
           <div class="fp-proj-grid" id="proj-grid">
 
         <!-- PROJECT 1: xv6 & Intel e1000 -->
-        <section class="fp-pane fp-xv6 fp-has-page" id="xv6" tabindex="0" style="--x:0;--y:0;--w:4.6;--h:6.4;--edge-c:#4f8dff;--accent:#4f8dff">
+        <section class:list={['fp-pane fp-xv6 fp-has-page', { big: initialProject === 'xv6' }]} id="xv6" tabindex="0" style="--x:0;--y:0;--w:4.6;--h:6.4;--edge-c:#4f8dff;--accent:#4f8dff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="xv6"><span>Open</span><kbd>↵</kbd></button>
 
@@ -271,7 +275,7 @@ const bootData = {
             <div>
               <div class="title-row">
                 <span class="fp-ldot" style="--lc:#4f8dff"></span>
-                <h2>xv6 kernel</h2>
+                <h2><a href="/projects/xv6/" tabindex="-1">xv6 kernel</a></h2>
               </div>
               <p>
                 About 20 system calls and a network card driver, written in C for MIT’s
@@ -381,13 +385,13 @@ const bootData = {
         </section>
 
         <!-- PROJECT 2: CookOS -->
-        <article class="fp-pane fp-shot fp-has-page" id="cookos" tabindex="0" style="--x:4.6;--y:0;--w:3.7;--h:6.4;--at:50% 18%;--edge-c:#9b8aff;--accent:#9b8aff">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'cookos' }]} id="cookos" tabindex="0" style="--x:4.6;--y:0;--w:3.7;--h:6.4;--at:50% 18%;--edge-c:#9b8aff;--accent:#9b8aff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="cookos"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={cookosImg.src} alt="The CookOS Control Center" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2>CookOS</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/cookos/" tabindex="-1">CookOS</a></h2></div>
             <p class="short">The menu bar app, shortcuts and scripts that run my Mac.</p>
           </div>
 
@@ -418,6 +422,7 @@ const bootData = {
                       <span>Swift / SwiftUI</span><span>AeroSpace</span><span>tmux</span><span>POSIX sh</span><span>Tailscale</span><span>Proxmox</span>
                     </div>
                     <div class="fp-proj-links">
+                      <a class="fp-text-link" href="https://github.com/HeWillCook/cookos" target="_blank" rel="noopener noreferrer">GitHub</a>
                       <button type="button" class="fp-text-link" data-jump="2">Read Welcome to the Kitchen</button>
                     </div>
                   </div>
@@ -491,13 +496,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 3: Prentis (UPDATED with latest live main UI!) -->
-        <article class="fp-pane fp-shot fp-has-page" id="prentis" tabindex="0" style="--x:8.3;--y:0;--w:3.7;--h:6.4;--edge-c:#68c7e8;--accent:#68c7e8">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'prentis' }]} id="prentis" tabindex="0" style="--x:8.3;--y:0;--w:3.7;--h:6.4;--edge-c:#68c7e8;--accent:#68c7e8">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="prentis"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={prentisImg.src} alt="Prentis tiled study desk in Blueprint mode" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#68c7e8"></span><h2>Prentis</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#68c7e8"></span><h2><a href="/projects/prentis/" tabindex="-1">Prentis</a></h2></div>
             <p class="short">A Mac study app with interactive lessons.</p>
           </div>
 
@@ -526,6 +531,9 @@ const bootData = {
                   <div class="fp-proj-meta-box">
                     <div class="fp-pills">
                       <span>Tauri</span><span>Rust</span><span>React 19</span><span>TypeScript</span><span>KaTeX</span><span>Vitest</span>
+                    </div>
+                    <div class="fp-proj-links">
+                      <a class="fp-text-link" href="https://github.com/HeWillCook/prentis" target="_blank" rel="noopener noreferrer">GitHub</a>
                     </div>
                   </div>
                 </div>
@@ -611,13 +619,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 4: Pixle -->
-        <article class="fp-pane fp-shot fp-has-page" id="pixle" tabindex="0" style="--x:0;--y:6.4;--w:3;--h:5.6;--at:0 0;--edge-c:#e84438;--accent:#e84438">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'pixle' }]} id="pixle" tabindex="0" style="--x:0;--y:6.4;--w:3;--h:5.6;--at:0 0;--edge-c:#e84438;--accent:#e84438">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="pixle"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={pixleImg.src} alt="Pixle sunset porch" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2>Pixle</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/pixle/" tabindex="-1">Pixle</a></h2></div>
             <p class="short">A daily pixel-art game with an AI judge.</p>
           </div>
 
@@ -734,13 +742,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 5: Spread -->
-        <article class="fp-pane fp-shot fp-has-page" id="spread" tabindex="0" style="--x:3;--y:6.4;--w:3;--h:5.6;--edge-c:#e84438;--accent:#e84438">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'spread' }]} id="spread" tabindex="0" style="--x:3;--y:6.4;--w:3;--h:5.6;--edge-c:#e84438;--accent:#e84438">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="spread"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={spreadImg.src} alt="Spread cookout landing page" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2>Spread</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/spread/" tabindex="-1">Spread</a></h2></div>
             <p class="short">A cookout planner that works from one link.</p>
           </div>
 
@@ -854,13 +862,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 6: Stackcraft -->
-        <article class="fp-pane fp-shot fp-has-page" id="stackcraft" tabindex="0" style="--x:6;--y:6.4;--w:3;--h:5.6;--edge-c:#9b8aff;--accent:#9b8aff">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'stackcraft' }]} id="stackcraft" tabindex="0" style="--x:6;--y:6.4;--w:3;--h:5.6;--edge-c:#9b8aff;--accent:#9b8aff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="stackcraft"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={stackcraftImg.src} alt="Stackcraft x86 memory safety mission" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2>Stackcraft</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/stackcraft/" tabindex="-1">Stackcraft</a></h2></div>
             <p class="short">A game that teaches how stack overflows work.</p>
           </div>
 
@@ -888,7 +896,10 @@ const bootData = {
                   </div>
                   <div class="fp-proj-meta-box">
                     <div class="fp-pills">
-                      <span>x86 Assembly</span><span>C &amp; Python</span><span>React / Vite</span><span>ROP / ASLR</span><span>Wireshark</span>
+                      <span>TypeScript</span><span>React</span><span>Vite</span><span>CodeMirror</span><span>32-bit x86</span>
+                    </div>
+                    <div class="fp-proj-links">
+                      <a class="fp-text-link" href="https://github.com/HeWillCook/app-sec-game" target="_blank" rel="noopener noreferrer">GitHub</a>
                     </div>
                   </div>
                 </div>
@@ -956,13 +967,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 7: AI Agent Tooling (apply & usage-dash) -->
-        <article class="fp-pane fp-shot fp-has-page" id="agent-tooling" tabindex="0" style="--edge-c:#9b8aff;--accent:#9b8aff">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'agent-tooling' }]} id="agent-tooling" tabindex="0" style="--edge-c:#9b8aff;--accent:#9b8aff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="agent-tooling"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb fp-thumb-contain" src={agentArchRaw.src} alt="AI agent tooling architecture diagram" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2>Agent Tooling</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/agent-tooling/" tabindex="-1">Agent Tooling</a></h2></div>
             <p class="short">A job-search pipeline and an AI usage dashboard.</p>
           </div>
 
@@ -1033,13 +1044,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 8: CampusFix -->
-        <article class="fp-pane fp-shot fp-has-page" id="campusfix" tabindex="0" style="--at:50% 20%;--edge-c:#4f8dff;--accent:#4f8dff">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'campusfix' }]} id="campusfix" tabindex="0" style="--at:50% 20%;--edge-c:#4f8dff;--accent:#4f8dff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="campusfix"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={campusfixImg.src} alt="CampusFix Android app screens" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#4f8dff"></span><h2>CampusFix</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#4f8dff"></span><h2><a href="/projects/campusfix/" tabindex="-1">CampusFix</a></h2></div>
             <p class="short">An Android app for reporting campus problems.</p>
           </div>
 
@@ -1067,7 +1078,7 @@ const bootData = {
                   </div>
                   <div class="fp-proj-meta-box">
                     <div class="fp-pills">
-                      <span>Java</span><span>Android</span><span>MVVM</span><span>Firestore</span><span>SonarQube</span>
+                      <span>Java</span><span>Android</span><span>MVVM</span><span>Firestore</span><span>JUnit</span><span>SonarQube</span>
                     </div>
                   </div>
                 </div>
@@ -1087,6 +1098,7 @@ const bootData = {
                     <ul>
                       <li>Saving issues and their history in Firestore.</li>
                       <li>Separate permissions for students, staff and admins.</li>
+                      <li>JUnit tests.</li>
                     </ul>
                   </div>
                   <div class="fp-spec-card">
@@ -1102,13 +1114,13 @@ const bootData = {
         </article>
 
         <!-- PROJECT 9: RUF.house -->
-        <article class="fp-pane fp-shot fp-has-page" id="ruf-house" tabindex="0" style="--at:50% 50%;--edge-c:#e84438;--accent:#e84438">
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'ruf-house' }]} id="ruf-house" tabindex="0" style="--at:50% 50%;--edge-c:#e84438;--accent:#e84438">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
           <button class="fp-pane-act" type="button" data-toggle="ruf-house"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={rufImg.src} alt="The RUF.house login screen, which says Identify thyself" decoding="async" />
           <div class="fp-cap">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2>RUF.house</h2></div>
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/ruf-house/" tabindex="-1">RUF.house</a></h2></div>
             <p class="short">A check-in app for a shared study house.</p>
           </div>
 
@@ -1366,6 +1378,12 @@ const bootData = {
                 </button>
               </li>
               <li>
+                <a href="/will-cook-resume.pdf" target="_blank" rel="noopener">
+                  <span class="lnk-name"><i class="fp-ldot" style="--lc:#9bb4ce"></i>Résumé</span>
+                  <span class="lnk-val">PDF</span>
+                </a>
+              </li>
+              <li>
                 <a href="https://github.com/HeWillCook" target="_blank" rel="me noopener noreferrer">
                   <span class="lnk-name"><i class="fp-ldot" style="--lc:#9b8aff"></i>GitHub</span>
                   <span class="lnk-val">HeWillCook</span>
@@ -1495,6 +1513,7 @@ const bootData = {
   const boot = JSON.parse(document.getElementById('fp-boot-data')?.textContent || '{}') as {
     initialSpace: number;
     initialEssayIdx: number;
+    projectTitles: Record<string, string>;
     essays: { slug: string; title: string; tag: string; dateText: string; readTime: string; description: string }[];
     images: { pixle: string; prentis: string; cookos: string; keyboard: string };
     usageUrl: string;
@@ -2301,7 +2320,7 @@ const bootData = {
         const target =
           proj.id === 'hewillcook'
             ? 'post'
-            : PROJECT_HASH_MAP[proj.id] ?? (info.href.includes('#') ? PROJECT_HASH_MAP[info.href.split('#')[1]] : 'agent-tooling') ?? 'agent-tooling';
+            : PROJECT_HASH_MAP[proj.id] ?? 'agent-tooling';
         return `<li data-open="${target}"><div class="rec-title"><span class="fp-ldot" style="--lc:${pc}"></span><a href="${info.href}">${info.name}</a></div><p>${info.blurb}</p><span class="spark" aria-hidden="true">${spark}</span></li>`;
       })
       .filter(Boolean)
@@ -2526,7 +2545,8 @@ const bootData = {
     let url = ROUTE_PATHS[space] || '/';
     let title = ROUTE_TITLES[space] || 'Will Cook · hewillcook.com';
     if (space === 1 && big) {
-      url = `/projects/#${big}`;
+      url = `/projects/${big}/`;
+      title = `${boot.projectTitles[big] ?? 'Projects'} · Will Cook`;
     } else if (space === 2 && boot.essays[essayIdx]) {
       url = `/blog/${boot.essays[essayIdx].slug}/`;
       title = `${boot.essays[essayIdx].title} · Will Cook`;
@@ -2562,7 +2582,7 @@ const bootData = {
     lockPointer(260);
     big = big === id ? null : id;
     layout();
-    syncUrl(false);
+    syncUrl();
   }
 
   function stepProject(delta: number) {
@@ -2724,6 +2744,11 @@ const bootData = {
     });
     el.addEventListener('click', (e) => {
       const target = e.target as Element;
+      if (target.closest(`a[href="/projects/${el.id}/"]`) && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        if (!big) toggleExpand(el.id);
+        return;
+      }
       if (target.closest('a, button, input, [data-hit], .page, .col, li[data-open], [data-essay], .fp-pix-cell')) return;
       if (el.id === 'home-writing') return go(2, 'post', false);
       if (el.id === 'home-usage') return go(3, 'recent', false);
@@ -2899,11 +2924,15 @@ const bootData = {
     }
   });
 
+  function projectFromUrl(): string | null {
+    const slug = window.location.pathname.match(/^\/projects\/([\w-]+)/)?.[1];
+    return PROJECT_HASH_MAP[slug ?? window.location.hash.slice(1)] ?? null;
+  }
+
   window.addEventListener('popstate', () => {
     const p = window.location.pathname;
-    const h = window.location.hash.replace(/^#/, '');
     if (p.startsWith('/projects')) {
-      const target = PROJECT_HASH_MAP[h] ?? null;
+      const target = projectFromUrl();
       go(1, target, Boolean(target), false);
     } else if (p.startsWith('/blog') || p.startsWith('/writing')) {
       const slug = p.replace(/^\/(blog|writing)\/?|\/$/g, '');
@@ -2924,8 +2953,8 @@ const bootData = {
     notifyVim();
   }).observe($('viewport'));
 
-  if (space === 1 && window.location.hash) {
-    const target = PROJECT_HASH_MAP[window.location.hash.slice(1)];
+  if (space === 1) {
+    const target = projectFromUrl();
     if (target) {
       focus[1] = target;
       big = target;
@@ -2933,6 +2962,8 @@ const bootData = {
   }
 
   layout(true);
+  // Older links look like /projects/#xv6. Send them to the project's own address.
+  if (space === 1 && big && window.location.hash) syncUrl(false);
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       appEl.classList.remove('fp-boot');

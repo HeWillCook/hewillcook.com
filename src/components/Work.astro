@@ -65,7 +65,7 @@ const projects: {
   {
     projects.map((project, i) => (
       <li class:list={['item', { on: i === 0 }]}>
-        <a href={`/projects/#${project.id}`}>
+        <a href={`/projects/${project.id}/`}>
           <span class="text">
             <h3>{project.name}</h3>
             <p>{project.blurb}</p>
