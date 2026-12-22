@@ -186,7 +186,7 @@ const bootData = {
             </div>
             <div class="fp-intro-foot">
               <button type="button" data-jump="1">Projects</button>
-              <button type="button" data-jump="2">Writing</button>
+              <button type="button" data-jump="2">Blog</button>
               <button type="button" data-jump="3">Building</button>
               <button type="button" data-jump="4">About</button>
             </div>
@@ -233,8 +233,8 @@ const bootData = {
               </>
             ) : (
               <div>
-                <h2>Writing</h2>
-                <p class="fp-hw-lead">Essays and field notes on systems and CookOS.</p>
+                <h2>Blog</h2>
+                <p class="fp-hw-lead">Posts and build notes on systems and CookOS.</p>
               </div>
             )}
           </div>
@@ -243,8 +243,8 @@ const bootData = {
         <section class="fp-pane fp-bars fp-home-usage" id="home-usage" tabindex="0" style="--x:3.6;--y:7.2;--w:3.2;--h:4.8;--edge-c:linear-gradient(90deg,#68c7e8,#9b8aff)">
           <div class="fp-in">
             <div class="t-head">
-              <h2 class="fp-t">AI usage</h2>
-              <span class="t-sub" data-usage-sub>13 weeks</span>
+              <h2 class="fp-t">Building</h2>
+              <span class="t-sub" data-usage-sub>AI usage · 13 weeks</span>
             </div>
             <div class="plot" data-usage-plot role="img" aria-label="Weekly AI tool usage bars"></div>
             <ul class="leg">
@@ -260,7 +260,9 @@ const bootData = {
       </div>
 
       <!-- ==================== ROOM 2: PROJECTS ==================== -->
-      <div class:list={['fp-room', { active: initialSpace === 1 }]} data-room="1">
+      <div class:list={['fp-room', 'fp-room-projects', { active: initialSpace === 1 }]} data-room="1">
+        <div class="fp-room-scroller" id="proj-scroller">
+          <div class="fp-proj-grid" id="proj-grid">
 
         <!-- PROJECT 1: xv6 & Intel e1000 -->
         <section class="fp-pane fp-xv6 fp-has-page" id="xv6" tabindex="0" style="--x:0;--y:0;--w:4.6;--h:6.4;--edge-c:#4f8dff;--accent:#4f8dff">
@@ -472,7 +474,7 @@ const bootData = {
                     <div class="fp-cook-out">
                       <div class="fp-cook-cmd" id="cook-cmd"><i>›</i>Caps + 1..9</div>
                       <p class="fp-cook-desc" id="cook-desc">Jump straight to any of nine fixed AeroSpace workspaces without touching Mission Control.</p>
-                      <div class="fp-cook-detail" id="cook-detail">1 Code · 2 Browser · 3 Notes · 4 Comms · 5 Terminal · 6 Lab · 7 Media · 8 Mail · 9 Scratch</div>
+                      <div class="fp-cook-detail" id="cook-detail">1 Development · 2 Web · 3 Terminal · 4 Knowledge · 5 School · 6 Communication · 7 Research · 8 Media · 9 Misc</div>
                     </div>
                   </div>
                 </div>
@@ -481,7 +483,7 @@ const bootData = {
                   <div class="fp-spec-card">
                     <h4>The Counter (running today)</h4>
                     <ul>
-                      <li>AeroSpace tiling window manager + Karabiner Caps Lock hyper key + native SwiftUI menu bar Control Center.</li>
+                      <li>AeroSpace tiling window manager + Raycast Caps Lock hyper key + native SwiftUI Workspace Bar &amp; Control Center.</li>
                       <li>Idempotent <code>cook setup</code> script links dotfiles, Ghostty, tmux, and Neovim on any new Mac.</li>
                       <li>One-command publishing from Obsidian notes straight to hewillcook.com.</li>
                     </ul>
@@ -980,26 +982,23 @@ const bootData = {
           </div>
         </article>
 
-        <!-- PROJECT 7: Also shipped -->
-        <section class="fp-pane fp-more-pane fp-has-page" id="more" tabindex="0" style="--x:9;--y:6.4;--w:3;--h:5.6;--edge-c:#68c7e8;--accent:#68c7e8">
+        <!-- PROJECT 7: AI Agent Tooling (apply & usage-dash) -->
+        <article class="fp-pane fp-shot fp-has-page" id="agent-tooling" tabindex="0" style="--edge-c:#9b8aff;--accent:#9b8aff">
           <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
-          <button class="fp-pane-act" type="button" data-toggle="more"><span>Open</span><kbd>↵</kbd></button>
+          <button class="fp-pane-act" type="button" data-toggle="agent-tooling"><span>Open</span><kbd>↵</kbd></button>
 
-          <div class="fp-compact-view">
-            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#68c7e8"></span><h2 class="fp-t">Also shipped</h2></div>
-            <div class="fp-more-list">
-              <div class="fp-more-item" style="--ic:#9b8aff"><b>AI Agent Tooling</b><span>apply pipeline (103-test gate) &amp; usage-dash</span></div>
-              <div class="fp-more-item" style="--ic:#4f8dff"><b>CampusFix</b><span>Android app · 27 PRs · Firestore &amp; SonarQube</span></div>
-              <div class="fp-more-item" style="--ic:#e84438"><b>RUF.house</b><span>Live check-in platform · 20+ students</span></div>
-            </div>
+          <img class="thumb fp-thumb-contain" src={agentArchRaw.src} alt="AI agent tooling architecture diagram" decoding="async" />
+          <div class="fp-cap">
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2>Agent Tooling</h2></div>
+            <p class="short">apply pipeline (103-test gate) &amp; usage-dash telemetry.</p>
           </div>
 
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#68c7e8"></span>
-                <h2>Also shipped</h2>
-                <span class="fp-proj-layer">Tooling · Android · Live web</span>
+                <span class="fp-ldot" style="--lc:#9b8aff"></span>
+                <h2>Agent Tooling</h2>
+                <span class="fp-proj-layer">Automation &amp; Telemetry</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
@@ -1009,74 +1008,222 @@ const bootData = {
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-more-grid">
-                  <article class="fp-more-card" style="--ic:#9b8aff;--accent:#9b8aff">
-                    <img src={agentArchRaw.src} alt="AI agent tooling architecture diagram" style="object-fit:contain;padding:10px" />
-                    <span class="more-meta">AI Systems · Automation &amp; Telemetry</span>
-                    <h4>Agent Tooling (apply &amp; usage-dash)</h4>
-                    <p>
-                      <strong>apply:</strong> unattended daily ATS sweeper with
-                      prompt-injection guardrails, Cloudflare Access JWT auth,
-                      and a 103-test validator that reverts failed runs.
+                <div class="fp-proj-hero">
+                  <div>
+                    <h3>Verification-first AI pipelines &amp; telemetry</h3>
+                    <p class="fp-proj-lead">
+                      Two daily-driver systems around coding agents: <strong>apply</strong>,
+                      an unattended ATS job-board sweeper guarded by a 103-test validator,
+                      and <strong>usage-dash</strong>, the open-source Bun/SQLite cockpit
+                      powering the Building workspace on this site.
                     </p>
-                    <p>
-                      <strong>usage-dash:</strong> open-source Bun/SQLite
-                      cockpit tracking Claude Code, Codex, and OpenCode usage
-                      that powers the Building tab on this site.
-                    </p>
-                    <div class="fp-pills"><span>TypeScript</span><span>Bun</span><span>SQLite</span><span>MCP</span></div>
-                    <div class="fp-proj-links" style="margin-top:auto">
+                  </div>
+                  <div class="fp-proj-meta-box">
+                    <div class="fp-pills">
+                      <span>TypeScript</span><span>Bun</span><span>SQLite</span><span>MCP</span><span>Cloudflare Access</span>
+                    </div>
+                    <div class="fp-proj-links">
                       <a class="fp-text-link" href="https://github.com/HeWillCook/ai-usage-dashboard" target="_blank" rel="noopener noreferrer">
-                        ai-usage-dashboard
+                        GitHub · ai-usage-dashboard
                       </a>
                     </div>
-                  </article>
+                  </div>
+                </div>
 
-                  <article class="fp-more-card" style="--ic:#4f8dff;--accent:#4f8dff">
-                    <img src={campusfixImg.src} alt="CampusFix Android app screens" decoding="async" />
-                    <span class="more-meta">Android · 5-Person Team · CS 2340</span>
-                    <h4>CampusFix</h4>
-                    <p>
-                      27 pull requests to a 15,000+ line campus issue-reporting
-                      Android app: Firestore persistence, staff triage roles,
-                      JUnit suites, and SonarQube CI resolving 30+ security and
-                      code quality findings.
-                    </p>
-                    <div class="fp-pills"><span>Java</span><span>MVVM</span><span>Firestore</span><span>SonarQube</span></div>
-                  </article>
-
-                  <article class="fp-more-card" style="--ic:#e84438;--accent:#e84438">
-                    <span class="more-meta">Live · 20+ Active Users</span>
-                    <h4>RUF.house &amp; hewillcook.com</h4>
-                    <p>
-                      <strong>RUF.house:</strong> real-time study-space check-in
-                      app with Supabase auth, live presence, and automatic
-                      check-out notifications for 20+ Georgia Tech students.
-                    </p>
-                    <p>
-                      <strong>hewillcook.com:</strong> static Astro 5 site
-                      authored in Obsidian with 1:1 parity, live AI usage feed,
-                      and CookOS floor-plan navigation.
-                    </p>
-                    <div class="fp-pills"><span>Supabase</span><span>Astro 5</span><span>Cloudflare</span></div>
-                    <div class="fp-proj-links" style="margin-top:auto">
-                      <a class="fp-text-link" href="https://ruf.house" target="_blank" rel="noopener noreferrer">ruf.house</a>
+                <div class="fp-gallery" data-gallery>
+                  <div class="fp-gal-stage">
+                    <img src={agentArchRaw.src} alt="AI agent tooling architecture diagram" data-gal-main />
+                    <div class="fp-gal-bar">
+                      <span class="fp-gal-cap" data-gal-cap><b>Architecture</b>apply’s guarded sweep + revert loop alongside usage-dash’s local SQLite telemetry export</span>
+                      <span class="fp-gal-count" data-gal-count>1 / 1</span>
                     </div>
-                  </article>
+                  </div>
+                </div>
+
+                <div class="fp-spec-grid">
+                  <div class="fp-spec-card">
+                    <h4>apply — unattended ATS sweeper</h4>
+                    <ul>
+                      <li>Sweeps job boards daily with prompt-injection guardrails and Cloudflare Access JWT auth.</li>
+                      <li>103-test validation gate automatically reverts failed or malformed runs before anything ships.</li>
+                    </ul>
+                  </div>
+                  <div class="fp-spec-card">
+                    <h4>usage-dash — AI usage cockpit</h4>
+                    <ul>
+                      <li>Tracks token volume, cache hit rate, sessions, and per-model breakdown across Claude Code, Codex, Antigravity, and OpenCode.</li>
+                      <li>Exports sanitized JSON snapshots straight to this site’s Building workspace with zero server runtime.</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </article>
 
-        <div class="fp-outline" data-outline="1" aria-hidden="true"></div>
+        <!-- PROJECT 8: CampusFix -->
+        <article class="fp-pane fp-shot fp-has-page" id="campusfix" tabindex="0" style="--at:50% 20%;--edge-c:#4f8dff;--accent:#4f8dff">
+          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+          <button class="fp-pane-act" type="button" data-toggle="campusfix"><span>Open</span><kbd>↵</kbd></button>
+
+          <img class="thumb" src={campusfixImg.src} alt="CampusFix Android app screens" decoding="async" />
+          <div class="fp-cap">
+            <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#4f8dff"></span><h2>CampusFix</h2></div>
+            <p class="short">Android issue tracker · 27 PRs · Firestore &amp; SonarQube.</p>
+          </div>
+
+          <div class="fp-proj-page">
+            <div class="fp-proj-bar">
+              <div class="fp-proj-bar-l">
+                <span class="fp-ldot" style="--lc:#4f8dff"></span>
+                <h2>CampusFix</h2>
+                <span class="fp-proj-layer">Android · 5-Person Team</span>
+              </div>
+              <div class="fp-proj-bar-r">
+                <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
+                <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
+                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
+              </div>
+            </div>
+            <div class="fp-proj-scroll">
+              <div class="fp-proj-inner">
+                <div class="fp-proj-hero">
+                  <div>
+                    <h3>Campus maintenance triage on Android</h3>
+                    <p class="fp-proj-lead">
+                      Shipped 27 pull requests to a 15,000+ line campus
+                      issue-reporting Android app built for CS 2340: real-time
+                      Firestore persistence, role-based staff triage queues,
+                      JUnit coverage, and SonarQube quality gates.
+                    </p>
+                  </div>
+                  <div class="fp-proj-meta-box">
+                    <div class="fp-pills">
+                      <span>Java</span><span>Android</span><span>MVVM</span><span>Firestore</span><span>JUnit</span><span>SonarQube</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fp-gallery" data-gallery>
+                  <div class="fp-gal-stage">
+                    <img src={campusfixImg.src} alt="CampusFix Android app screens" data-gal-main />
+                    <div class="fp-gal-bar">
+                      <span class="fp-gal-cap" data-gal-cap><b>Android UI</b>Student reporting flow, status tracking, and staff triage dashboard</span>
+                      <span class="fp-gal-count" data-gal-count>1 / 1</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fp-spec-grid">
+                  <div class="fp-spec-card">
+                    <h4>Architecture &amp; persistence</h4>
+                    <ul>
+                      <li>Structured around MVVM with live Firestore listeners so maintenance updates propagate immediately.</li>
+                      <li>Separate student, staff, and admin permissions for reporting, assigning, and resolving campus tickets.</li>
+                    </ul>
+                  </div>
+                  <div class="fp-spec-card">
+                    <h4>CI &amp; code quality</h4>
+                    <ul>
+                      <li>Added JUnit test suites across view-models and state transitions.</li>
+                      <li>Resolved 30+ security and maintainability findings flagged by SonarQube CI.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 9: RUF.house -->
+        <article class="fp-pane fp-ruf-pane fp-has-page" id="ruf-house" tabindex="0" style="--edge-c:#e84438;--accent:#e84438">
+          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+          <button class="fp-pane-act" type="button" data-toggle="ruf-house"><span>Open</span><kbd>↵</kbd></button>
+
+          <div class="fp-compact-view">
+            <div class="fp-ruf-preview">
+              <div class="fp-ruf-top">
+                <span class="fp-ruf-live"><i></i>Live · 20+ students</span>
+                <span class="fp-ruf-url">ruf.house</span>
+              </div>
+              <div class="fp-ruf-rows">
+                <div class="fp-ruf-row"><span>Main Study Room</span><b>6 checked in</b></div>
+                <div class="fp-ruf-row"><span>Quiet Porch</span><b>3 checked in</b></div>
+                <div class="fp-ruf-row"><span>Auto check-out</span><b>Supabase Realtime</b></div>
+              </div>
+            </div>
+            <div class="fp-cap">
+              <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2>RUF.house</h2></div>
+              <p class="short">Live study-space check-in app for 20+ GT students.</p>
+            </div>
+          </div>
+
+          <div class="fp-proj-page">
+            <div class="fp-proj-bar">
+              <div class="fp-proj-bar-l">
+                <span class="fp-ldot" style="--lc:#e84438"></span>
+                <h2>RUF.house</h2>
+                <span class="fp-proj-layer">Live Web · 20+ Active Users</span>
+              </div>
+              <div class="fp-proj-bar-r">
+                <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
+                <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
+                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
+              </div>
+            </div>
+            <div class="fp-proj-scroll">
+              <div class="fp-proj-inner">
+                <div class="fp-proj-hero">
+                  <div>
+                    <h3>Know who’s studying at the house right now</h3>
+                    <p class="fp-proj-lead">
+                      Real-time study-space check-in web app built for Georgia
+                      Tech students. Powered by Supabase auth and live presence
+                      with automatic check-out notifications so room counts stay
+                      accurate without manual nagging.
+                    </p>
+                  </div>
+                  <div class="fp-proj-meta-box">
+                    <div class="fp-pills">
+                      <span>TypeScript</span><span>Supabase</span><span>Realtime Presence</span><span>Auth</span><span>Cloudflare</span>
+                    </div>
+                    <div class="fp-proj-links">
+                      <a class="fp-text-link" href="https://ruf.house" target="_blank" rel="noopener noreferrer">ruf.house</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fp-spec-grid">
+                  <div class="fp-spec-card">
+                    <h4>Real-time presence &amp; check-in</h4>
+                    <ul>
+                      <li>One-tap check-in shows who is currently studying at the house in real time.</li>
+                      <li>Automatic check-out reminders and expiry keep occupancy accurate over long sessions.</li>
+                    </ul>
+                  </div>
+                  <div class="fp-spec-card">
+                    <h4>Production deployment</h4>
+                    <ul>
+                      <li>Actively used by 20+ Georgia Tech students with lightweight mobile-first UX.</li>
+                      <li>Backed by Supabase auth and Postgres row-level security policies.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+          </div>
+          <div class="fp-outline" data-outline="1" aria-hidden="true"></div>
+        </div>
       </div>
 
-      <!-- ==================== ROOM 3: WRITING ==================== -->
+      <!-- ==================== ROOM 3: BLOG ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 2 }]} data-room="2">
         <article class="fp-pane fp-post" id="post" tabindex="0" style="--x:0;--y:0;--w:7.6;--h:12;--edge-c:#e84438">
-          <button class="fp-mob-back" type="button" data-close>← Back to Writing</button>
-          <button class="fp-pane-act" type="button" data-toggle="post"><span>Focus reader</span><kbd>F</kbd></button>
+          <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
+          <button class="fp-pane-act" type="button" data-toggle="post"><span>Zoom</span><kbd>F</kbd></button>
           <div class="fp-in" id="post-scroll">
             <div class="essay-wrap">
               {renderedPosts.map((post, idx) => (
@@ -1099,11 +1246,11 @@ const bootData = {
 
               {renderedPosts.length > 1 && (
                 <div class="fp-essay-nav">
-                  <button type="button" id="essay-prev">‹ Previous essay</button>
+                  <button type="button" id="essay-prev">‹ Previous post</button>
                   <span id="essay-pos" style="font:500 12px var(--font-mono);color:var(--pf-ash)">
                     {initialEssayIdx + 1} / {renderedPosts.length}
                   </span>
-                  <button type="button" id="essay-next">Next essay ›</button>
+                  <button type="button" id="essay-next">Next post ›</button>
                 </div>
               )}
             </div>
@@ -1111,12 +1258,12 @@ const bootData = {
         </article>
 
         <section class="fp-pane fp-essays-pane" id="essays" tabindex="0" style="--x:7.6;--y:0;--w:4.4;--h:7.4;--edge-c:#9b8aff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Writing</button>
-          <button class="fp-pane-act" type="button" data-toggle="essays"><span>Expand</span><kbd>↵</kbd></button>
+          <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
+          <button class="fp-pane-act" type="button" data-toggle="essays"><span>Zoom</span><kbd>F</kbd></button>
           <div class="fp-in">
             <div class="fp-essays-head">
               <div>
-                <h2 class="fp-t">All essays</h2>
+                <h2 class="fp-t">All posts</h2>
                 <span class="fp-essays-hint">H J K L to scroll · ↵ to open · Esc to close</span>
               </div>
               <div class="fp-essays-head-r">
@@ -1138,7 +1285,7 @@ const bootData = {
                   </div>
                   <b>{post.title}</b>
                   <p>{post.description}</p>
-                  <span class="fp-row-open">Open essay <kbd>↵</kbd></span>
+                  <span class="fp-row-open">Open post <kbd>↵</kbd></span>
                 </button>
               ))}
             </div>
@@ -1146,8 +1293,8 @@ const bootData = {
         </section>
 
         <figure class="fp-pane fp-shot" id="companion" tabindex="0" style="--x:7.6;--y:7.4;--w:4.4;--h:4.6;--at:50% 55%;--edge-c:#68c7e8">
-          <button class="fp-mob-back" type="button" data-close>← Back to Writing</button>
-          <button class="fp-pane-act" type="button" data-toggle="companion"><span>Expand</span><kbd>F</kbd></button>
+          <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
+          <button class="fp-pane-act" type="button" data-toggle="companion"><span>Zoom</span><kbd>F</kbd></button>
           <img class="thumb" id="comp-img" src={keyboardImg.src} alt="CookOS Shortcut Keyboard" decoding="async" />
           <div class="fp-comp-bar" id="comp-bar">
             <button type="button" data-src={keyboardImg.src} data-at="50% 55%" aria-pressed="true">Shortcut Keyboard</button>
@@ -1301,14 +1448,46 @@ const bootData = {
   </main>
 
   <footer class="fp-keys">
-    <span><kbd>1</kbd>–<kbd>5</kbd>spaces</span>
-    <span><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>move / scroll</span>
-    <span><kbd>↵</kbd>open</span>
-    <span><kbd>Esc</kbd>close</span>
-    <div class="status-r">
-      <span class="fp-status-crumb" id="crumb">1 Home · intro</span>
-      <span class="fp-status-live"><i></i>CookOS · The Counter</span>
-      <button class="fp-hud-btn" type="button" id="hud-open"><kbd style="margin-right:5px">/</kbd>My Mac shortcuts</button>
+    <div class="fp-keys-normal">
+      <span class="fp-mode-pill" aria-hidden="true">NORMAL</span>
+      <span><kbd>1</kbd>–<kbd>5</kbd>workspaces</span>
+      <span><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>move / scroll</span>
+      <span><kbd>↵</kbd>open</span>
+      <span><kbd>F</kbd>zoom</span>
+      <span><kbd>Esc</kbd>close</span>
+      <span><button class="fp-vim-trigger" type="button" id="vim-cmd-open" title="Open Vim command bar (:hunt to play Bug Hunt)"><kbd>:</kbd>cmd</button></span>
+      <div class="status-r">
+        <span class="fp-status-crumb" id="crumb">1 Home · intro</span>
+        <span class="fp-status-live"><i></i>CookOS · The Counter</span>
+        <button class="fp-hud-btn" type="button" id="hud-open"><kbd style="margin-right:5px">/</kbd>My Mac shortcuts</button>
+      </div>
+    </div>
+    <div class="fp-vim-bar" id="fp-vim-bar" role="region" aria-label="Vim command and Bug Hunt bar">
+      <span class="fp-vim-badge" id="fp-vim-badge">VIM</span>
+      <div class="fp-vim-mid">
+        <div class="fp-vim-msg hint" id="fp-vim-msg"></div>
+        <div class="fp-vim-input-wrap" id="fp-vim-input-wrap">
+          <span class="fp-vim-prefix" id="fp-vim-prefix">:</span>
+          <span class="fp-vim-field">
+            <span class="fp-vim-ghost" id="fp-vim-ghost"></span>
+            <input
+              class="fp-vim-input"
+              id="fp-vim-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="Vim command input"
+            />
+          </span>
+          <span class="fp-vim-search-count" id="fp-vim-search-count"></span>
+        </div>
+      </div>
+      <div class="fp-vim-right">
+        <span class="fp-vim-showcmd" id="fp-vim-showcmd"></span>
+        <button class="fp-vim-act danger" type="button" id="fp-vim-exit" style="display:none">Esc · exit</button>
+      </div>
     </div>
   </footer>
 
@@ -1320,16 +1499,19 @@ const bootData = {
         <button class="fp-hud-btn" type="button" id="hud-close">Esc</button>
       </div>
       <p class="fp-hud-blurb">
-        On my Mac, Caps Lock + 1–9 switches spaces and H J K L moves between
-        windows. This site uses the exact same floor plan, minus the Caps Lock.
+        On my Mac, Caps Lock + 1–9 switches workspaces and H J K L moves
+        between windows. This site uses the same floor plan, minus the Caps
+        Lock.
       </p>
       <div class="fp-hud-grid">
-        <div class="fp-hud-row"><span>Switch space</span><span><kbd>1</kbd>–<kbd>5</kbd></span></div>
-        <div class="fp-hud-row"><span>Move / Scroll fullscreen</span><span><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span></div>
-        <div class="fp-hud-row"><span>Open pane / essay</span><span><kbd>↵</kbd></span></div>
-        <div class="fp-hud-row"><span>Expand / Reader</span><span><kbd>F</kbd></span></div>
+        <div class="fp-hud-row"><span>Switch workspace</span><span><kbd>1</kbd>–<kbd>5</kbd></span></div>
+        <div class="fp-hud-row"><span>Move panes / scroll</span><span><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span></div>
+        <div class="fp-hud-row"><span>Open project / post</span><span><kbd>↵</kbd></span></div>
+        <div class="fp-hud-row"><span>Zoom pane</span><span><kbd>F</kbd></span></div>
         <div class="fp-hud-row"><span>Close / Back</span><span><kbd>Esc</kbd></span></div>
         <div class="fp-hud-row"><span>Toggle HUD</span><span><kbd>/</kbd></span></div>
+        <div class="fp-hud-row"><span>Command bar</span><span><kbd>:</kbd></span></div>
+        <div class="fp-hud-row"><span>Bug Hunt (Vim mode)</span><span><button class="fp-hud-btn" type="button" id="hud-hunt">:hunt</button></span></div>
       </div>
     </div>
   </div>
@@ -1339,6 +1521,7 @@ const bootData = {
 
 <script>
   import type { Usage } from '../data/usage';
+  import { initVimHunt } from '../utils/vimHunt';
 
   const boot = JSON.parse(document.getElementById('fp-boot-data')?.textContent || '{}') as {
     initialSpace: number;
@@ -1350,19 +1533,35 @@ const bootData = {
     projectsMeta: Record<string, { name: string; blurb: string; href: string }>;
   };
 
-  const ROUTE_PATHS = ['/', '/projects/', '/writing/', '/building/', '/about/'];
+  const ROUTE_PATHS = ['/', '/projects/', '/blog/', '/building/', '/about/'];
   const ROUTE_TITLES = [
     'Will Cook · hewillcook.com',
     'Projects · Will Cook',
-    'Writing · Will Cook',
+    'Blog · Will Cook',
     'Building · Will Cook',
     'About · Will Cook',
   ];
 
-  const SPACES = [
+  const projScroller = document.getElementById('proj-scroller') as HTMLElement | null;
+  const projCards = [...document.querySelectorAll<HTMLElement>('#proj-grid > .fp-pane')];
+  const PROJECT_IDS = projCards.map((el) => el.id);
+  const PROJECT_LABELS: Record<string, string> = Object.fromEntries(
+    projCards.map((el) => [el.id, el.querySelector('h2')?.textContent?.trim() || el.id])
+  );
+
+  const projCols = 3;
+  const projRows = Math.max(1, Math.ceil(PROJECT_IDS.length / projCols));
+  const projectPaneDefs = PROJECT_IDS.map((id, idx) => {
+    const col = idx % projCols;
+    const row = Math.floor(idx / projCols);
+    const w = 12 / projCols;
+    const h = 12 / projRows;
+    return { id, r: [col * w, row * h, w, h] as [number, number, number, number] };
+  });
+
+  const STATIC_SPACES = [
     ['Home', 'intro 0 0 6.8 7.2', 'stack-pane 6.8 0 5.2 12', 'home-writing 0 7.2 3.6 4.8', 'home-usage 3.6 7.2 3.2 4.8'],
-    ['Projects', 'xv6 0 0 4.6 6.4', 'cookos 4.6 0 3.7 6.4', 'prentis 8.3 0 3.7 6.4', 'pixle 0 6.4 3 5.6', 'spread 3 6.4 3 5.6', 'stackcraft 6 6.4 3 5.6', 'more 9 6.4 3 5.6'],
-    ['Writing', 'post 0 0 7.6 12', 'essays 7.6 0 4.4 7.4', 'companion 7.6 7.4 4.4 4.6'],
+    ['Blog', 'post 0 0 7.6 12', 'essays 7.6 0 4.4 7.4', 'companion 7.6 7.4 4.4 4.6'],
     ['Building', 'bars 0 0 7.6 7', 'models 0 7 7.6 5', 'recent 7.6 0 4.4 12'],
     ['About', 'face 0 0 3.8 6.4', 'bio 3.8 0 8.2 6.4', 'links 0 6.4 3.8 5.6', 'skills 3.8 6.4 8.2 5.6'],
   ].map(([name, ...defs]) => ({
@@ -1373,19 +1572,41 @@ const bootData = {
     }),
   }));
 
-  const PROJECT_IDS = ['xv6', 'cookos', 'prentis', 'pixle', 'spread', 'stackcraft', 'more'];
+  const CRUMB_NAMES: Record<string, string> = {
+    intro: 'intro',
+    'stack-pane': 'stack',
+    'home-writing': 'latest',
+    'home-usage': 'building',
+    post: 'reader',
+    essays: 'posts',
+    companion: 'screenshots',
+    bars: 'usage',
+    models: 'models',
+    recent: 'active',
+    face: 'photo',
+    bio: 'bio',
+    links: 'links',
+    skills: 'skills',
+    ...PROJECT_LABELS,
+  };
+  const crumbName = (id: string) => CRUMB_NAMES[id] || id;
+
+  const SPACES = [
+    STATIC_SPACES[0],
+    { name: 'Projects', panes: projectPaneDefs },
+    STATIC_SPACES[1],
+    STATIC_SPACES[2],
+    STATIC_SPACES[3],
+  ];
+
   const EXPANDABLE = new Set([...PROJECT_IDS, 'post', 'essays', 'companion']);
   const PROJECT_HASH_MAP: Record<string, string> = {
-    xv6: 'xv6',
-    cookos: 'cookos',
-    prentis: 'prentis',
-    pixle: 'pixle',
-    spread: 'spread',
+    ...Object.fromEntries(PROJECT_IDS.map((id) => [id, id])),
     security: 'stackcraft',
-    stackcraft: 'stackcraft',
-    'agent-tooling': 'more',
-    campusfix: 'more',
-    more: 'more',
+    apply: 'agent-tooling',
+    'usage-dash': 'agent-tooling',
+    ruf: 'ruf-house',
+    more: 'agent-tooling',
   };
   const PROJECT_COLORS: Record<string, string> = {
     cookos: '#9b8aff',
@@ -1509,7 +1730,7 @@ const bootData = {
     ws: {
       cmd: 'Caps + 1..9',
       desc: 'Jump straight to any of nine fixed AeroSpace workspaces without Mission Control lag.',
-      detail: '1 Code · 2 Browser · 3 Notes · 4 Comms · 5 Terminal · 6 Lab · 7 Media · 8 Mail · 9 Scratch',
+      detail: '1 Development · 2 Web · 3 Terminal · 4 Knowledge · 5 School · 6 Communication · 7 Research · 8 Media · 9 Misc',
     },
     hjkl: {
       cmd: 'Caps + H J K L',
@@ -1524,17 +1745,17 @@ const bootData = {
     setup: {
       cmd: '$ cook setup',
       desc: 'Idempotent bootstrap script that symlinks AeroSpace, Ghostty, tmux, zsh, and Neovim on a new Mac.',
-      detail: '[ok] dotfiles linked · [ok] Karabiner hyper key · [ok] Control Center launch agent',
+      detail: '[ok] dotfiles linked · [ok] Raycast hyper key · [ok] Workspace Bar & Control Center',
     },
     status: {
       cmd: '$ cook status',
       desc: 'Prints repo git state, Tailscale node health, and background daemon status in one view.',
-      detail: 'counter (MacBook Air): clean · kitchen (Proxmox): ready · usage-dash: synced',
+      detail: 'counter (MacBook Air): clean · kitchen (Proxmox): planned · usage-dash: synced',
     },
     pub: {
       cmd: '$ cook publish',
-      desc: 'Copies ready essays from Obsidian, optimizes images, builds Astro, and pushes live.',
-      detail: 'writing/posts -> astro build -> 7 pages built in 680ms -> Cloudflare Pages',
+      desc: 'Builds Astro from Obsidian posts, optimizes images, and publishes live.',
+      detail: 'writing/posts -> astro build -> Cloudflare Pages',
     },
   };
   $('cook-keys')?.addEventListener('click', (e) => {
@@ -2008,9 +2229,10 @@ const bootData = {
     $('post-scroll').scrollTop = 0;
     if (syncUrlFlag && space === 2) {
       const slug = boot.essays[essayIdx].slug;
-      history.replaceState({ space, essayIdx, big }, '', `/writing/${slug}/`);
+      history.replaceState({ space, essayIdx, big }, '', `/blog/${slug}/`);
       document.title = `${boot.essays[essayIdx].title} · Will Cook`;
     }
+    notifyVim();
   }
 
   function openEssayFromArchive(idx: number) {
@@ -2109,7 +2331,7 @@ const bootData = {
         const target =
           proj.id === 'hewillcook'
             ? 'post'
-            : PROJECT_HASH_MAP[proj.id] ?? (info.href.includes('#') ? PROJECT_HASH_MAP[info.href.split('#')[1]] : 'more') ?? 'more';
+            : PROJECT_HASH_MAP[proj.id] ?? (info.href.includes('#') ? PROJECT_HASH_MAP[info.href.split('#')[1]] : 'agent-tooling') ?? 'agent-tooling';
         return `<li data-open="${target}"><div class="rec-title"><span class="fp-ldot" style="--lc:${pc}"></span><b>${info.name}</b></div><p>${info.blurb}</p><span class="spark">${spark}</span></li>`;
       })
       .filter(Boolean)
@@ -2133,7 +2355,7 @@ const bootData = {
       .slice(0, 7)
       .map(([id, info], k) => {
         const pc = PROJECT_COLORS[id] || '#68c7e8';
-        const target = id === 'hewillcook' ? 'post' : PROJECT_HASH_MAP[id] ?? 'more';
+        const target = id === 'hewillcook' ? 'post' : PROJECT_HASH_MAP[id] ?? 'agent-tooling';
         const spark = Array.from({ length: 13 }, (_, i) => `<i style="--v:${Math.max(10, Math.round(50 + 44 * Math.sin(i * (0.5 + k * 0.23) + k * 2)))}%;--pc:${pc};opacity:.45"></i>`).join('');
         return `<li data-open="${target}"><div class="rec-title"><span class="fp-ldot" style="--lc:${pc}"></span><b>${info.name}</b></div><p>${info.blurb}</p><span class="spark">${spark}</span></li>`;
       })
@@ -2194,7 +2416,7 @@ const bootData = {
         <svg viewBox="0 0 48 30" aria-hidden="true">${s.panes
           .map(
             ({ id, r: [x, y, w, h] }) =>
-              `<rect class="${id === focusedId ? 'f' : ''}" x="${x * 4 + 0.75}" y="${y * 2.5 + 0.75}" width="${w * 4 - 1.5}" height="${h * 2.5 - 1.5}" rx="1.5"/>`
+              `<rect class="${id === focusedId ? 'f' : ''}" x="${x * 4 + 0.75}" y="${y * 2.5 + 0.75}" width="${w * 4 - 1.5}" height="${h * 2.5 - 1.5}" rx="1"/>`
           )
           .join('')}</svg>
         <span><span class="num">${i + 1}</span> ${s.name}</span>
@@ -2210,13 +2432,34 @@ const bootData = {
     if (!roomEl || !outlineEl) return;
     const cur = SPACES[roomIdx].panes.find((x) => x.id === focus[roomIdx]) || SPACES[roomIdx].panes[0];
     const isBigHere = roomIdx === space && big !== null;
-    const [x, y, w, h] = isBigHere ? [0, 0, 12, 12] : cur.r;
-    const ux = roomEl.clientWidth / 12;
-    const uy = roomEl.clientHeight / 12;
     if (instant) outlineEl.classList.add('fp-instant');
-    outlineEl.style.width = `${Math.max(0, w * ux - 6)}px`;
-    outlineEl.style.height = `${Math.max(0, h * uy - 6)}px`;
-    outlineEl.style.transform = `translate3d(${x * ux + 3}px, ${y * uy + 3}px, 0)`;
+
+    if (roomIdx === 1 && projScroller) {
+      if (isBigHere) {
+        const top = projScroller.scrollTop;
+        const h = Math.max(240, roomEl.clientHeight - 6);
+        projScroller.style.setProperty('--big-top', `${top + 3}px`);
+        projScroller.style.setProperty('--big-h', `${h}px`);
+        outlineEl.style.width = `${Math.max(0, projScroller.clientWidth - 4)}px`;
+        outlineEl.style.height = `${Math.max(0, h + 2)}px`;
+        outlineEl.style.transform = `translate3d(2px, ${top + 2}px, 0)`;
+      } else {
+        const curEl = $(cur.id);
+        if (curEl) {
+          outlineEl.style.width = `${curEl.offsetWidth + 2}px`;
+          outlineEl.style.height = `${curEl.offsetHeight + 2}px`;
+          outlineEl.style.transform = `translate3d(${curEl.offsetLeft - 1}px, ${curEl.offsetTop - 1}px, 0)`;
+        }
+      }
+    } else {
+      const [x, y, w, h] = isBigHere ? [0, 0, 12, 12] : cur.r;
+      const ux = roomEl.clientWidth / 12;
+      const uy = roomEl.clientHeight / 12;
+      outlineEl.style.width = `${Math.max(0, w * ux - 4)}px`;
+      outlineEl.style.height = `${Math.max(0, h * uy - 4)}px`;
+      outlineEl.style.transform = `translate3d(${x * ux + 2}px, ${y * uy + 2}px, 0)`;
+    }
+
     if (instant) {
       void outlineEl.offsetWidth;
       outlineEl.classList.remove('fp-instant');
@@ -2224,23 +2467,43 @@ const bootData = {
     roomEl.querySelectorAll<HTMLElement>('.fp-pane').forEach((el) => el.classList.toggle('focused', el.id === cur.id));
   }
 
+  function scrollFocusedProjectIntoView() {
+    if (space !== 1 || big || !projScroller || window.innerWidth <= 860) return;
+    const curEl = $(focus[1]);
+    if (!curEl) return;
+    const top = curEl.offsetTop;
+    const bottom = top + curEl.offsetHeight;
+    const viewTop = projScroller.scrollTop;
+    const viewBot = viewTop + projScroller.clientHeight;
+    if (top < viewTop + 6) {
+      projScroller.scrollTo({ top: Math.max(0, top - 6), behavior: 'smooth' });
+    } else if (bottom > viewBot - 6) {
+      projScroller.scrollTo({ top: bottom - projScroller.clientHeight + 10, behavior: 'smooth' });
+    }
+  }
+
   function aimAll(instant = false) {
     for (let i = 0; i < SPACES.length; i++) aimRoom(i, instant);
-    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${big ? `${big} (expanded)` : focus[space]}`;
+    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${big ? `${crumbName(big)} (zoomed)` : crumbName(focus[space])}`;
     renderBar();
   }
 
   function layout(instant = false) {
     track.style.setProperty('--space', String(space));
     rooms.forEach((r, i) => r.classList.toggle('active', i === space));
+    const projBig = space === 1 && big !== null && PROJECT_IDS.includes(big);
+    projScroller?.classList.toggle('has-big', projBig);
     panes.forEach((el) => {
       const full = big === el.id;
       el.classList.toggle('big', full);
       const btn = el.querySelector<HTMLElement>(':scope > .fp-pane-act');
       if (btn) {
+        const isZoomable = el.id === 'post' || el.id === 'essays' || el.id === 'companion';
         btn.innerHTML = full
           ? `<span>Close</span><kbd>Esc</kbd>`
-          : `<span>${el.id === 'post' ? 'Focus reader' : el.id === 'essays' ? 'Expand' : 'Open'}</span><kbd>↵</kbd>`;
+          : isZoomable
+            ? `<span>Zoom</span><kbd>F</kbd>`
+            : `<span>Open</span><kbd>↵</kbd>`;
       }
       if (full) {
         const scroller = el.querySelector<HTMLElement>('.fp-proj-scroll');
@@ -2254,6 +2517,8 @@ const bootData = {
       document.body.style.overflow = '';
     }
     aimAll(instant);
+    if (space === 1 && !big) scrollFocusedProjectIntoView();
+    notifyVim();
   }
 
   function syncUrl(push = true) {
@@ -2262,7 +2527,7 @@ const bootData = {
     if (space === 1 && big) {
       url = `/projects/#${big}`;
     } else if (space === 2 && boot.essays[essayIdx]) {
-      url = `/writing/${boot.essays[essayIdx].slug}/`;
+      url = `/blog/${boot.essays[essayIdx].slug}/`;
       title = `${boot.essays[essayIdx].title} · Will Cook`;
     }
     if (window.location.pathname + window.location.hash !== url) {
@@ -2286,8 +2551,9 @@ const bootData = {
     if (!SPACES[space].panes.some((p) => p.id === id)) return;
     focus[space] = id;
     aimRoom(space);
-    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${id}`;
+    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${crumbName(id)}`;
     renderBar();
+    notifyVim();
   }
 
   function toggleExpand(id: string) {
@@ -2332,25 +2598,50 @@ const bootData = {
     lockPointer(320);
     const now = SPACES[space].panes;
     const cur = now.find((p) => p.id === focus[space]) || now[0];
-    const [x, y, w, h] = cur.r;
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    const next = now
-      .map((p) => {
-        const ax = p.r[0] + p.r[2] / 2 - cx;
-        const ay = p.r[1] + p.r[3] / 2 - cy;
-        const along = ax * dx + ay * dy;
-        const off = Math.abs(ax * dy + ay * dx);
-        return { id: p.id, along, score: along + off * 2 };
-      })
-      .filter((p) => p.along > 0.8)
-      .sort((a, b) => a.score - b.score)[0];
+    let nextId: string | undefined;
 
-    if (next) {
-      point(next.id);
-      $(next.id).focus({ preventScroll: true });
+    if (space === 1 && projCards.length) {
+      const curEl = $(cur.id);
+      if (curEl) {
+        const cx = curEl.offsetLeft + curEl.offsetWidth / 2;
+        const cy = curEl.offsetTop + curEl.offsetHeight / 2;
+        const best = projCards
+          .filter((el) => el.id !== cur.id)
+          .map((el) => {
+            const ax = el.offsetLeft + el.offsetWidth / 2 - cx;
+            const ay = el.offsetTop + el.offsetHeight / 2 - cy;
+            const along = ax * dx + ay * dy;
+            const off = Math.abs(ax * dy + ay * dx);
+            return { id: el.id, along, score: along + off * 2.2 };
+          })
+          .filter((p) => p.along > 24)
+          .sort((a, b) => a.score - b.score)[0];
+        nextId = best?.id;
+      }
+    } else {
+      const [x, y, w, h] = cur.r;
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const best = now
+        .map((p) => {
+          const ax = p.r[0] + p.r[2] / 2 - cx;
+          const ay = p.r[1] + p.r[3] / 2 - cy;
+          const along = ax * dx + ay * dy;
+          const off = Math.abs(ax * dy + ay * dx);
+          return { id: p.id, along, score: along + off * 2 };
+        })
+        .filter((p) => p.along > 0.8)
+        .sort((a, b) => a.score - b.score)[0];
+      nextId = best?.id;
+    }
+
+    if (nextId) {
+      point(nextId);
+      $(nextId).focus({ preventScroll: true });
+      if (space === 1) scrollFocusedProjectIntoView();
       return;
     }
+    const cy = cur.r[1] + cur.r[3] / 2;
     if (dx > 0 && space < SPACES.length - 1) {
       const targetSpace = SPACES[space + 1].panes;
       const leftmost = [...targetSpace].sort(
@@ -2462,6 +2753,35 @@ const bootData = {
   });
 
   const toggleHud = (force?: boolean) => $('hud').classList.toggle('open', force);
+  let vimHunt: ReturnType<typeof initVimHunt> | null = null;
+  const notifyVim = () => vimHunt?.onFloorPlanChange();
+
+  vimHunt = initVimHunt({
+    spaces: SPACES,
+    projectIds: PROJECT_IDS,
+    projectLabels: PROJECT_LABELS,
+    essays: boot.essays,
+    getState: () => ({
+      space,
+      focus,
+      big,
+      essayIdx,
+      hudOpen: $('hud').classList.contains('open'),
+    }),
+    go: (spaceIdx, focusId = null, shouldExpand = false) => go(spaceIdx, focusId, shouldExpand),
+    selectEssay: (idx) => selectEssay(idx),
+    toggleExpand: (id) => toggleExpand(id),
+    toggleHud,
+  });
+
+  $('vim-cmd-open')?.addEventListener('click', (e) => {
+    (e.currentTarget as HTMLButtonElement).blur();
+    vimHunt?.openCommandBar();
+  });
+  $('hud-hunt')?.addEventListener('click', (e) => {
+    (e.currentTarget as HTMLButtonElement).blur();
+    vimHunt?.startHunt();
+  });
   $('hud-open').addEventListener('click', () => toggleHud(true));
   $('hud-close').addEventListener('click', () => toggleHud(false));
   $('hud').addEventListener('click', (e) => {
@@ -2469,6 +2789,7 @@ const bootData = {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (vimHunt?.handleKeyDown(e)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -2581,8 +2902,8 @@ const bootData = {
     if (p.startsWith('/projects')) {
       const target = PROJECT_HASH_MAP[h] ?? null;
       go(1, target, Boolean(target), false);
-    } else if (p.startsWith('/writing')) {
-      const slug = p.replace(/^\/writing\/?|\/$/g, '');
+    } else if (p.startsWith('/blog') || p.startsWith('/writing')) {
+      const slug = p.replace(/^\/(blog|writing)\/?|\/$/g, '');
       const idx = boot.essays.findIndex((e) => e.slug === slug);
       if (idx >= 0) selectEssay(idx, false);
       go(2, 'post', false, false);
@@ -2595,7 +2916,10 @@ const bootData = {
     }
   });
 
-  new ResizeObserver(() => aimAll(true)).observe($('viewport'));
+  new ResizeObserver(() => {
+    aimAll(true);
+    notifyVim();
+  }).observe($('viewport'));
 
   if (space === 1 && window.location.hash) {
     const target = PROJECT_HASH_MAP[window.location.hash.slice(1)];

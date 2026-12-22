@@ -5,13 +5,13 @@ export async function GET(context) {
   const posts = await getPublishedPosts();
   return rss({
     title: 'Will Cook · hewillcook.com',
-    description: 'Essays and technical notes from The Kitchen.',
+    description: 'Posts and technical notes from The Kitchen.',
     site: context.site,
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/writing/${postSlug(post.id)}/`,
+      link: `/blog/${postSlug(post.id)}/`,
       categories: [post.data.tag],
     })),
     customData: '<language>en-us</language>',

@@ -1,0 +1,642 @@
+/* Vim Command Bar & Cross-Page Guided Bug Hunt — Precision Forge integrated */
+:root {
+  --pf-patina: #5fc295;
+  --pf-brass: #f0b84a;
+}
+
+/* Subtle footer trigger button in normal mode */
+.fp-vim-trigger {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pf-ash);
+  font: inherit;
+  transition: color 140ms;
+}
+.fp-vim-trigger:hover { color: var(--pf-chalk); }
+
+/* Footer in-place morph: Normal vs Command/Search vs Hunt */
+.fp-keys { position: relative; }
+.fp-keys .fp-keys-normal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  width: 100%;
+  min-height: 32px;
+}
+.fp-keys.vim-active .fp-keys-normal { display: none; }
+
+/* Quiet permanent NORMAL mode segment on the left edge of the statusline */
+.fp-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  background: var(--pf-raised);
+  border-right: 1px solid var(--pf-line);
+  color: var(--pf-steel);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .05em;
+  flex-shrink: 0;
+}
+
+.fp-vim-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  font: 500 12px/1 var(--font-mono);
+}
+.fp-keys.vim-active .fp-vim-bar { display: flex; }
+
+.fp-vim-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 0;
+  border-right: 1px solid var(--pf-line);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .05em;
+  background: var(--pf-raised);
+  color: var(--pf-steel);
+  flex-shrink: 0;
+}
+.fp-vim-badge.dig {
+  background: rgb(232 68 56 / .18);
+  color: #ff857b;
+  border-right-color: rgb(232 68 56 / .45);
+}
+.fp-vim-badge.hunt { background: var(--pf-scarlet-fill); color: #fff; border-right-color: var(--pf-scarlet-fill); }
+.fp-vim-badge.cmd { background: var(--pf-cobalt); color: #0b0d10; border-right-color: var(--pf-cobalt); }
+.fp-vim-badge.search { background: var(--pf-brass); color: #0b0d10; border-right-color: var(--pf-brass); }
+
+.fp-vim-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.fp-vim-msg {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pf-prose);
+}
+.fp-vim-msg.err { color: #ff7a6f; font-weight: 600; }
+.fp-vim-msg.ok { color: var(--pf-patina); }
+.fp-vim-msg.hint { color: var(--pf-ash); }
+
+.fp-vim-input-wrap {
+  flex: 1;
+  display: none;
+  align-items: center;
+  min-width: 0;
+}
+.fp-vim-input-wrap.on { display: flex; }
+.fp-vim-prefix {
+  color: var(--pf-cobalt);
+  font-weight: 700;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.fp-vim-prefix.search { color: var(--pf-brass); }
+.fp-vim-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.fp-vim-input {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--pf-chalk);
+  font: 500 12.5px/1.2 var(--font-mono);
+  caret-color: var(--pf-scarlet);
+}
+.fp-vim-ghost {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--pf-ash);
+  opacity: .46;
+  white-space: pre;
+  font: 500 12.5px/1.2 var(--font-mono);
+}
+.fp-vim-search-count {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgb(240 184 74 / .16);
+  color: var(--pf-brass);
+  font: 600 11px/1.2 var(--font-mono);
+  flex-shrink: 0;
+  display: none;
+}
+.fp-vim-search-count.on { display: inline-block; }
+.fp-vim-search-count.none {
+  background: rgb(232 68 56 / .16);
+  color: #ff857b;
+}
+
+/* ---- Neovim-style Command Completion Popup ---- */
+.fp-vim-popup {
+  position: fixed;
+  left: 10px;
+  bottom: 38px;
+  z-index: 58;
+  width: min(500px, calc(100vw - 20px));
+  background: rgb(18 21 26 / .98);
+  backdrop-filter: blur(10px);
+  border: 1px solid #394352;
+  border-radius: 4px;
+  box-shadow: 0 18px 48px rgb(0 0 0 / .65);
+  overflow: hidden;
+  display: none;
+  font-family: var(--font-mono);
+}
+.fp-vim-popup.on {
+  display: block;
+  animation: fp-drawer-in 110ms var(--fp-ease);
+}
+.fp-vim-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--pf-raised);
+  border-bottom: 1px solid var(--pf-line);
+  font: 600 11px/1 var(--font-mono);
+  color: var(--pf-ash);
+}
+.fp-vim-popup-head b { color: var(--pf-steel); }
+.fp-vim-popup-list {
+  max-height: 248px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.fp-vim-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border-left: 2px solid transparent;
+  text-align: left;
+  font: 500 12.5px/1.35 var(--font-mono);
+  color: var(--pf-prose);
+  cursor: pointer;
+}
+.fp-vim-opt:hover,
+.fp-vim-opt.sel {
+  background: var(--pf-raised);
+  border-left-color: var(--pf-cobalt);
+  color: var(--pf-chalk);
+}
+.fp-vim-opt-cmd {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.fp-vim-opt-cmd em {
+  font-style: normal;
+  color: var(--pf-cobalt);
+}
+.fp-vim-opt-desc {
+  font-size: 11.5px;
+  color: var(--pf-ash);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fp-vim-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  color: var(--pf-ash);
+}
+.fp-vim-showcmd {
+  color: var(--pf-cyan);
+  font-weight: 700;
+  min-width: 24px;
+  text-align: right;
+}
+.fp-vim-act {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--pf-carbon);
+  border: 1px solid var(--pf-line);
+  color: var(--pf-prose);
+  font: 500 11.5px/1.2 var(--font-mono);
+  transition: border-color 120ms, color 120ms;
+}
+.fp-vim-act:hover { border-color: var(--pf-cobalt); color: #fff; }
+.fp-vim-act.danger:hover { border-color: var(--pf-scarlet); color: #ff857b; }
+
+/* ---- Floating Range Overlays (zero DOM mutation) ---- */
+.fp-vim-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 42;
+  overflow: hidden;
+}
+
+.fp-vim-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  border-radius: 2px;
+  background: rgb(79 141 255 / .34);
+  box-shadow: inset 0 0 0 1.5px var(--pf-cobalt), 0 0 14px rgb(79 141 255 / .32);
+  transition:
+    transform 80ms var(--fp-ease),
+    width 80ms var(--fp-ease),
+    height 80ms var(--fp-ease),
+    background 120ms,
+    box-shadow 120ms,
+    opacity 110ms;
+  will-change: transform;
+}
+.fp-vim-cursor.on { opacity: 1; }
+.fp-vim-cursor.locked {
+  background: rgb(95 194 149 / .38);
+  box-shadow: inset 0 0 0 2px var(--pf-patina), 0 0 18px rgb(95 194 149 / .55);
+}
+.fp-vim-cursor.locked::after {
+  content: 'x';
+  position: absolute;
+  right: -16px;
+  top: -18px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--pf-patina);
+  color: #101215;
+  font: 700 11px/1.2 var(--font-mono);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .45);
+}
+
+.fp-vim-bug-word {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  border-radius: 3px;
+  background: rgb(232 68 56 / .22);
+  box-shadow: inset 0 -2px 0 var(--pf-scarlet);
+  transition: opacity 140ms;
+}
+.fp-vim-bug-word.on { opacity: 1; }
+
+.fp-vim-bug-icon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--pf-scarlet);
+  filter: drop-shadow(0 2px 6px rgb(232 68 56 / .6));
+  transition: opacity 140ms;
+  animation: fp-bug-bob 1.2s ease-in-out infinite;
+}
+.fp-vim-bug-icon.on { opacity: 1; }
+.fp-vim-bug-icon.locked {
+  color: var(--pf-brass);
+  filter: drop-shadow(0 0 10px rgb(240 184 74 / .8));
+  animation: fp-bug-shake 200ms linear infinite;
+}
+@keyframes fp-bug-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -3px; } }
+@keyframes fp-bug-shake { 0% { margin-left: -1px; } 50% { margin-left: 1px; } 100% { margin-left: -1px; } }
+
+.fp-vim-match {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 2px;
+  background: rgb(240 184 74 / .24);
+  box-shadow: inset 0 -1.5px 0 rgb(240 184 74 / .75);
+}
+.fp-vim-match.active {
+  background: rgb(240 184 74 / .52);
+  box-shadow: inset 0 0 0 2px var(--pf-brass), 0 0 14px rgb(240 184 74 / .48);
+}
+.fp-vim-match.active::after {
+  content: '↵';
+  position: absolute;
+  right: -15px;
+  top: -15px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--pf-brass);
+  color: #101215;
+  font: 700 10px/1.35 var(--font-mono);
+  box-shadow: 0 2px 6px rgb(0 0 0 / .45);
+}
+
+.fp-vim-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 65;
+  animation: fp-spark-out 380ms var(--fp-ease) forwards;
+}
+@keyframes fp-spark-out {
+  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2); }
+}
+
+/* ---- Guided Digging Beacons & Floating Guide Pill ---- */
+.fp-vim-guide {
+  position: fixed;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(720px, calc(100vw - 32px));
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(18 21 26 / .94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(232 68 56 / .58);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .48);
+  color: var(--pf-chalk);
+  font: 500 12.5px/1.3 var(--font-mono);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms, transform 150ms var(--fp-ease), border-color 150ms;
+}
+.fp-vim-guide.on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+.fp-vim-guide.bottom {
+  top: auto;
+  bottom: 52px;
+}
+.fp-vim-guide.in-pane {
+  border-color: rgb(240 184 74 / .55);
+}
+.fp-vim-guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pf-scarlet);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgb(232 68 56 / .65);
+  animation: fp-beacon-pulse 1.5s ease-out infinite;
+}
+.fp-vim-guide-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fp-vim-guide-text b { color: var(--pf-chalk); }
+.fp-vim-guide-text em { font-style: normal; color: var(--pf-cyan); font-weight: 600; }
+.fp-vim-guide-go {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(232 68 56 / .18);
+  border: 1px solid rgb(232 68 56 / .45);
+  color: #ff8e85;
+  font: 600 11px/1.3 var(--font-mono);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.fp-vim-guide-go:hover { background: var(--pf-scarlet-fill); color: #fff; }
+
+@keyframes fp-beacon-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(232 68 56 / .7); }
+  70% { box-shadow: 0 0 0 7px rgb(232 68 56 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(232 68 56 / 0); }
+}
+
+/* Workspace button beacon */
+.fp-spaces button.vim-beacon-ws {
+  position: relative;
+  border-color: rgb(232 68 56 / .55);
+}
+.fp-spaces button.vim-beacon-ws::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pf-scarlet);
+  animation: fp-beacon-pulse 1.5s ease-out infinite;
+}
+
+/* Target pane beacon when digging inside a workspace */
+.fp-pane.vim-beacon-pane {
+  box-shadow:
+    inset 0 0 0 2px rgb(232 68 56 / .75),
+    0 0 28px -6px rgb(232 68 56 / .45);
+}
+.fp-pane.vim-beacon-pane::before {
+  content: attr(data-vim-beacon);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 8;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: rgb(211 58 46 / .94);
+  color: #fff;
+  font: 700 11px/1.2 var(--font-mono);
+  letter-spacing: .03em;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .45);
+  pointer-events: none;
+}
+
+/* Essay row beacon in #essay-feed */
+.fp-essay-row.vim-beacon-essay {
+  border-color: rgb(232 68 56 / .7) !important;
+  box-shadow: inset 0 0 0 1px rgb(232 68 56 / .4);
+}
+.fp-essay-row.vim-beacon-essay::after {
+  content: 'BUG INSIDE';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--pf-scarlet-fill);
+  color: #fff;
+  font: 700 10px/1.3 var(--font-mono);
+}
+
+/* ---- Vim Drawer (:help, :ls, :dmesg, :scores, Round Complete) ---- */
+.fp-vim-drawer {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 40px;
+  z-index: 56;
+  max-width: 780px;
+  margin-inline: auto;
+  background: var(--pf-carbon);
+  color: var(--pf-chalk);
+  border: 1px solid #394352;
+  border-radius: 4px;
+  box-shadow: 0 22px 60px rgb(0 0 0 / .65);
+  overflow: hidden;
+  display: none;
+  font-family: var(--font-mono);
+}
+.fp-vim-drawer.on {
+  display: block;
+  animation: fp-drawer-in 140ms var(--fp-ease);
+}
+@keyframes fp-drawer-in { from { opacity: 0; transform: translateY(8px); } }
+
+.fp-vim-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--pf-raised);
+  border-bottom: 1px solid var(--pf-line);
+  font: 700 12px/1 var(--font-mono);
+  color: var(--pf-steel);
+}
+.fp-vim-drawer-head button {
+  color: var(--pf-ash);
+  font: 600 11.5px var(--font-mono);
+}
+.fp-vim-drawer-head button:hover { color: var(--pf-chalk); }
+.fp-vim-drawer-body {
+  padding: 14px 16px;
+  max-height: 54vh;
+  overflow-y: auto;
+  font: 12.5px/1.6 var(--font-mono);
+}
+
+.fp-vhelp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px 24px;
+}
+.fp-vhelp-grid h4 {
+  margin: 0 0 8px;
+  font: 700 11px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--pf-cyan);
+}
+.fp-vhelp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgb(141 151 166 / .18);
+}
+.fp-vhelp-row kbd {
+  margin: 0;
+  padding: 0 5px;
+  background: var(--pf-raised);
+  color: var(--pf-chalk);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fp-vhelp-row span { color: var(--pf-ash); text-align: right; }
+
+.fp-vbuf-group { margin-bottom: 12px; }
+.fp-vbuf-group:last-child { margin-bottom: 0; }
+.fp-vbuf-group h4 {
+  margin: 0 0 5px;
+  font: 700 11px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--pf-steel);
+}
+.fp-vbuf-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 5px;
+  text-align: left;
+  color: var(--pf-chalk);
+  font: 500 12.5px/1.4 var(--font-mono);
+}
+.fp-vbuf-row:hover { background: var(--pf-raised); }
+.fp-vbuf-tag { color: var(--pf-scarlet); font-weight: 700; margin-right: 9px; }
+.fp-vbuf-meta { color: var(--pf-ash); font-size: 11.5px; }
+
+.fp-vdmesg-line { white-space: pre-wrap; margin: 2px 0; }
+.fp-vdmesg-ts { color: var(--pf-patina); }
+.fp-vdmesg-sub { color: var(--pf-cobalt); font-weight: 600; }
+
+.fp-vstats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+.fp-vstat {
+  background: var(--pf-raised);
+  border: 1px solid var(--pf-line);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.fp-vstat small { display: block; color: var(--pf-ash); font-size: 11px; margin-bottom: 4px; }
+.fp-vstat b { font-size: 20px; color: var(--pf-chalk); }
+.fp-vstat b.rank { color: var(--pf-patina); }
+
+/* ---- Fullscreen Kernel Panic / :q! Overlay ---- */
+.fp-vim-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  background: #0b0d10;
+  color: var(--pf-chalk);
+  padding: clamp(24px, 6vw, 72px);
+  font: 13.5px/1.7 var(--font-mono);
+  overflow: auto;
+}
+.fp-vim-screen.on { display: block; }
+.fp-vim-screen pre { margin: 0; white-space: pre-wrap; max-width: 78ch; font-family: inherit; }
+.fp-vim-screen .red { color: var(--pf-scarlet); font-weight: 700; }
+.fp-vim-screen .blue { color: var(--pf-cobalt); }
+.fp-vim-screen .dim { color: var(--pf-ash); }
+.fp-vim-screen .ok { color: var(--pf-patina); }
+.fp-vim-blink {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: var(--pf-scarlet);
+  vertical-align: -2px;
+  animation: fp-vblink 1s step-end infinite;
+}
+@keyframes fp-vblink { 50% { opacity: 0; } }
+
+@media (max-width: 860px) {
+  .fp-vstats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-vim-guide { top: 68px; font-size: 11.5px; }
+}

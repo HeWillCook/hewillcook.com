@@ -38,7 +38,7 @@ Until the Oven is ready, Cloudflare serves this site. The whole thing is static 
 
 ## How this site works
 
-Every essay is a Markdown file in its own folder. I write in Obsidian, and a screenshot I paste in lands beside the text. The site is built with Astro, which understands Obsidian's image links and shrinks the pictures. The screenshots above are ordinary Obsidian embeds.
+Every post is a Markdown file in its own folder. I write in Obsidian, and a screenshot I paste in lands beside the text. The site is built with Astro, which understands Obsidian's image links and shrinks the pictures. The screenshots above are ordinary Obsidian embeds.
 
 Publishing a new post looks like this:
 

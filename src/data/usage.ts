@@ -66,6 +66,6 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
   hewillcook: {
     name: 'hewillcook.com',
     blurb: 'This site: static Astro, written in Obsidian and published with one command.',
-    href: '/writing/welcome-to-the-kitchen/',
+    href: '/blog/welcome-to-the-kitchen/',
   },
 };

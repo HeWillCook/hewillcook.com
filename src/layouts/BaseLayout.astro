@@ -17,7 +17,7 @@ interface Props {
 
 const {
   title,
-  description = 'Will Cook: Georgia Tech computer science student focusing on systems, security, CookOS, and essays from The Kitchen.',
+  description = 'Will Cook: Georgia Tech computer science student focusing on systems, security, CookOS, and posts from The Kitchen.',
   ogImage = '/og-default-1200x630.png',
   ogType = 'website',
   publishedTime,
@@ -29,7 +29,7 @@ const ogImageURL = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
 
 const nav = [
-  { href: '/writing/', label: 'Writing', active: path.startsWith('/writing') },
+  { href: '/blog/', label: 'Blog', active: path.startsWith('/blog') || path.startsWith('/writing') },
   { href: '/projects/', label: 'Projects', active: path.startsWith('/projects') },
   { href: '/building/', label: 'Building', active: path.startsWith('/building') },
   { href: '/about/', label: 'About', active: path.startsWith('/about') },
