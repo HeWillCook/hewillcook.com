@@ -93,6 +93,7 @@ const PANE_LABELS: Record<string, string> = {
   recent: 'Building · What I’m building',
   models: 'Building · Tokens by model',
   bio: 'About · Bio',
+  experience: 'About · Outside of class',
   skills: 'About · Skills',
 };
 
@@ -526,7 +527,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       { cmd: 'dmesg', desc: 'CookOS boot timeline log' },
       { cmd: 'panic', desc: 'Trigger mock xv6/CookOS kernel panic' },
       { cmd: 'sound', desc: 'Toggle synthesized sound effects' },
-      { cmd: 'hud', desc: 'Toggle CookOS Shortcut HUD' },
+      { cmd: 'hud', desc: 'Show keyboard shortcuts' },
       { cmd: 'whoami', desc: 'One-line bio & contact' },
       { cmd: 'q', desc: state.hunt.active ? 'Exit Bug Hunt' : 'Try to quit hewillcook.com' },
       { cmd: 'q!', desc: 'Force exit (reboot screen)' },
@@ -1131,7 +1132,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
 
     // Highlight target workspace button in top bar
     if (st.space !== bug.space) {
-      document.querySelector(`.fp-spaces button[data-i="${bug.space}"]`)?.classList.add('vim-beacon-ws');
+      document.querySelector(`.fp-spaces a[data-i="${bug.space}"]`)?.classList.add('vim-beacon-ws');
       const kindLabel = bug.paneId === 'post' ? `post “${bug.paneLabel}”` : bug.paneLabel;
       showGuide(`Bug ${num} in <b>[${bug.space + 1} ${bug.spaceName}]</b> → ${kindLabel} · press <em>${bug.space + 1}</em>`, {
         showJump: true,
@@ -1222,7 +1223,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const progress = h.endless ? `streak: ${h.squashed}` : `bug ${Math.min(h.squashed + 1, h.total)}/${h.total}`;
     const bestTxt = best && !h.endless && !h.hereOnly ? ` · best: ${best}` : '';
     const loc = h.bug ? ` · ${h.bug.paneLabel}` : '';
-    const suffix = extra ? ` — ${extra}` : '';
+    const suffix = extra ? `: ${extra}` : '';
     setStatus(`${progress} | keys: ${h.keys}${bestTxt}${loc}${suffix}`, extra.startsWith('squashed') ? 'ok' : '');
   }
 
@@ -1344,7 +1345,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const sec = +((performance.now() - h.startTime) / 1000).toFixed(1);
     const kpb = h.keys / h.total;
     const rank =
-      kpb <= 6 ? 'S — Vim Wizard' : kpb <= 10 ? 'A — Line Chef' : kpb <= 16 ? 'B — Prep Cook' : 'C — Arrow Tourist';
+      kpb <= 6 ? 'S · Vim Wizard' : kpb <= 10 ? 'A · Line Chef' : kpb <= 16 ? 'B · Prep Cook' : 'C · Arrow Tourist';
     const prevBest = loadScores().bestKeys;
     const saved = saveScore(h.keys, sec, h.total, h.hereOnly);
     const isNewBest = h.total === 5 && !h.hereOnly && (!prevBest || h.keys < prevBest);
@@ -1657,7 +1658,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       case 'h':
       case '?':
         if (!state.hunt.active) showFooterVim(false);
-        openDrawer(':help — commands & Bug Hunt motions', `
+        openDrawer(':help · commands & Bug Hunt motions', `
           <div class="fp-vhelp-grid">
             <div>
               <h4>Commands</h4>
@@ -1666,7 +1667,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
               <div class="fp-vhelp-row"><kbd>:ls</kbd><span>List workspaces, projects, posts</span></div>
               <div class="fp-vhelp-row"><kbd>:scores</kbd><span>Local Bug Hunt records</span></div>
               <div class="fp-vhelp-row"><kbd>:sound on|off</kbd><span>Toggle synth SFX</span></div>
-              <div class="fp-vhelp-row"><kbd>:hud</kbd><span>Toggle CookOS Shortcut HUD</span></div>
+              <div class="fp-vhelp-row"><kbd>:hud</kbd><span>Show keyboard shortcuts</span></div>
               <div class="fp-vhelp-row"><kbd>:dmesg · :panic · :q!</kbd><span>System Easter eggs</span></div>
             </div>
             <div>
@@ -1752,7 +1753,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
           .join('');
 
         openDrawer(
-          ':ls — workspaces, projects & posts',
+          ':ls · workspaces, projects & posts',
           `<div class="fp-vbuf-group"><h4>Workspaces</h4>${wsHtml}</div>
            <div class="fp-vbuf-group"><h4>Projects</h4>${projHtml}</div>
            <div class="fp-vbuf-group"><h4>Blog posts</h4>${essayHtml}</div>`
@@ -1810,7 +1811,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
         if (!state.hunt.active) showFooterVim(false);
         const s = loadScores();
         openDrawer(
-          ':scores — Bug Hunt (5-bug cross-page)',
+          ':scores · Bug Hunt (5-bug cross-page)',
           s.bestKeys
             ? `<div class="fp-vstats-grid">
                  <div class="fp-vstat"><small>Best Keys</small><b class="rank">${s.bestKeys}</b></div>
@@ -1830,12 +1831,12 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       case 'dmesg':
         if (!state.hunt.active) showFooterVim(false);
         openDrawer(
-          ':dmesg — CookOS boot timeline',
+          ':dmesg · CookOS boot timeline',
           [
             ['0.000000', 'boot', 'hewillcook.com kernel 6.12.21-forge (aarch64 · Atlanta, GA)'],
-            ['0.041208', 'edu', 'Mounted Georgia Tech CS (Systems & Architecture, Cybersecurity) — May 2028'],
+            ['0.041208', 'edu', 'Mounted Georgia Tech CS (Systems & Architecture, Cybersecurity), May 2028'],
             ['0.118402', 'xv6', 'Implemented ~20 syscalls, copy-on-write fork, lazy alloc, kernel threads'],
-            ['0.204911', 'e1000', 'PCI NIC driver online from Intel 8254x manual — 16-slot TX/RX DMA rings'],
+            ['0.204911', 'e1000', 'PCI NIC driver online from Intel 8254x manual, 16-slot TX/RX DMA rings'],
             ['0.312004', 'cookos', 'The Counter online: AeroSpace floor plan, Shortcut HUD, VoiceRecorder, cook CLI'],
             ['0.448120', 'apps', 'Loaded Prentis, Pixle, Spread, Stackcraft, usage-dash, apply, CampusFix'],
             ['0.500000', 'ready', 'Run :hunt to hunt bugs across workspaces, project pages, and blog posts.'],

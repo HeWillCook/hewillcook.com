@@ -6,13 +6,11 @@ tag: CookOS
 draft: false
 ---
 
-Left alone, everything ends up on one laptop. The disk fills up, the battery drains, and your public work gets scattered across half a dozen platforms you don't control.
+Everything I do tends to end up on one laptop. The disk fills up, the battery drains, and the things I make get scattered across sites I don't control.
 
 **CookOS** is my answer to that. It splits my computing in two. *The Counter* is my MacBook Air, which I keep fast and uncluttered. *The Kitchen* will be a Proxmox server that stays on all the time and takes the heavy work: containers, builds, storage, and hosting for what I put online.
 
-> Keep the counter clean. Let the kitchen handle the heat.
-
-The Counter works today. The Kitchen is next.
+The Counter works today. The Kitchen doesn't exist yet.
 
 ## The Counter
 
@@ -50,4 +48,4 @@ cook publish
 
 ## What to expect here
 
-I plan to write about systems, personal tooling, self-hosting, and ideas I'm working through at Georgia Tech. If you want to follow along without an algorithm in the middle, grab the [RSS feed](/rss.xml) or email me at [will@hewillcook.com](mailto:will@hewillcook.com).
+I plan to write about systems, personal tooling, self-hosting, and ideas I'm working through at Georgia Tech. To follow along, there's an [RSS feed](/rss.xml), or you can email me at [will@hewillcook.com](mailto:will@hewillcook.com).

@@ -28,23 +28,23 @@
   <rect x="42" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
   <rect x="42" y="96" width="388" height="4" rx="2" fill="#E84438"/>
   <text x="64" y="128" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE COUNTER · MACBOOK AIR</text>
-  <text x="64" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">Quiet, Fast Daily Surface</text>
+  <text x="64" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">What I use every day</text>
 
   <rect x="64" y="172" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="196" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Native SwiftUI Utilities</text>
+  <text x="80" y="196" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Swift menu bar tools</text>
   <text x="80" y="218" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">WorkspaceBar · Control Center · HUD · Hyper+V Voice</text>
 
   <rect x="64" y="252" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="276" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Precision Forge Terminal Stack</text>
+  <text x="80" y="276" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Windows and terminal</text>
   <text x="80" y="298" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">AeroSpace · Ghostty · tmux · Neovim · Yazi · Lazygit</text>
 
   <rect x="64" y="332" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="356" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">One-Command CLI &amp; Publishing</text>
+  <text x="80" y="356" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">The cook command</text>
   <text x="80" y="378" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">cook setup · cook status · cook new-post · publish</text>
 
   <rect x="64" y="412" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="436" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">1:1 Obsidian Writing Vault</text>
-  <text x="80" y="458" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">Markdown + images → 1:1 Astro static output</text>
+  <text x="80" y="436" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Obsidian notes</text>
+  <text x="80" y="458" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">Markdown and images become this site</text>
 
   <!-- Center Bridge -->
   <line x1="430" y1="296" x2="530" y2="296" stroke="#4F8DFF" stroke-width="2.5" stroke-dasharray="5 5"/>
@@ -56,7 +56,7 @@
   <rect x="530" y="96" width="388" height="402" rx="12" fill="#14171C" stroke="#4A5464" stroke-width="1.3" stroke-dasharray="6 5"/>
   <rect x="530" y="96" width="388" height="4" rx="2" fill="#4F8DFF"/>
   <text x="552" y="128" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE KITCHEN · PLANNED PROXMOX HOST</text>
-  <text x="552" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">Always-On Compute &amp; Hosting</text>
+  <text x="552" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">For long jobs and hosting</text>
 
   <rect x="552" y="172" width="344" height="86" rx="8" fill="#12151A" stroke="#2D343E"/>
   <rect x="552" y="172" width="4" height="86" rx="2" fill="#E84438"/>

@@ -27,45 +27,45 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
   prentis: {
     name: 'Prentis',
     blurb:
-      'A local-first desktop learning workspace where you plan a study path with an AI teacher and work inside interactive visual workbenches.',
+      'A Mac study app where an AI teacher writes interactive lessons for my classes.',
     href: '/projects/#prentis',
   },
   cookos: {
     name: 'CookOS',
     blurb:
-      'My personal computing setup: native macOS utilities, one theme across terminal and editor, and a CLI that reproduces it.',
+      'The menu bar app, shortcuts and scripts that run my Mac.',
     href: '/projects/#cookos',
   },
   pixle: {
     name: 'Pixle',
-    blurb: 'A daily pixel-art challenge judged blind by Claude Haiku, with galleries and a live co-op canvas.',
+    blurb: 'A daily pixel-art game. Claude Haiku scores the paintings without seeing who made them.',
     href: '/projects/#pixle',
   },
   spread: {
     name: 'Spread',
     blurb:
-      'A phone-first event planner. Guests RSVP from one link, and the menu, shopping list and cost split scale with the headcount.',
+      'A cookout planner. Guests reply from one link, and the shopping list and cost split follow the headcount.',
     href: '/projects/#spread',
   },
   apply: {
     name: 'apply',
     blurb:
-      'An unattended daily pipeline that sweeps job boards, with prompt-injection guardrails and a validator that reverts failed runs.',
+      'Checks job boards every morning and ranks the internships that fit me.',
     href: '/projects/#agent-tooling',
   },
   'usage-dash': {
     name: 'usage-dash',
-    blurb: 'A local dashboard for my AI tool usage and limits. It also publishes the numbers on this page.',
+    blurb: 'Tracks how much I use each AI coding tool. It supplies the numbers on this page.',
     href: '/projects/#agent-tooling',
   },
   stackcraft: {
     name: 'Stackcraft',
-    blurb: 'A browser-local x86 memory-safety game with a live stack inspector.',
-    href: '/projects/#security',
+    blurb: 'A browser game that teaches how stack overflows work.',
+    href: '/projects/#stackcraft',
   },
   hewillcook: {
     name: 'hewillcook.com',
-    blurb: 'This site: static Astro, written in Obsidian and published with one command.',
+    blurb: 'This site. I write in Obsidian and publish with one command.',
     href: '/blog/welcome-to-the-kitchen/',
   },
 };

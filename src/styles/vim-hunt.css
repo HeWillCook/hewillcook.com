@@ -1,4 +1,4 @@
-/* Vim Command Bar & Cross-Page Guided Bug Hunt — Precision Forge integrated */
+/* Vim Command Bar & Cross-Page Guided Bug Hunt: Precision Forge integrated */
 :root {
   --pf-patina: #5fc295;
   --pf-brass: #f0b84a;
@@ -434,11 +434,11 @@
 }
 
 /* Workspace button beacon */
-.fp-spaces button.vim-beacon-ws {
+.fp-spaces a.vim-beacon-ws {
   position: relative;
   border-color: rgb(232 68 56 / .55);
 }
-.fp-spaces button.vim-beacon-ws::after {
+.fp-spaces a.vim-beacon-ws::after {
   content: '';
   position: absolute;
   top: 4px;

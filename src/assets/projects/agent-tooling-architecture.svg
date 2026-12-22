@@ -21,15 +21,15 @@
   <rect width="960" height="540" fill="url(#bg)"/>
   <rect width="960" height="3" fill="url(#stripe)"/>
 
-  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Verification-First AI Agent Tooling</text>
-  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">apply (unattended guarded pipeline) · usage-dash (local SQLite telemetry &amp; JSON contracts)</text>
+  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">apply and usage-dash</text>
+  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">From raw input to a published result</text>
 
   <!-- Pipeline 1: apply -->
   <rect x="42" y="96" width="876" height="190" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
-  <text x="64" y="124" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">01 · APPLY · UNATTENDED DAILY PIPELINE</text>
+  <text x="64" y="124" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">APPLY · RUNS EVERY MORNING</text>
 
   <rect x="64" y="142" width="186" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">ATS Sweep</text>
+  <text x="80" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Job boards</text>
   <text x="80" y="190" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Greenhouse · Lever</text>
   <text x="80" y="208" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Ashby · Workday</text>
   <text x="80" y="238" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Untrusted input zone</text>
@@ -37,7 +37,7 @@
   <line x1="250" y1="202" x2="278" y2="202" stroke="#9BB4CE" stroke-width="2"/>
 
   <rect x="278" y="142" width="186" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="294" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Guardrails &amp; Rank</text>
+  <text x="294" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Filter and rank</text>
   <text x="294" y="190" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Injection isolation</text>
   <text x="294" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Fuzzy deduping</text>
   <text x="294" y="238" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Weighted fit scoring</text>
@@ -45,25 +45,25 @@
   <line x1="464" y1="202" x2="492" y2="202" stroke="#4F8DFF" stroke-width="2"/>
 
   <rect x="492" y="142" width="194" height="120" rx="8" fill="#12151A" stroke="#4F8DFF"/>
-  <text x="508" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Validator Gate</text>
-  <text x="508" y="190" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">103-test suite</text>
+  <text x="508" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Validation</text>
+  <text x="508" y="190" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Test suite</text>
   <text x="508" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Up to 3 auto-repairs</text>
   <text x="508" y="238" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Fail → revert, never ship</text>
 
   <line x1="686" y1="202" x2="714" y2="202" stroke="#68C7E8" stroke-width="2"/>
 
   <rect x="714" y="142" width="182" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="730" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Private Feed</text>
+  <text x="730" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Private feed</text>
   <text x="730" y="190" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Cloudflare Access</text>
   <text x="730" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">JWT-verified API</text>
   <text x="730" y="238" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Git-backed state sync</text>
 
   <!-- Pipeline 2: usage-dash -->
   <rect x="42" y="308" width="876" height="190" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
-  <text x="64" y="336" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">02 · USAGE-DASH · LOCAL TELEMETRY &amp; MULTI-MODEL ROUTING</text>
+  <text x="64" y="336" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">USAGE-DASH · RUNS ON MY MAC</text>
 
   <rect x="64" y="354" width="246" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Read-Only Log Ingest</text>
+  <text x="80" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Read the logs</text>
   <text x="80" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Claude Code JSONL logs</text>
   <text x="80" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Codex session JSONL</text>
   <text x="80" y="442" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• OpenCode SQLite DB</text>
@@ -72,7 +72,7 @@
   <line x1="310" y1="414" x2="346" y2="414" stroke="#68C7E8" stroke-width="2"/>
 
   <rect x="346" y="354" width="256" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="362" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">SQLite Empirical Caps</text>
+  <text x="362" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Work out limits</text>
   <text x="362" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Incremental 45s scanner</text>
   <text x="362" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Learns cap from hit events</text>
   <text x="362" y="442" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Exact vs estimated labels</text>
@@ -81,7 +81,7 @@
   <line x1="602" y1="414" x2="638" y2="414" stroke="#9B8AFF" stroke-width="2"/>
 
   <rect x="638" y="354" width="258" height="120" rx="8" fill="#12151A" stroke="#9B8AFF"/>
-  <text x="654" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Strict JSON Advisor</text>
+  <text x="654" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Suggest a model</text>
   <text x="654" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Typed JSON routing contract</text>
   <text x="654" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Timeout, repair &amp; fallback</text>
   <text x="654" y="442" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Cross-family model review</text>
