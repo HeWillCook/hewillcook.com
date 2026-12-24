@@ -246,7 +246,7 @@
 .fp-vim-act:hover { border-color: var(--pf-cobalt); color: #fff; }
 .fp-vim-act.danger:hover { border-color: var(--pf-scarlet); color: #ff857b; }
 
-/* ---- Floating Range Overlays (zero DOM mutation) ---- */
+/* ---- Floating Range Overlays ---- */
 .fp-vim-layer {
   position: fixed;
   inset: 0;
@@ -289,18 +289,6 @@
   font: 700 11px/1.2 var(--font-mono);
   box-shadow: 0 2px 8px rgb(0 0 0 / .45);
 }
-
-.fp-vim-bug-word {
-  position: fixed;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  border-radius: 3px;
-  background: rgb(232 68 56 / .22);
-  box-shadow: inset 0 -2px 0 var(--pf-scarlet);
-  transition: opacity 140ms;
-}
-.fp-vim-bug-word.on { opacity: 1; }
 
 .fp-vim-bug-icon {
   position: fixed;
@@ -640,3 +628,28 @@
   .fp-vstats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fp-vim-guide { top: 68px; font-size: 11.5px; }
 }
+
+/* ---- The bugs themselves: defects in the page's own text ---- */
+.fp-bug {
+  display: inline-block;
+  vertical-align: bottom;
+  white-space: pre;
+  color: #ff857b;
+  text-decoration: underline wavy var(--pf-scarlet) 1.5px;
+  text-underline-offset: 3px;
+  text-shadow: none;
+}
+.fp-bug.dead {
+  overflow: hidden;
+  width: 0 !important;
+  opacity: 0;
+  transform: scaleY(.3);
+  transition: width 300ms var(--fp-ease), opacity 260ms, transform 300ms var(--fp-ease);
+}
+.fp-hurt { transition: color 300ms, text-shadow 300ms, text-decoration-color 300ms; }
+.fp-hurt-strike { text-decoration: line-through 2px rgb(232 68 56 / .85); }
+.fp-hurt-strike.well { text-decoration-color: transparent; }
+.fp-hurt-gone:not(.well) { color: transparent; }
+.fp-hurt-gone:not(.well) * { opacity: 0; }
+.fp-hurt-blur:not(.well) { color: transparent; text-shadow: 0 0 5px var(--pf-prose); }
+.fp-hurt-comic:not(.well) { font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive; }

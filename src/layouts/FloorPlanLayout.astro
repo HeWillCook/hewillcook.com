@@ -1,74 +1,56 @@
 ---
 import '../styles/global.css';
 import '../styles/floorplan.css';
+import '../styles/project.css';
 import '../styles/vim-hunt.css';
-import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
-import sansFont from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
-import serifFont from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import '../styles/cube.css';
+import Head from '../components/Head.astro';
+import type { ComponentProps } from 'astro/types';
 
-interface Props {
-  title: string;
-  description?: string;
-  ogImage?: string;
-  ogType?: 'website' | 'article';
-  publishedTime?: string;
-}
-
-const {
-  title,
-  description = 'Will Cook is a computer science student at Georgia Tech who works on operating systems and security. Projects, blog and contact details.',
-  ogImage = '/og-default-1200x630.png',
-  ogType = 'website',
-  publishedTime,
-} = Astro.props;
-
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = new URL(ogImage, Astro.site);
+type Props = ComponentProps<typeof Head>;
 ---
 
 <!doctype html>
 <html lang="en" class="fp-html">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
-    <meta name="theme-color" content="#0b0d10" />
+    <Head {...Astro.props} />
 
-    <!-- Favicons -->
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/hewillcook-mark.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Every page is a square side of the cube, drawn at 800×800 and scaled to the window -->
+    <script is:inline>
+      (function () {
+        var fit = function () {
+          var w = innerWidth, h = innerHeight, r = document.documentElement;
+          if (w <= 860) return r.style.removeProperty('--fit');
+          var side = Math.min(h - 78, w - 48);
+          var tight = (w - side) / 2 < 270; // no room beside the page for the corner controls
+          if (tight) side = Math.min(h - 104, w - 48);
+          r.classList.toggle('cube-tight', tight);
+          r.style.setProperty('--fit', (side / 800).toFixed(4));
+          r.style.setProperty('--side', side.toFixed(1) + 'px');
+        };
+        fit();
+        addEventListener('resize', fit);
+      })();
+    </script>
 
-    <!-- RSS -->
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title="Will Cook · hewillcook.com"
-      href="/rss.xml"
-    />
-
-    <!-- OpenGraph / Social -->
-    <meta property="og:site_name" content="Will Cook · HeWillCook" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={ogImageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageURL} />
-
-    <!-- Fonts served from this site: no third-party requests -->
-    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <!-- The opening plays once, the first time the site is folded up -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('folding')) {
+          sessionStorage.removeItem('folding');
+          document.documentElement.classList.add('cube-arriving');
+          setTimeout(function () { document.documentElement.classList.remove('cube-arriving'); }, 5000);
+        }
+        var q = new URLSearchParams(location.search);
+        if (location.pathname === '/cube/' && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            (q.has('opening') || (!localStorage.getItem('cube-seen') && !(navigator.connection && navigator.connection.saveData)))) {
+          document.documentElement.classList.add('cube-film');
+          setTimeout(function () {
+            if (!document.documentElement.dataset.cube) document.documentElement.classList.remove('cube-film');
+          }, 5000);
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="fp-body">
     <slot />

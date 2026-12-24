@@ -1,0 +1,55 @@
+---
+// What I've been building, and the AI tools used along the way. My laptop publishes the numbers.
+import { PROJECTS, USAGE_URL } from '../../data/usage';
+import { getBuiltUsage } from '../../utils/builtUsage';
+/** `brief` is only the projects from the last few weeks, for Home. */
+interface Props { brief?: boolean }
+const { brief = false } = Astro.props;
+const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
+---
+<ul class:list={['now', { brief }]} id="now">
+  {Object.entries(PROJECTS).map(([id, p]) => <li data-id={id} data-on><a href={p.href}><b>{p.name}</b><span>{p.blurb}</span></a><svg viewBox="0 0 104 28" preserveAspectRatio="none" aria-hidden="true"></svg></li>)}
+</ul>
+{!brief && <section id="usage" hidden>
+  <h2>AI tools I used to build it</h2>
+  <dl class="facts"><div><dt>Tokens</dt><dd></dd></div><div><dt>Active days</dt><dd></dd></div><div><dt>Sessions</dt><dd></dd></div><div><dt>Re-read from cache</dt><dd></dd></div></dl>
+  <svg class="weeks" viewBox="0 0 640 150" role="img" aria-label="Tokens used each week, by tool"></svg>
+  <ul class="key"></ul>
+  <h3>Tokens by model</h3>
+  <ol class="models"></ol>
+  <p class="quiet small"><span id="usage-date"></span></p>
+</section>}
+<script type="application/json" id="usage-boot" set:html={JSON.stringify(boot).replace(/</g, '\\u003c')}></script>
+<script>
+  import type { Usage } from '../../data/usage';
+  const boot = JSON.parse(document.getElementById('usage-boot')!.textContent!) as { url: string; usage: Usage | null };
+  const TOOLS = [['claude', 'Claude Code', '#e84438'], ['codex', 'Codex', '#4f8dff'], ['antigravity', 'Antigravity', '#68c7e8'], ['opencode', 'OpenCode', '#9b8aff']];
+  const short = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${Math.round(n / 1e6)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`);
+  const make = (tag: string, text: string) => { const el = document.createElement(tag); el.textContent = text; return el; };
+  function draw(u: Usage) {
+    const box = document.getElementById('usage');
+    if (box) sum(box, u);
+    rows(u);
+  }
+  function sum(box: HTMLElement, u: Usage) {
+    box.hidden = false;
+    [short(u.totals.tokens), u.totals.activeDays, u.totals.sessions.toLocaleString('en-US'), `${Math.round(u.totals.cachedShare * 100)}%`].forEach((v, i) => (box.querySelectorAll('dd')[i].textContent = String(v)));
+    const totals = u.weeks.map((_, w) => TOOLS.reduce((sum, [id]) => sum + (u.tools[id]?.[w] ?? 0), 0)), peak = Math.max(1, ...totals), step = 640 / u.weeks.length;
+    box.querySelector('.weeks')!.innerHTML = u.weeks.map((_, w) => { let y = 150; return TOOLS.map(([id, , color]) => { const h = ((u.tools[id]?.[w] ?? 0) / peak) * 148; y -= h; return h > 0.4 ? `<rect x="${(w * step + 3).toFixed(1)}" y="${y.toFixed(1)}" width="${(step - 6).toFixed(1)}" height="${Math.max(0.5, h - 1).toFixed(1)}" fill="${color}"/>` : ''; }).join(''); }).join('');
+    box.querySelector('.key')!.replaceChildren(...TOOLS.map(([id, name, color]) => { const li = make('li', name); li.style.setProperty('--c', color); li.append(make('b', short((u.tools[id] ?? []).reduce((a, b) => a + b, 0)))); return li; }));
+    const top = u.models.filter((m) => m.name !== 'Other').slice(0, 6), most = Math.max(1, ...top.map((m) => m.tokens));
+    box.querySelector('.models')!.replaceChildren(...top.map((m) => { const li = make('li', ''); const bar = make('i', ''); bar.style.width = `${Math.max(1, (m.tokens / most) * 100)}%`; const track = make('span', ''); track.className = 'track'; track.append(bar); li.append(make('span', m.name), track, make('b', short(m.tokens))); return li; }));
+    document.getElementById('usage-date')!.textContent = `Updated ${new Date(u.generatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.`;
+  }
+  function rows(u: Usage) {
+    const list = document.getElementById('now')!;
+    const rows = u.projects.map((p) => ({ p, li: list.querySelector<HTMLElement>(`[data-id="${CSS.escape(p.id)}"]`) })).filter((r) => r.li).sort((a, b) => b.p.lastActive.localeCompare(a.p.lastActive));
+    rows.reverse().forEach(({ p, li }) => {
+      const high = Math.max(1, ...p.weeks);
+      li!.querySelector('svg')!.innerHTML = p.weeks.map((v, i) => { const h = v ? Math.max(3, (v / high) * 28) : 1.5; return `<rect x="${i * 8}" y="${28 - h}" width="5.5" height="${h}"/>`; }).join('');
+      list.prepend(li!);
+    });
+  }
+  if (boot.usage) draw(boot.usage);
+  fetch(boot.url).then((r) => (r.ok ? r.json() : null)).then((next: Usage | null) => { if (next?.version === 1 && (!boot.usage || next.generatedAt > boot.usage.generatedAt)) draw(next); }).catch(() => {});
+</script>

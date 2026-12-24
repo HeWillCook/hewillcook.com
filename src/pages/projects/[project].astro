@@ -1,13 +1,8 @@
 ---
-import { getImage } from 'astro:assets';
-import FloorPlanLayout from '../../layouts/FloorPlanLayout.astro';
-import FloorPlanApp from '../../components/FloorPlanApp.astro';
+import FlatLayout from '../../layouts/FlatLayout.astro';
 import { PROJECT_PAGES } from '../../data/projects';
-import cookos from '../../assets/projects/cookos-control-center.png';
-import prentis from '../../assets/projects/prentis-live.png';
-import pixle from '../../assets/projects/pixle-porch.png';
-import spread from '../../assets/projects/spread-cookout.png';
-import stackcraft from '../../assets/projects/stackcraft-live.png';
+import View from '../../components/projects/View.astro';
+import { previewOf } from '../../components/projects/preview';
 
 export function getStaticPaths() {
   return Object.keys(PROJECT_PAGES).map((project) => ({ params: { project } }));
@@ -15,15 +10,19 @@ export function getStaticPaths() {
 
 const { project } = Astro.params;
 const { title, description } = PROJECT_PAGES[project];
-
-// Projects without a good screenshot share the site's default preview image.
-const shots: Record<string, ImageMetadata> = { cookos, prentis, pixle, spread, stackcraft };
-const shot = shots[project];
-const ogImage = shot
-  ? (await getImage({ src: shot, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' })).src
-  : undefined;
+const ids = Object.keys(PROJECT_PAGES), at = ids.indexOf(project);
+const next = ids[(at + 1) % ids.length], before = ids[(at + ids.length - 1) % ids.length];
 ---
-
-<FloorPlanLayout title={`${title} · Will Cook`} description={description} ogImage={ogImage}>
-  <FloorPlanApp initialSpace={1} initialProject={project} />
-</FloorPlanLayout>
+<FlatLayout here={1} wide back={['Projects', '/projects/']} title={`${title} · Will Cook`} description={description} ogImage={await previewOf(project)}>
+  <h1 class="flies">{title}</h1>
+  <div class="project"><View id={project} /></div>
+  <script is:inline>
+    // Its picture flies in from the list, so it has to be there from the start
+    (function (i) { if (i) { i.loading = 'eager'; i.decoding = 'sync'; } })(document.querySelector('[data-gal-main]'));
+  </script>
+  <nav class="turn" aria-label="More projects">
+    <a href={`/projects/${before}/`}><small>Previous</small>{PROJECT_PAGES[before].title}</a>
+    <a href={`/projects/${next}/`}><small>Next</small>{PROJECT_PAGES[next].title}</a>
+  </nav>
+  <script>import { startLabs } from '../../scripts/labs'; startLabs();</script>
+</FlatLayout>

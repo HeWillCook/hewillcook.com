@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "resume": "deploy/resume.sh"
+    "resume": "deploy/resume.sh",
+    "opening": "node film/make.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",
@@ -16,9 +17,12 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "astro": "^5.7.0",
+    "three": "^0.170.0",
     "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
-    "cf": "^1.2.0"
+    "@types/three": "^0.170.0",
+    "cf": "^1.2.0",
+    "puppeteer-core": "^26.3.0"
   }
 }

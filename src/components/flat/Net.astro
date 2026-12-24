@@ -1,0 +1,12 @@
+---
+// The cube laid flat, at the end of Home: the five lights settle in its squares, and the button folds the page up.
+const SIDES = [['Home', '/', 1, 1, '#e84438'], ['Projects', '/projects/', 2, 1, '#9bb4ce'], ['Blog', '/blog/', 3, 1, '#4f8dff'], ['Building', '/building/', 0, 1, '#68c7e8'], ['About', '/about/', 1, 0, '#9b8aff']] as const;
+---
+
+<section class="net final" aria-label="This site as a cube">
+  <div class="stage" id="net">
+    {SIDES.map(([name, href, x, y, color]) => <a class="f" href={href} style={`--x:${x};--y:${y};--c:${color}`}>{name}</a>)}
+    <span class="f no" style="--x:1;--y:2"></span>
+  </div>
+  <button class="btn" type="button" data-fold>Fold it up</button>
+</section>

@@ -1,3 +1,6 @@
+import { plant, type Bug } from './bugs';
+import { huntSound } from './huntSound';
+
 export interface EssaySummary {
   slug: string;
   title: string;
@@ -33,6 +36,19 @@ export interface FloorPlanBridge {
   selectEssay: (idx: number) => void;
   toggleExpand: (id: string) => void;
   toggleHud: (force?: boolean) => void;
+  cube?: () => {
+    zoom(): void;
+    read(): void;
+    settled(): boolean;
+    remeasure(): void;
+    replay(): void;
+    dive(): Promise<boolean>;
+    puzzle(): void;
+    under(): void;
+    music(on?: boolean): boolean;
+    /** While a hunt has its own score, the site's music steps aside and its button works the score. */
+    game(player: { readonly on: boolean; set(on: boolean): void } | null): void;
+  } | null;
 }
 
 interface CharEntry {
@@ -81,8 +97,7 @@ interface BugDestination {
 interface ActiveBug extends BugDestination {
   start: number;
   end: number;
-  word: string;
-  line: number;
+  bug: Bug | null;
   indexed: boolean;
 }
 
@@ -109,6 +124,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       onFloorPlanChange: () => {},
       openCommandBar: () => {},
       startHunt: () => {},
+      playing: () => false,
     };
   }
 
@@ -118,9 +134,8 @@ export function initVimHunt(bridge: FloorPlanBridge) {
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = `
     <div id="fp-vim-matches"></div>
-    <div class="fp-vim-bug-word" id="fp-vim-bug-word"></div>
     <div class="fp-vim-bug-icon" id="fp-vim-bug-icon">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/>
         <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/>
         <path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
@@ -175,7 +190,6 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     footer,
     layer,
     matches: document.getElementById('fp-vim-matches')!,
-    bugWord: document.getElementById('fp-vim-bug-word')!,
     bugIcon: document.getElementById('fp-vim-bug-icon')!,
     cursor: document.getElementById('fp-vim-cursor')!,
     guide: guideEl,
@@ -197,42 +211,20 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     searchCount: document.getElementById('fp-vim-search-count')!,
     showcmd: document.getElementById('fp-vim-showcmd')!,
     exitBtn: document.getElementById('fp-vim-exit') as HTMLButtonElement,
+    soundBtn: document.getElementById('fp-vim-sound') as HTMLButtonElement,
   };
 
-  // ---- Optional subtle Web Audio SFX ----
-  let soundOn = true;
-  let audioCtx: AudioContext | null = null;
-  function playTone(freq: number, dur: number, type: OscillatorType = 'triangle', gain = 0.03, slideTo?: number) {
-    if (!soundOn) return;
-    try {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioCtx = audioCtx || new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      g.gain.setValueAtTime(gain, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g).connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.01);
-    } catch {}
-  }
-  const sfx = {
-    tick: () => playTone(260, 0.022, 'sine', 0.016, 180),
-    jump: () => playTone(430, 0.04, 'triangle', 0.022, 540),
-    arrive: () => playTone(520, 0.06, 'triangle', 0.026, 700),
-    lock: () => playTone(660, 0.05, 'sine', 0.028, 880),
-    squash: () => {
-      playTone(540, 0.08, 'square', 0.032, 190);
-      setTimeout(() => playTone(880, 0.09, 'triangle', 0.032, 1180), 45);
-    },
-    win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.036), i * 75)),
-    err: () => playTone(165, 0.11, 'sawtooth', 0.028, 120),
+  // ---- Sound: the hunt's own score and effects ----
+  const sfx = huntSound();
+  const player = {
+    get on() { return sfx.on; },
+    set(on: boolean) { sfx.set(on); paintSound(); },
   };
+  function paintSound() {
+    dom.soundBtn.textContent = sfx.on ? 'Sound on' : 'Sound off';
+    dom.soundBtn.setAttribute('aria-pressed', String(sfx.on));
+    bridge.cube?.()?.game(state.hunt.active ? player : null);
+  }
 
   // ---- Range-based Scoped Text Indexer (zero DOM mutation) ----
   const range = document.createRange();
@@ -277,7 +269,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
         ) {
           return NodeFilter.FILTER_REJECT;
         }
-        if (!/\S/.test(node.data)) return NodeFilter.FILTER_REJECT;
+        if (!/\S/.test((node as Text).data)) return NodeFilter.FILTER_REJECT;
         const st = getComputedStyle(el);
         if (st.display === 'none' || st.visibility === 'hidden') return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
@@ -437,6 +429,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     if (st.space === 2) {
       return all.find((d) => d.paneId === 'post' && d.essayIdx === st.essayIdx) || all.find((d) => d.space === 2) || all[0];
     }
+    if (st.space === 0) return all[0]; // the headline makes the best first bug
     const exact = all.find((d) => d.space === st.space && d.paneId === st.focus[st.space]);
     if (exact) return exact;
     return all.find((d) => d.space === st.space) || all[0];
@@ -473,7 +466,6 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       startTime: 0,
       queue: [] as BugDestination[],
       bug: null as ActiveBug | null,
-      usedWords: new Set<string>(),
       wasLocked: false,
       finished: false,
       settling: false,
@@ -510,7 +502,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     if (/^hunt\s/.test(trimmed)) {
       const q = trimmed.slice(4).trim();
       const opts: CmdOption[] = [
-        { cmd: 'hunt', desc: '5-bug guided tour across workspaces, projects & posts' },
+        { cmd: 'hunt', desc: 'Find and delete 5 bugs hiding across the site' },
         { cmd: 'hunt here', desc: '5 bugs inside the current pane or post only' },
         { cmd: 'hunt 10', desc: '10-bug extended cross-page round' },
         { cmd: 'hunt endless', desc: 'Endless streak mode' },
@@ -519,14 +511,17 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     }
 
     const base: CmdOption[] = [
-      { cmd: 'hunt', desc: 'Start 5-bug cross-page Vim Bug Hunt' },
+      { cmd: 'hunt', desc: 'Bug Hunt: find and delete 5 bugs in the pages' },
       { cmd: 'e ', desc: 'Jump to workspace, project, or post…', stayOpen: true },
       { cmd: 'ls', desc: 'List all workspaces, projects & posts' },
       { cmd: 'help', desc: 'Show commands & Vim motions cheat sheet' },
       { cmd: 'scores', desc: 'View your local Bug Hunt best records' },
       { cmd: 'dmesg', desc: 'CookOS boot timeline log' },
       { cmd: 'panic', desc: 'Trigger mock xv6/CookOS kernel panic' },
-      { cmd: 'sound', desc: 'Toggle synthesized sound effects' },
+      { cmd: 'zoom', desc: 'Zoom out to the cube, or back in' },
+      { cmd: 'music', desc: 'Turn the music on or off' },
+      { cmd: 'replay', desc: 'Watch the opening again' },
+      { cmd: 'sound', desc: 'Bug Hunt music and effects on or off' },
       { cmd: 'hud', desc: 'Show keyboard shortcuts' },
       { cmd: 'whoami', desc: 'One-line bio & contact' },
       { cmd: 'q', desc: state.hunt.active ? 'Exit Bug Hunt' : 'Try to quit hewillcook.com' },
@@ -655,7 +650,6 @@ export function initVimHunt(bridge: FloorPlanBridge) {
   function hideOverlays() {
     dom.matches.innerHTML = '';
     dom.cursor.classList.remove('on', 'locked');
-    dom.bugWord.classList.remove('on');
     dom.bugIcon.classList.remove('on', 'locked');
     dom.layer.style.clipPath = '';
   }
@@ -778,14 +772,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const bug = state.hunt.bug!;
     const bugRect = getLiveSpanRect(bug.start, bug.end);
     if (bugRect) {
-      const bw = Math.max(12, bugRect.width + 4);
-      const bh = bugRect.height + 2;
-      dom.bugWord.style.transform = `translate3d(${bugRect.left - 2}px, ${bugRect.top - 1}px, 0)`;
-      dom.bugWord.style.width = bw + 'px';
-      dom.bugWord.style.height = bh + 'px';
-      dom.bugWord.classList.add('on');
-
-      dom.bugIcon.style.transform = `translate3d(${bugRect.left + bw / 2 - 10}px, ${bugRect.top - 19}px, 0)`;
+      dom.bugIcon.style.transform = `translate3d(${bugRect.left + bugRect.width / 2 - 10}px, ${bugRect.top - 15}px, 0)`;
       dom.bugIcon.classList.add('on');
 
       const locked = state.cursorIdx >= bug.start && state.cursorIdx <= bug.end;
@@ -812,6 +799,20 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     }
   }
 
+  // The page leans with the pointer, so keep the cursor and the bug on their words
+  let tracking = 0, seenAt = '';
+  function track() {
+    cancelAnimationFrame(tracking);
+    const step = () => {
+      if (!state.hunt.active || (state.mode !== 'hunt' && state.mode !== 'search')) return;
+      const r = getLiveSpanRect(state.cursorIdx, state.cursorIdx);
+      const at = r ? `${r.left.toFixed(1)} ${r.top.toFixed(1)}` : '';
+      if (at !== seenAt) { seenAt = at; renderOverlays(false); }
+      tracking = requestAnimationFrame(step);
+    };
+    tracking = requestAnimationFrame(step);
+  }
+
   let scrollRaf = false;
   window.addEventListener(
     'scroll',
@@ -832,6 +833,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       const { root, scrollEl } = getTargetElements(state.hunt.bug);
       if (root) {
         buildScopedIndex(root, scrollEl);
+        locateBug(state.hunt.bug);
         state.cursorIdx = Math.min(state.cursorIdx, Math.max(0, textIndex.chars.length - 1));
         renderOverlays(false);
       }
@@ -1008,26 +1010,20 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     return pickUnused(all) || pickRandom(all);
   }
 
-  function collectWordsFromIndex(): { start: number; end: number; word: string; line: number }[] {
-    const { chars } = textIndex;
-    const words: { start: number; end: number; word: string; line: number }[] = [];
-    let i = 0;
-    while (i < chars.length) {
-      while (i < chars.length && !isWordChar(chars[i].ch)) i++;
-      const start = i;
-      const blk = chars[i]?.blockId;
-      const line = chars[i]?.line;
-      while (i < chars.length && chars[i].blockId === blk && chars[i].line === line && isWordChar(chars[i].ch)) i++;
-      const end = i - 1;
-      if (end - start + 1 >= 4) {
-        const word = chars
-          .slice(start, end + 1)
-          .map((c) => c.ch)
-          .join('');
-        words.push({ start, end, word, line });
-      }
-    }
-    return words;
+  /** Break something on the target page. Off screen when it can be, so the visitor arrives to find it broken. */
+  function plantBug(bug: ActiveBug, seen = false) {
+    const { root } = getTargetElements(bug);
+    bug.bug = root && plant(root, bug.key, state.hunt.squashed, seen);
+    bridge.cube?.()?.remeasure();
+  }
+
+  /** The bugs' letters in the current index, or null when the bug is not on screen. */
+  function locateBug(bug: ActiveBug) {
+    const inside = textIndex.chars.filter((c) => bug.bug?.el.contains(c.node));
+    if (!inside.length) return false;
+    bug.start = inside[0].index;
+    bug.end = inside[inside.length - 1].index;
+    return true;
   }
 
   function activateTargetContainer(bug: ActiveBug) {
@@ -1036,29 +1032,20 @@ export function initVimHunt(bridge: FloorPlanBridge) {
 
     buildScopedIndex(root, scrollEl);
     if (!textIndex.chars.length) return;
+    if (!locateBug(bug)) {
+      // The page redrew that text, or it is hidden at this size: break something that shows.
+      bug.bug?.remove();
+      plantBug(bug, true);
+      buildScopedIndex(root, scrollEl);
+      if (!locateBug(bug)) return;
+    }
 
     if (!bug.indexed) {
-      const words = collectWordsFromIndex();
-      // Place cursor near top of container
+      // Start at the top of the page
+      bug.indexed = true;
       state.cursorIdx = 0;
       state.desiredX = null;
-
-      // Pick a word at least 2 lines down (and prefer deeper prose in essays/projects!)
-      let pool = words.filter((w) => w.line >= 2 && !state.hunt.usedWords.has(w.word.toLowerCase()));
-      if (!pool.length) pool = words.filter((w) => w.line >= 1);
-      if (!pool.length) pool = words;
-
-      const pick = pickRandom(pool);
-      if (pick) {
-        bug.start = pick.start;
-        bug.end = pick.end;
-        bug.word = pick.word;
-        bug.line = pick.line;
-        bug.indexed = true;
-        state.hunt.usedWords.add(pick.word.toLowerCase());
-      }
     } else {
-      // Re-entering same container: clamp cursor safely
       state.cursorIdx = Math.min(state.cursorIdx, textIndex.chars.length - 1);
     }
 
@@ -1066,8 +1053,9 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     state.hunt.wasLocked = false;
     state.hunt.settling = false;
     setBadge(state.hunt.endless ? 'HUNT ∞' : 'HUNT', 'hunt');
-    updateHuntStatus();
+    updateHuntStatus('delete what doesn’t belong');
     renderOverlays(false);
+    track();
     sfx.arrive();
   }
 
@@ -1079,35 +1067,27 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const st = bridge.getState();
     clearBeacons();
 
+    sfx.near(isAtTarget(bug));
     if (isAtTarget(bug)) {
       hideGuide();
       if (state.settleTimer) {
         clearTimeout(state.settleTimer);
         state.settleTimer = null;
       }
-      if (roomChanged) {
-        // Wait for #track 240ms slide to settle before placing fixed overlays
+      if (roomChanged || state.mode !== 'hunt' || !bug.indexed) {
+        // Text can only be measured once the page has stopped moving
         state.hunt.settling = true;
         hideOverlays();
         setBadge('HUNT', 'hunt');
-        setStatus(`Arrived at ${bug.paneLabel}…`, 'hint');
-        state.settleTimer = setTimeout(() => {
-          state.settleTimer = null;
-          if (state.hunt.active && state.hunt.bug && isAtTarget(state.hunt.bug)) {
-            activateTargetContainer(state.hunt.bug);
-          }
-        }, 260);
-      } else if (state.mode !== 'hunt' || !bug.indexed) {
-        // Wait one frame for expanded pane CSS layout to paint
-        state.hunt.settling = true;
-        hideOverlays();
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (state.hunt.active && state.hunt.bug && isAtTarget(state.hunt.bug)) {
-              activateTargetContainer(state.hunt.bug);
-            }
-          });
-        });
+        const wait = (ms: number) => {
+          state.settleTimer = setTimeout(() => {
+            state.settleTimer = null;
+            if (!state.hunt.active || state.hunt.bug !== bug || !isAtTarget(bug)) return;
+            if (bridge.cube?.()?.settled() === false) return wait(60);
+            activateTargetContainer(bug);
+          }, ms);
+        };
+        wait(roomChanged && !bridge.cube?.() ? 260 : 40);
       } else {
         renderOverlays(false);
       }
@@ -1209,10 +1189,10 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       ...dest,
       start: 0,
       end: 0,
-      word: '',
-      line: 0,
+      bug: null,
       indexed: false,
     };
+    plantBug(state.hunt.bug);
     state.hunt.wasLocked = false;
     syncHuntState(false);
   }
@@ -1224,7 +1204,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const bestTxt = best && !h.endless && !h.hereOnly ? ` · best: ${best}` : '';
     const loc = h.bug ? ` · ${h.bug.paneLabel}` : '';
     const suffix = extra ? `: ${extra}` : '';
-    setStatus(`${progress} | keys: ${h.keys}${bestTxt}${loc}${suffix}`, extra.startsWith('squashed') ? 'ok' : '');
+    setStatus(`${progress} | keys: ${h.keys}${bestTxt}${loc}${suffix}`, extra.startsWith('deleted') ? 'ok' : '');
   }
 
   function spawnSparks(x: number, y: number) {
@@ -1268,6 +1248,8 @@ export function initVimHunt(bridge: FloorPlanBridge) {
   function startHunt(arg = '') {
     closeDrawer();
     bridge.toggleHud(false);
+    bridge.cube?.()?.read();
+    healPage();
     const endless = arg === 'endless';
     const hereOnly = arg === 'here';
     const parsed = parseInt(arg, 10);
@@ -1297,7 +1279,6 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       startTime: performance.now(),
       queue,
       bug: null,
-      usedWords: new Set(),
       wasLocked: false,
       finished: false,
       settling: false,
@@ -1305,8 +1286,22 @@ export function initVimHunt(bridge: FloorPlanBridge) {
 
     showFooterVim(true);
     dom.exitBtn.style.display = '';
+    dom.soundBtn.style.display = '';
+    sfx.start();
+    sfx.level(...heat());
+    paintSound();
     updateShowCmd();
     spawnNextBug();
+    // The first bug is on the page you are already looking at, so start there
+    const first = state.hunt.bug as ActiveBug | null;
+    if (first && first.space === bridge.getState().space && !isAtTarget(first)) jumpDirectlyToTarget(first);
+  }
+
+  /** Take out whatever bug is still in a page. */
+  function healPage(show = false) {
+    state.hunt.bug?.bug?.remove(show);
+    if (show) setTimeout(() => bridge.cube?.()?.remeasure(), 360);
+    else bridge.cube?.()?.remeasure();
   }
 
   function stopHunt(silent = false) {
@@ -1314,7 +1309,11 @@ export function initVimHunt(bridge: FloorPlanBridge) {
       clearTimeout(state.settleTimer);
       state.settleTimer = null;
     }
+    healPage(!silent);
+    sfx.stop();
     state.hunt.active = false;
+    paintSound();
+    dom.soundBtn.style.display = 'none';
     state.hunt.bug = null;
     state.hunt.finished = false;
     state.hunt.settling = false;
@@ -1352,10 +1351,9 @@ export function initVimHunt(bridge: FloorPlanBridge) {
 
     sfx.win();
     setBadge('CLEAR', 'hunt');
-    setStatus(`Cleared ${h.total} bugs in ${h.keys} keys (${sec}s)! Press r to replay or Esc to exit.`, 'ok');
+    setStatus('');
 
-    openDrawer(`Bug Hunt Complete${isNewBest ? ' · NEW RECORD' : ''}`, `
-      <div style="color:var(--pf-prose)">All <b>${h.total}</b> bugs squashed across hewillcook.com.</div>
+    setTimeout(() => state.hunt.finished && openDrawer(`Bug Hunt Complete${isNewBest ? ' · NEW RECORD' : ''}`, `
       <div class="fp-vstats-grid">
         <div class="fp-vstat"><small>Keystrokes</small><b>${h.keys}</b></div>
         <div class="fp-vstat"><small>Time</small><b>${sec}s</b></div>
@@ -1363,10 +1361,17 @@ export function initVimHunt(bridge: FloorPlanBridge) {
         <div class="fp-vstat"><small>Rank</small><b class="rank">${rank.split(' ')[0]}</b></div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--pf-ash)">
-        <span>Title: <b style="color:var(--pf-chalk)">${rank}</b>${saved.bestKeys ? ` · 5-bug best: <b style="color:var(--pf-patina)">${saved.bestKeys} keys</b>` : ''}</span>
+        <span><b style="color:var(--pf-chalk)">${rank}</b>${saved.bestKeys ? ` · 5-bug best: <b style="color:var(--pf-patina)">${saved.bestKeys} keys</b>` : ''}</span>
         <span><kbd>r</kbd> play again &nbsp; <kbd>Esc</kbd> back to site</span>
       </div>
-    `);
+    `), 260);
+  }
+
+  /** How much of the band plays: more with every bug, everything for the last one. Endless rounds climb in key. */
+  function heat(): [number, number] {
+    const { squashed: n, total, endless } = state.hunt;
+    if (endless) return [Math.min(4, n), Math.min(6, Math.floor(n / 5))];
+    return n >= total - 1 ? [total > 1 ? 4 : 2, total > 2 ? 2 : 0] : [Math.min(3, Math.floor((n * 4) / Math.max(1, total - 1))), 0];
   }
 
   function squashBug(): boolean {
@@ -1375,25 +1380,27 @@ export function initVimHunt(bridge: FloorPlanBridge) {
     const locked = state.cursorIdx >= bug.start && state.cursorIdx <= bug.end;
     if (!locked) {
       sfx.err();
-      setStatus('Move onto the highlighted bug word first, then press x (or dw / dd)', 'err');
+      setStatus('Move onto the bug first, then press x (or dw / dd)', 'err');
       return false;
     }
 
     const r = getLiveSpanRect(bug.start, bug.end);
     if (r) spawnSparks(r.left + r.width / 2, r.top + r.height / 2);
-    sfx.squash();
+    sfx.squash(state.hunt.squashed);
 
     clearSearch();
-    const squashedWord = bug.word;
+    healPage(true);
+    const deleted = bug.bug?.text ?? '';
     const prevKey = bug.key;
     state.hunt.squashed++;
+    sfx.level(...heat());
     state.hunt.hjklStreak = 0;
 
     if (!state.hunt.endless && state.hunt.squashed >= state.hunt.total) {
       finishHunt();
     } else {
       spawnNextBug(prevKey);
-      updateHuntStatus(`squashed "${squashedWord}"!`);
+      updateHuntStatus(`deleted “${deleted}”`);
     }
     return true;
   }
@@ -1666,12 +1673,14 @@ export function initVimHunt(bridge: FloorPlanBridge) {
               <div class="fp-vhelp-row"><kbd>:e &lt;workspace|proj|post&gt;</kbd><span>Jump straight to a target</span></div>
               <div class="fp-vhelp-row"><kbd>:ls</kbd><span>List workspaces, projects, posts</span></div>
               <div class="fp-vhelp-row"><kbd>:scores</kbd><span>Local Bug Hunt records</span></div>
-              <div class="fp-vhelp-row"><kbd>:sound on|off</kbd><span>Toggle synth SFX</span></div>
+              <div class="fp-vhelp-row"><kbd>:sound on|off</kbd><span>Bug Hunt music and effects</span></div>
               <div class="fp-vhelp-row"><kbd>:hud</kbd><span>Show keyboard shortcuts</span></div>
+              <div class="fp-vhelp-row"><kbd>:zoom · :music · :replay</kbd><span>The cube, its music and the opening</span></div>
               <div class="fp-vhelp-row"><kbd>:dmesg · :panic · :q!</kbd><span>System Easter eggs</span></div>
+              <div class="fp-vhelp-row"><kbd>?</kbd><span>Four more are hidden on the cube</span></div>
             </div>
             <div>
-              <h4>Bug Hunt (Dig → Squash)</h4>
+              <h4>Bug Hunt (Dig → Delete)</h4>
               <div class="fp-vhelp-row"><kbd>1–5 · H J K L · ↵</kbd><span>Dig to the marked workspace / pane</span></div>
               <div class="fp-vhelp-row"><kbd>h j k l</kbd><span>Move inside text (or arrows)</span></div>
               <div class="fp-vhelp-row"><kbd>w / b / e</kbd><span>Next / prev / end of word</span></div>
@@ -1679,7 +1688,7 @@ export function initVimHunt(bridge: FloorPlanBridge) {
               <div class="fp-vhelp-row"><kbd>{ / }</kbd><span>Prev / next paragraph</span></div>
               <div class="fp-vhelp-row"><kbd>f{c} / F{c} / ; ,</kbd><span>Find char on line</span></div>
               <div class="fp-vhelp-row"><kbd>/word · n / N</kbd><span>Search inside pane / post</span></div>
-              <div class="fp-vhelp-row"><kbd>x / dw / dd</kbd><span>Squash bug on target</span></div>
+              <div class="fp-vhelp-row"><kbd>x / dw / dd</kbd><span>Delete the bug under the cursor</span></div>
             </div>
           </div>
         `);
@@ -1787,16 +1796,48 @@ export function initVimHunt(bridge: FloorPlanBridge) {
         break;
 
       case 'sound':
-        if (arg === 'off') soundOn = false;
-        else if (arg === 'on') soundOn = true;
-        else soundOn = !soundOn;
-        setStatus(`Sound effects: ${soundOn ? 'ON' : 'OFF'}`, 'ok', 2000);
-        if (soundOn) sfx.jump();
+        player.set(arg === 'off' ? false : arg === 'on' ? true : !sfx.on);
+        setStatus(`Bug Hunt sound: ${sfx.on ? 'ON' : 'OFF'}`, 'ok', 2000);
+        if (sfx.on) sfx.jump();
         break;
 
       case 'mute':
-        soundOn = false;
-        setStatus('Sound effects: OFF', 'ok', 2000);
+        player.set(false);
+        bridge.cube?.()?.music(false);
+        setStatus('Sound and music: OFF', 'ok', 2000);
+        break;
+
+      case 'music': {
+        const on = bridge.cube?.()?.music(arg === 'on' ? true : arg === 'off' ? false : undefined);
+        setStatus(`Music: ${on ? 'ON' : 'OFF'}`, 'ok', 2000);
+        break;
+      }
+
+      case 'zoom':
+        if (!state.hunt.active) showFooterVim(false);
+        bridge.cube?.()?.zoom();
+        break;
+
+      case 'replay':
+        if (!state.hunt.active) showFooterVim(false);
+        bridge.cube?.()?.replay();
+        break;
+
+      case 'dive':
+      case 'surface':
+        bridge.cube?.()?.dive().then((under) => under && setStatus(':surface to come back up', 'hint', 3200));
+        break;
+
+      case 'rubik':
+      case 'scramble':
+        if (!state.hunt.active) showFooterVim(false);
+        bridge.cube?.()?.puzzle();
+        break;
+
+      case 'under':
+      case 'machine':
+        if (!state.hunt.active) showFooterVim(false);
+        bridge.cube?.()?.under();
         break;
 
       case 'noh':
@@ -2230,6 +2271,7 @@ Call Trace:
     const roomChanged = st.space !== state.lastSpace;
     state.lastSpace = st.space;
     if (state.hunt.active && !state.hunt.finished) {
+      if (roomChanged) sfx.turn();
       syncHuntState(roomChanged);
     }
   }
@@ -2240,6 +2282,10 @@ Call Trace:
     if (state.hunt.active && state.hunt.bug) {
       jumpDirectlyToTarget(state.hunt.bug);
     }
+  });
+  dom.soundBtn.addEventListener('click', () => {
+    dom.soundBtn.blur();
+    player.set(!sfx.on);
   });
   dom.exitBtn.addEventListener('click', (e) => {
     (e.currentTarget as HTMLButtonElement).blur();
@@ -2256,5 +2302,7 @@ Call Trace:
     onFloorPlanChange,
     openCommandBar: () => openPrompt('cmd'),
     startHunt,
+    /** A hunt is on, so the keys decide which pane you are in, not the mouse. */
+    playing: () => state.hunt.active && !state.hunt.finished,
   };
 }

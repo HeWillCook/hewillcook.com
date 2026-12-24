@@ -1,0 +1,7 @@
+---
+import { symbolFor } from '../data/symbols';
+interface Props { name: string; plain?: boolean }
+const { name, plain = false } = Astro.props;
+const mark = symbolFor(name);
+---
+{mark && <svg class="sym" viewBox={`0 0 ${mark.box} ${mark.box}`} fill="currentColor" style={!plain && mark.hex ? `--brand:${mark.hex}` : undefined} aria-hidden="true"><path d={mark.d} /></svg>}

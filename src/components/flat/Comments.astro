@@ -1,0 +1,49 @@
+---
+// One comment section for the whole site. New comments wait until I approve them.
+---
+<section class="comments" id="comments">
+  <h2>Comments</h2>
+  <p class="quiet">I read each one before it shows up.</p>
+  <ol id="comment-list" aria-live="polite"></ol>
+  <noscript><p>Comments need JavaScript. You can always <a href="mailto:will@hewillcook.com">email me</a>.</p></noscript>
+  <form id="comment-form" hidden>
+    <label>Name<input name="name" maxlength="40" required autocomplete="nickname" /></label>
+    <label>Comment<textarea name="text" rows="3" maxlength="1000" required></textarea></label>
+    <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <div class="send"><button class="btn" type="submit">Post comment</button><p id="comment-note" role="status"></p></div>
+  </form>
+</section>
+<script>
+  import { API } from '../../data/api';
+  interface Comment { name: string; text: string; at: string; reply?: string }
+  const list = document.getElementById('comment-list')!, form = document.getElementById('comment-form') as HTMLFormElement, note = document.getElementById('comment-note')!;
+  const make = (tag: string, text: string, cls = '') => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; };
+  const day = (at: string) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  fetch(`${API}/comments`).then((r) => (r.ok ? r.json() : Promise.reject())).then((all: Comment[]) => {
+    list.replaceChildren(...all.map((c) => {
+      const li = document.createElement('li'), head = make('p', '', 'by');
+      head.append(make('b', c.name), make('time', day(c.at)));
+      li.append(head, make('p', c.text));
+      if (c.reply) { const back = make('p', '', 'reply'); back.append(make('b', 'Will'), ' ' + c.reply); li.append(back); }
+      return li;
+    }));
+    if (!all.length) list.replaceChildren(make('li', 'No comments yet. You’d be the first.', 'quiet'));
+  }).catch(() => list.replaceChildren(make('li', 'Comments didn’t load. Try again in a bit.', 'quiet')));
+  form.hidden = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button')!;
+    button.disabled = true;
+    note.textContent = '';
+    try {
+      const sent = await fetch(`${API}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      if (sent.status === 429) throw new Error('That’s a lot of comments at once. Try again in a few minutes.');
+      if (!sent.ok) throw new Error('');
+      form.reset();
+      note.textContent = 'Thanks. It’ll show up once I’ve read it.';
+    } catch (err) {
+      note.textContent = (err as Error).message.startsWith('That') ? (err as Error).message : 'That didn’t send. Your comment is still in the box, so try again.';
+    }
+    button.disabled = false;
+  });
+</script>

@@ -1,11 +1,10 @@
 ---
-import FloorPlanLayout from '../layouts/FloorPlanLayout.astro';
-import FloorPlanApp from '../components/FloorPlanApp.astro';
+import FlatLayout from '../layouts/FlatLayout.astro';
+import Usage from '../components/flat/Usage.astro';
+import Commits from '../components/flat/Commits.astro';
 ---
-
-<FloorPlanLayout
-  title="Building · Will Cook"
-  description="What Will Cook has been building lately, and the AI models used along the way. Updated automatically."
->
-  <FloorPlanApp initialSpace={3} />
-</FloorPlanLayout>
+<FlatLayout here={3} title="Building · Will Cook" description="What Will Cook has been building lately, and the AI models used along the way. Updated automatically.">
+  <h1>Building</h1>
+  <section><h2>A year of commits</h2><Commits /></section>
+  <section><h2>What I’m building</h2><Usage /></section>
+</FlatLayout>

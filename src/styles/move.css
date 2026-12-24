@@ -1,0 +1,29 @@
+/* From one plain page to the next. Browsers without view transitions simply change page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.top { view-transition-name: top; }
+.top nav a i { view-transition-name: here; }
+h1.flies { view-transition-name: title; width: fit-content; }
+.project .fp-gal-stage > :first-child { view-transition-name: pic; }
+::view-transition { background: var(--bg); }
+::view-transition-group(*) { animation-duration: .52s; animation-timing-function: cubic-bezier(.5, 0, .1, 1); }
+::view-transition-group(top) { z-index: 5; }
+::view-transition-group(here) { z-index: 6; }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .52s; }
+::view-transition-old(title), ::view-transition-new(title) { height: 100%; width: auto; }
+/* Neighbours slide past each other; nothing fades */
+[data-move]::view-transition-old(root), [data-move]::view-transition-new(root) { mix-blend-mode: normal; animation: .52s cubic-bezier(.5, 0, .1, 1) both; }
+[data-move='right']::view-transition-old(root) { animation-name: to-left; } [data-move='right']::view-transition-new(root) { animation-name: from-right; }
+[data-move='left']::view-transition-old(root) { animation-name: to-right; } [data-move='left']::view-transition-new(root) { animation-name: from-left; }
+[data-move='up']::view-transition-old(root) { animation-name: to-bottom; } [data-move='up']::view-transition-new(root) { animation-name: from-top; }
+[data-move='down']::view-transition-old(root) { animation-name: to-top; } [data-move='down']::view-transition-new(root) { animation-name: from-bottom; }
+/* Into a project or a post: it is laid on top. Back out: it is taken off again */
+[data-move='in']::view-transition-old(root) { animation-name: stay; } [data-move='in']::view-transition-new(root) { animation-name: from-bottom; }
+[data-move='out']::view-transition-old(root) { animation-name: to-bottom; z-index: 1; } [data-move='out']::view-transition-new(root) { animation-name: stay; }
+@keyframes to-left { to { transform: translateX(-100%); } } @keyframes from-right { from { transform: translateX(100%); } }
+@keyframes to-right { to { transform: translateX(100%); } } @keyframes from-left { from { transform: translateX(-100%); } }
+@keyframes to-top { to { transform: translateY(-100%); } } @keyframes from-bottom { from { transform: translateY(100%); } }
+@keyframes to-bottom { to { transform: translateY(100%); } } @keyframes from-top { from { transform: translateY(-100%); } }
+@keyframes stay { from, to { transform: none; } }
+

@@ -1,11 +1,74 @@
 ---
-import FloorPlanLayout from '../layouts/FloorPlanLayout.astro';
-import FloorPlanApp from '../components/FloorPlanApp.astro';
+import FlatLayout from '../layouts/FlatLayout.astro';
+import Intro from '../components/me/Intro.astro';
+import Bio from '../components/me/Bio.astro';
+import Symbol from '../components/Symbol.astro';
+import ProjectList from '../components/flat/ProjectList.astro';
+import PostList from '../components/flat/PostList.astro';
+import Commits from '../components/flat/Commits.astro';
+import Usage from '../components/flat/Usage.astro';
+import Comments from '../components/flat/Comments.astro';
+import { SKILLS } from '../data/skills';
+import { willImg } from '../components/projects/images';
+// Will's story, before the projects: a timeline of five points. `light` is the light that sleeps at each one.
+// The page stands still here while you scroll from one to the next: scripts/lights.ts.
+const STORY = [
+  { word: 'High school', when: 'to 2024', light: 0, text: 'I took a computer science class and loved it. Turns out it’s how I’m most creative: making things, with math.' },
+  { word: 'Camp', when: '2023–26', light: 1, text: 'Four summers at Camp All American, from counselor to leading a team of 20. I found myself there. It’s where I learned to communicate and to lead.' },
+  { word: 'Georgia Tech', when: '2024–28', light: 4, text: 'It’s where I am now. I came in hungry to learn how to build AI, stumbled into C and assembly, and my mindset changed. I found my love for the foundational code that sits just above the hardware.' },
+  { word: 'Now', when: '2026', light: 2, text: 'I’m more driven to learn than ever. AI lets us do things we never would have tried, so I’m trying things I never would have started. In an era where the sky’s the limit, I’m doing my best to shoot for the stars.' },
+  { word: 'Next', when: '2027', light: 3, text: 'I’m looking for the next step of my journey. All the hard work and growth so far has led me here, and I’d love to put my skills to work, and learn even more, as an intern in the summer of 2027.' },
+];
+const COLORS = ['#e84438', '#9bb4ce', '#4f8dff', '#68c7e8', '#9b8aff'];
+// Five bands and the foot of the page: the six squares the page turns into. See scripts/fold.ts and scripts/lights.ts.
 ---
-
-<FloorPlanLayout
-  title="Will Cook · hewillcook.com"
-  description="Will Cook is a computer science student at Georgia Tech who works on operating systems and security. Projects, blog and contact details."
->
-  <FloorPlanApp initialSpace={0} />
-</FloorPlanLayout>
+<FlatLayout here={0} bands title="Will Cook · hewillcook.com">
+  <section class="band hello" data-side="0">
+    <div class="in open" data-room>
+      <h1>He will cook<span class="stop" style="--c:#e84438">.</span></h1>
+      <div class="card" data-plate>
+      <div class="stand"><Intro /></div>
+      <ul class="facts-line">
+        <li><Symbol name="school" />Georgia Tech, class of 2028</li>
+        <li><Symbol name="place" />Atlanta, GA</li>
+        <li><Symbol name="work" />Looking for a Summer 2027 internship</li>
+      </ul>
+      <p class="links">
+        <a class="btn" href="/will-cook-resume.pdf" target="_blank" rel="noopener"><Symbol name="resume" />Résumé</a>
+        <a href="mailto:will@hewillcook.com"><Symbol name="mail" />Email</a>
+        <a href="https://github.com/HeWillCook" target="_blank" rel="me noopener noreferrer"><Symbol name="GitHub" />GitHub</a>
+        <a href="https://linkedin.com/in/hewillcook" target="_blank" rel="me noopener noreferrer"><Symbol name="LinkedIn" plain />LinkedIn</a>
+      </p>
+      </div>
+    </div>
+    <div class="story">
+      <div class="times" data-room>
+        <ol>
+          {STORY.map((b, i) => (
+            <li class="beat" data-light={b.light} style={`--c:${COLORS[b.light]}`}>
+              <span class="when">{b.when}</span><i class="knot">{!i && <b class="thread"></b>}</i><h2>{b.word}</h2><p>{b.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="pane" data-plate aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+  <section class="band" data-side="1" data-room>
+    <div class="in"><h2>Projects<span class="stop" style="--c:#9bb4ce">.</span></h2><ProjectList only={['xv6', 'cookos', 'prentis', 'pixle']} /><p class="more"><a href="/projects/">All nine projects</a></p></div>
+  </section>
+  <section class="band" data-side="2" data-room>
+    <div class="in"><h2>Blog<span class="stop" style="--c:#4f8dff">.</span></h2><PostList most={3} /><p class="more"><a href="/blog/">All posts</a></p></div>
+  </section>
+  <section class="band" data-side="3" data-room>
+    <div class="in"><h2>Building<span class="stop" style="--c:#68c7e8">.</span></h2><div data-scan data-on data-plate><Commits /></div><div class="card" data-plate><Usage brief /></div><p class="more"><a href="/building/">More on what I’m building</a></p></div>
+  </section>
+  <section class="band" data-side="4" data-room>
+    <div class="in">
+      <h2>About<span class="stop" style="--c:#9b8aff">.</span></h2>
+      <div class="bio" data-plate><img src={willImg.src} alt="Will Cook" width="240" height="300" loading="lazy" decoding="async" data-on /><div><Bio /></div></div>
+      <ul class="kit" aria-label="What I work with">{SKILLS.flatMap((g) => g.skills).map((name) => <li data-on><Symbol name={name} />{name}</li>)}</ul>
+      <div class="talk" data-plate><Comments /></div>
+    </div>
+  </section>
+</FlatLayout>
