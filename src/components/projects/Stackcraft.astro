@@ -1,0 +1,77 @@
+---
+// Stackcraft's page. The flat site and the cube both draw it from here.
+import { stackcraftCanaryImg, stackcraftImg, stackcraftReturnImg } from './images';
+import Pills from '../Pills.astro';
+---
+
+<div class="fp-proj-hero">
+  <div>
+    <p class="fp-proj-lead">
+      Twelve missions about memory safety on 32-bit x86. You type input, watch the bytes land on the stack, take over the return address, and then repair the C code that let you do it.
+    </p>
+  </div>
+  <div class="fp-proj-meta-box">
+    <Pills of={['TypeScript', 'React', 'Vite', 'CodeMirror', '32-bit x86']} />
+    <div class="fp-proj-links">
+      <a class="fp-text-link" href="https://github.com/HeWillCook/stackcraft" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="fp-gallery" data-gallery>
+  <div class="fp-gal-stage">
+    <img src={stackcraftImg.src} alt="Stackcraft Mission 01" data-gal-main loading="lazy" />
+    <div class="fp-gal-bar">
+      <span class="fp-gal-cap" data-gal-cap><b>Mission 01: Meet the stack</b></span>
+      <span class="fp-gal-count" data-gal-count>1 / 3</span>
+    </div>
+  </div>
+  <div class="fp-gal-thumbs">
+    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={stackcraftImg.src} data-title="Mission 01: Meet the stack">
+      <img src={stackcraftImg.src} alt="Mission 01 thumbnail" loading="lazy" />
+      <span>01 · Meet the stack</span>
+    </button>
+    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={stackcraftReturnImg.src} data-title="Mission 03: Rewrite the return">
+      <img src={stackcraftReturnImg.src} alt="Mission 03 thumbnail" loading="lazy" />
+      <span>03 · Rewrite return</span>
+    </button>
+    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={stackcraftCanaryImg.src} data-title="Mission 06: Trip the wire">
+      <img src={stackcraftCanaryImg.src} alt="Mission 06 thumbnail" loading="lazy" />
+      <span>06 · Stack canary</span>
+    </button>
+  </div>
+</div>
+
+<div class="fp-widget" style="--accent:#9b8aff">
+  <div class="fp-widget-head">
+    <h4><span class="fp-ldot" style="--lc:#9b8aff"></span>Overflow the buffer</h4>
+  </div>
+  <div class="fp-sc-lab">
+    <div class="fp-sc-top">
+      <input class="fp-sc-input" id="sc-input" type="text" value="HELLO" maxlength="28" aria-label="Input payload for char name[16]" />
+      <button type="button" class="fp-btn quiet" data-sc-pay="HELLO">Safe input</button>
+      <button type="button" class="fp-btn quiet" data-sc-pay="AAAAAAAAAAAAAAAA">Fill the buffer</button>
+      <button type="button" class="fp-btn" data-sc-pay="AAAAAAAAAAAAAAAAAAAABBBB">Overwrite the return address</button>
+      <button type="button" class="fp-btn cobalt" id="sc-patch" aria-pressed="false">Fix it with strncpy()</button>
+    </div>
+    <div class="fp-sc-rows" id="sc-rows"></div>
+    <div class="fp-sc-status" id="sc-status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="fp-spec-grid">
+  <div class="fp-spec-card">
+    <h4>In the game</h4>
+    <ul>
+      <li>It starts with a single off-by-one write and works up to stack canaries, NX and ROP chains.</li>
+      <li>The browser simulates the stack in TypeScript.</li>
+    </ul>
+  </div>
+  <div class="fp-spec-card">
+    <h4>The class behind it</h4>
+    <ul>
+      <li>In CS 3235 I built ROP chains against real x86 binaries, getting past DEP and ASLR.</li>
+      <li>I also broke weak cryptography (length extension, padding oracles, forged RSA signatures) and attacked a web app with SQL injection, XSS and CSRF.</li>
+    </ul>
+  </div>
+</div>

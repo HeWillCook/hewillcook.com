@@ -1,0 +1,17 @@
+---
+import FloorPlanLayout from '../../../layouts/FloorPlanLayout.astro';
+import FloorPlanApp from '../../../components/FloorPlanApp.astro';
+import { PROJECT_PAGES } from '../../../data/projects';
+import { previewOf } from '../../../components/projects/preview';
+
+export function getStaticPaths() {
+  return Object.keys(PROJECT_PAGES).map((project) => ({ params: { project } }));
+}
+
+const { project } = Astro.params;
+const { title, description } = PROJECT_PAGES[project];
+---
+
+<FloorPlanLayout title={`${title} · Will Cook`} description={description} ogImage={await previewOf(project)}>
+  <FloorPlanApp initialSpace={1} initialProject={project} />
+</FloorPlanLayout>

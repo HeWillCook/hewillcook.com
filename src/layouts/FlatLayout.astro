@@ -1,0 +1,100 @@
+---
+// The plain site: every page laid flat, quiet, and quick to read.
+import '../styles/tokens.css';
+import '../styles/project.css';
+import '../styles/flat.css';
+import '../styles/fold.css';
+import '../styles/move.css';
+import Head from '../components/Head.astro';
+import Net from '../components/flat/Net.astro';
+import Symbol from '../components/Symbol.astro';
+import type { ComponentProps } from 'astro/types';
+
+/** `here` is the side of the cube this page belongs to. `bands`: the page is made of one band per side. `back`: the list this page is in. */
+type Props = ComponentProps<typeof Head> & { here?: number; wide?: boolean; bands?: boolean; back?: [name: string, href: string] };
+const { here = -1, wide = false, bands = false, back, ...head } = Astro.props;
+const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', '/building/', 3], ['About', '/about/', 4]] as const;
+---
+
+<!doctype html>
+<html lang="en" class="flat">
+  <head>
+    <Head {...head} themeColor="#05080e" />
+    <script is:inline>
+      // It starts in the dark (scripts/lights.ts). If the lights cannot run, it is simply all there.
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.WebGL2RenderingContext) { document.documentElement.classList.add('dim'); setTimeout(function () { document.documentElement.classList.remove('dim'); }, 4000); }
+      try {
+        // Just laid flat: the last picture of the cube is here before anything else is
+        if (sessionStorage.getItem('cube-photo') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('unfolding');
+      } catch (e) {}
+      // Pages lie next to each other the way the squares of the net do, so going to one slides that way
+      (function () {
+        var spot = [[0, 0], [1, 0], [2, 0], [-1, 0], [0, -1]];
+        var where = function (path) { var i = ['projects', 'blog', 'building', 'about'].indexOf(path.split('/')[1]) + 1; return { at: spot[i], deep: path.split('/').filter(Boolean).length > 1, i: i }; };
+        // The one thing that was pressed flies over to its own page, and back
+        var fly = function (link) { if (!link) return; var pic = link.querySelector('img'), name = link.querySelector('b'); if (pic) pic.style.viewTransitionName = 'pic'; if (name) name.style.viewTransitionName = 'title'; return function () { if (pic) pic.style.viewTransitionName = ''; if (name) name.style.viewTransitionName = ''; }; };
+        var pressed = null;
+        addEventListener('click', function (e) { // back to the list goes back, so it is where you left it
+          var a = e.target.closest && e.target.closest('.back');
+          if (!a || e.metaKey || e.ctrlKey || e.shiftKey || sessionStorage.getItem('last-page') !== a.pathname) return;
+          e.preventDefault(); history.back();
+        });
+        addEventListener('click', function (e) { pressed = e.target.closest && e.target.closest('.projects a, .posts a'); }, true);
+        addEventListener('pageswap', function (e) { try { sessionStorage.setItem('last-page', location.pathname); } catch (x) {} if (e.viewTransition) { var undo = fly(pressed); if (undo) e.viewTransition.finished.finally(undo); } });
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          var a = where(sessionStorage.getItem('last-page') || '/'), b = where(location.pathname), root = document.documentElement;
+          var x = Math.sign(b.at[0] - a.at[0]), y = Math.sign(b.at[1] - a.at[1]);
+          root.dataset.move = b.deep !== a.deep ? (b.deep ? 'in' : 'out') : x ? (x > 0 ? 'right' : 'left') : y ? (y > 0 ? 'down' : 'up') : 'right';
+          var undo = a.deep && !b.deep && fly(document.querySelector('.projects a[href="' + sessionStorage.getItem('last-page') + '"], .posts a[href="' + sessionStorage.getItem('last-page') + '"]'));
+          e.viewTransition.finished.finally(function () { delete root.dataset.move; if (undo) undo(); });
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <script is:inline>
+      if (document.documentElement.classList.contains('unfolding')) {
+        var photo = new Image();
+        photo.id = 'unfolding'; photo.alt = ''; photo.decoding = 'sync'; photo.src = sessionStorage.getItem('cube-photo');
+        document.body.prepend(photo);
+        setTimeout(function () { document.documentElement.classList.remove('unfolding'); photo.remove(); }, 6000);
+      }
+    </script>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top">
+      <div>
+        <a class="me" href="/" aria-current={here === 0 ? 'page' : undefined}><img src="/hewillcook-mark.svg" width="32" height="32" alt="" />Will Cook</a>
+        <nav aria-label="Pages">
+          {NAV.map(([name, href, i]) => <a href={href} aria-current={here === i ? 'page' : undefined}>{name}{here === i && <i></i>}</a>)}
+        </nav>
+        <div class="tools">
+          <button class="tool fold-up" type="button" data-fold title="See this site as a cube"><Symbol name="net" /><span>Fold it up</span></button>
+        </div>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" data-here={here}>
+      <main id="main" class:list={bands ? 'home' : ['col', { wide }]}>
+        {back && <a class="back" href={back[1]} data-plate><Symbol name="back" />{back[0]}</a>}
+        <slot />
+      </main>
+      <footer class:list={['foot', { 'band last-band': bands }]} data-side={bands ? 5 : undefined} data-room={bands ? '' : undefined}>
+        {bands && <div class="in"><Net /></div>}
+        <p class="last" data-plate>
+          <a href="/#comments"><Symbol name="comment" />Comments</a>
+          <a href="mailto:will@hewillcook.com"><Symbol name="mail" />Email</a>
+          <a href="https://github.com/HeWillCook" rel="me noopener noreferrer" target="_blank"><Symbol name="GitHub" />GitHub</a>
+          <a href="https://linkedin.com/in/hewillcook" rel="me noopener noreferrer" target="_blank"><Symbol name="LinkedIn" plain />LinkedIn</a>
+          <a href="/rss.xml" target="_blank" rel="noopener"><Symbol name="RSS" plain />RSS</a>
+        </p>
+      </footer>
+    </div>
+    {bands && (
+      <aside class="ask" id="ask" aria-live="polite" hidden>
+        <p>Wanna see the site as a cube?</p>
+        <div class="choice"><button class="btn" type="button" data-fold>Sure</button><button class="plain" type="button" data-no>Nah</button></div>
+      </aside>
+    )}
+    <script>import '../scripts/lights';</script>
+  </body>
+</html>

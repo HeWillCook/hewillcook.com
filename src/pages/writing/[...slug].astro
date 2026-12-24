@@ -1,29 +1,6 @@
 ---
-import FloorPlanLayout from '../../layouts/FloorPlanLayout.astro';
-import FloorPlanApp from '../../components/FloorPlanApp.astro';
-import { getPublishedPosts, postSlug, type WritingEntry } from '../../utils/posts';
-
-export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((post) => ({
-    params: { slug: postSlug(post.id) },
-    props: { post },
-  }));
-}
-
-interface Props {
-  post: WritingEntry;
-}
-
-const { post } = Astro.props;
-const slug = postSlug(post.id);
+// Posts used to live here.
+import { getPublishedPosts, postSlug } from '../../utils/posts';
+export const getStaticPaths = async () => (await getPublishedPosts()).map((post) => ({ params: { slug: postSlug(post.id) } }));
+return Astro.redirect(`/blog/${Astro.params.slug}/`);
 ---
-
-<FloorPlanLayout
-  title={`${post.data.title} · Will Cook`}
-  description={post.data.description}
-  ogType="article"
-  publishedTime={post.data.pubDate.toISOString()}
->
-  <FloorPlanApp initialSpace={2} initialEssaySlug={slug} />
-</FloorPlanLayout>

@@ -1,0 +1,45 @@
+---
+// A year of commits as a skyline: one block a day, taller on busier days.
+import { getCommits } from '../../utils/commits';
+const commits = await getCommits();
+---
+{commits && (
+  <figure class="commits" data-commits={JSON.stringify(commits)}>
+    <svg viewBox="0 0 700 118" role="img" aria-label={`${commits.total.toLocaleString('en-US')} contributions on GitHub in the last year`}></svg>
+    <figcaption><b>{commits.total.toLocaleString('en-US')} contributions</b> on GitHub in the last year</figcaption>
+  </figure>
+)}
+<script>
+  import { API } from '../../data/api';
+  import type { Commits } from '../../utils/commits';
+  const DAY = 864e5;
+  document.querySelectorAll<HTMLElement>('[data-commits]').forEach((figure) => {
+    const svg = figure.querySelector('svg')!, caption = figure.querySelector('figcaption')!;
+    let data: Commits = JSON.parse(figure.dataset.commits!);
+    const day = (i: number) => new Date(Date.parse(data.from) + i * DAY);
+    const rest = () => { caption.innerHTML = `<b>${data.total.toLocaleString('en-US')} contributions</b> on GitHub in the last year`; };
+    function draw() {
+      const lead = day(0).getUTCDay(), most = Math.max(...data.days);
+      const weeks = Math.ceil((data.days.length + lead) / 7), W = 12.4, blocks: string[] = [];
+      // Back row first, so nearer days stand in front of farther ones
+      for (let row = 0; row < 7; row++) for (let i = (row - lead + 7) % 7; i < data.days.length; i += 7) {
+        const week = Math.floor((i + lead) / 7), n = data.days[i], h = n ? 4 + 34 * Math.sqrt(n / most) : 1.5;
+        const x = 2 + week * W + (6 - row) * 4.2, y = 50 + row * 9, level = n ? 1 + Math.min(3, Math.floor(Math.sqrt(n / most) * 4)) : 0;
+        blocks.push(`<g class="b${level}" data-i="${i}"><path d="M${x} ${y - h}h9.4v${h + 0.2}h-9.4z"/><path class="t" d="M${x} ${y - h}l3-5.4h9.4l-3 5.4z"/><path class="s" d="M${x + 9.4} ${y - h}l3-5.4v${h}l-3 5.4z"/></g>`);
+      }
+      svg.innerHTML = blocks.join('');
+      svg.setAttribute('viewBox', `0 0 ${Math.ceil(weeks * W + 32)} 108`);
+      figure.scrollLeft = figure.scrollWidth; // on a phone, start at the newest weeks
+      rest();
+    }
+    draw();
+    svg.addEventListener('pointerover', (e) => {
+      const g = (e.target as Element).closest<SVGGElement>('[data-i]');
+      if (!g) return rest();
+      const i = Number(g.dataset.i), n = data.days[i];
+      caption.innerHTML = `<b>${n || 'No'} ${n === 1 ? 'contribution' : 'contributions'}</b> on ${day(i).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
+    });
+    svg.addEventListener('pointerleave', rest);
+    fetch(`${API}/commits`).then((r) => (r.ok ? r.json() : null)).then((fresh: Commits | null) => { if (fresh?.days?.length) { data = fresh; draw(); } }).catch(() => {});
+  });
+</script>

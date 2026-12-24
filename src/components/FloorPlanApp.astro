@@ -1,5 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import {
   formatDate,
@@ -8,30 +7,27 @@ import {
   postSlug,
   readingTime,
 } from '../utils/posts';
-import { PROJECTS, USAGE_URL, type Usage } from '../data/usage';
+import { PROJECTS, USAGE_URL } from '../data/usage';
+import { getBuiltUsage } from '../utils/builtUsage';
 import { PROJECT_PAGES } from '../data/projects';
 
-import pixleRaw from '../assets/projects/pixle-porch.png';
-import pixlePartyRaw from '../assets/projects/pixle-party.png';
-import pixleScoresRaw from '../assets/projects/pixle-scores.png';
-import pixleGalleryRaw from '../assets/projects/pixle-gallery.png';
-import prentisRaw from '../assets/projects/prentis-live.png';
-import prentisPaperRaw from '../assets/projects/prentis-paper.png';
-import prentisLibraryRaw from '../assets/projects/prentis-library.png';
-import prentisSubjectsRaw from '../assets/projects/prentis-subjects.png';
-import cookosRaw from '../assets/projects/cookos-control-center.png';
-import cookosArchRaw from '../assets/projects/cookos-architecture.svg';
-import spreadRaw from '../assets/projects/spread-cookout.png';
-import spreadMobileRaw from '../assets/projects/spread-mobile.png';
-import stackcraftRaw from '../assets/projects/stackcraft-live.png';
-import stackcraftReturnRaw from '../assets/projects/stackcraft-return.png';
-import stackcraftCanaryRaw from '../assets/projects/stackcraft-canary.png';
-import xv6ArchRaw from '../assets/projects/xv6-architecture.svg';
-import agentArchRaw from '../assets/projects/agent-tooling-architecture.svg';
-import campusfixRaw from '../assets/projects/campusfix-showcase.png';
-import rufRaw from '../assets/projects/ruf-house.png';
-import willRaw from '../assets/will-headshot.jpg';
-import keyboardRaw from '../../writing/posts/welcome-to-the-kitchen/shortcut-keyboard.png';
+import { pixleImg, prentisImg, cookosImg, spreadImg, stackcraftImg, campusfixImg, rufImg, willImg, keyboardImg, agentArchRaw } from './projects/images';
+import Xv6 from './projects/Xv6.astro';
+import CookOS from './projects/CookOS.astro';
+import Prentis from './projects/Prentis.astro';
+import Pixle from './projects/Pixle.astro';
+import Spread from './projects/Spread.astro';
+import Stackcraft from './projects/Stackcraft.astro';
+import AgentTooling from './projects/AgentTooling.astro';
+import CampusFix from './projects/CampusFix.astro';
+import RufHouse from './projects/RufHouse.astro';
+import Intro from './me/Intro.astro';
+import Bio from './me/Bio.astro';
+import Outside from './me/Outside.astro';
+import Symbol from './Symbol.astro';
+import { SKILLS } from '../data/skills';
+import CubeStage from './CubeStage.astro';
+import { styleOf } from '../cube/panes';
 
 interface Props {
   initialSpace?: number;
@@ -41,45 +37,6 @@ interface Props {
 
 const { initialSpace = 0, initialEssaySlug, initialProject } = Astro.props;
 
-const [
-  pixleImg,
-  pixlePartyImg,
-  pixleScoresImg,
-  pixleGalleryImg,
-  prentisImg,
-  prentisPaperImg,
-  prentisLibraryImg,
-  prentisSubjectsImg,
-  cookosImg,
-  spreadImg,
-  spreadMobileImg,
-  stackcraftImg,
-  stackcraftReturnImg,
-  stackcraftCanaryImg,
-  campusfixImg,
-  rufImg,
-  willImg,
-  keyboardImg,
-] = await Promise.all([
-  getImage({ src: pixleRaw, width: 1400, format: 'webp' }),
-  getImage({ src: pixlePartyRaw, width: 1400, format: 'webp' }),
-  getImage({ src: pixleScoresRaw, width: 1400, format: 'webp' }),
-  getImage({ src: pixleGalleryRaw, width: 1400, format: 'webp' }),
-  getImage({ src: prentisRaw, width: 1400, format: 'webp' }),
-  getImage({ src: prentisPaperRaw, width: 1400, format: 'webp' }),
-  getImage({ src: prentisLibraryRaw, width: 1400, format: 'webp' }),
-  getImage({ src: prentisSubjectsRaw, width: 1400, format: 'webp' }),
-  getImage({ src: cookosRaw, width: 1400, format: 'webp' }),
-  getImage({ src: spreadRaw, width: 1400, format: 'webp' }),
-  getImage({ src: spreadMobileRaw, width: 900, format: 'webp' }),
-  getImage({ src: stackcraftRaw, width: 1400, format: 'webp' }),
-  getImage({ src: stackcraftReturnRaw, width: 1400, format: 'webp' }),
-  getImage({ src: stackcraftCanaryRaw, width: 1400, format: 'webp' }),
-  getImage({ src: campusfixRaw, width: 1400, format: 'webp' }),
-  getImage({ src: rufRaw, width: 1400, format: 'webp' }),
-  getImage({ src: willRaw, width: 640, format: 'webp' }),
-  getImage({ src: keyboardRaw, width: 1400, format: 'webp' }),
-]);
 
 const posts = await getPublishedPosts();
 const renderedPosts = await Promise.all(
@@ -106,18 +63,7 @@ const initialEssayIdx = Math.max(
 );
 const firstPost = renderedPosts[0];
 
-let builtUsage: Usage | null = null;
-try {
-  const response = await fetch(USAGE_URL, { signal: AbortSignal.timeout(5000) });
-  if (response.ok) builtUsage = await response.json();
-} catch {}
-
-if (!builtUsage && import.meta.env.DEV) {
-  try {
-    const { execFileSync } = await import('node:child_process');
-    builtUsage = JSON.parse(execFileSync('usage-dash', ['export'], { encoding: 'utf8' }));
-  } catch {}
-}
+const builtUsage = await getBuiltUsage();
 
 const embedJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -145,9 +91,10 @@ const bootData = {
 };
 ---
 
+<CubeStage />
 <div class="fp-app fp-boot" id="fp-app">
   <header class="fp-bar">
-    <a class="fp-brand" href="/" id="brand-home">
+    <a class="fp-brand" href="/cube/" id="brand-home">
       <img src="/hewillcook-mark.svg" width="32" height="32" alt="" />
       <span>Will Cook</span>
     </a>
@@ -156,6 +103,14 @@ const bootData = {
       <nav class="fp-spaces" id="spaces" aria-label="Workspaces"></nav>
       <button class="fp-ws-step" id="ws-next" type="button" aria-label="Next workspace" title="Next workspace">›</button>
     </div>
+    <div class="fp-bar-end">
+    <a class="cube-flat" id="lay-flat" href="/" title="Back to the plain pages"><Symbol name="net" /><span>Lay flat</span></a>
+    <button class="cube-zoom" id="cube-zoom" type="button" aria-pressed="false" title="Zoom out to see the whole cube (Z)">
+      <span class="cube-mini" aria-hidden="true"><span class="cube-mini-body">{[0, 1, 2, 3, 4, 5].map((i) => <i data-mini={i}></i>)}</span></span>
+      <span id="cube-zoom-label">Zoom out</span>
+      <kbd>Z</kbd>
+    </button>
+    </div>
   </header>
 
   <main class="fp-viewport" id="viewport">
@@ -163,7 +118,7 @@ const bootData = {
 
       <!-- ==================== ROOM 1: HOME ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 0 }]} data-room="0">
-        <section class="fp-pane fp-intro" id="intro" tabindex="0" style="--x:0;--y:0;--w:6.8;--h:7.7;--edge-c:linear-gradient(90deg,#e84438,#9bb4ce,#4f8dff)">
+        <section class="fp-pane fp-intro" id="intro" tabindex="0" style={`${styleOf('intro')};--edge-c:linear-gradient(90deg,#e84438,#9bb4ce,#4f8dff)`}>
           <svg class="fp-intro-ridge" viewBox="0 0 280 160" aria-hidden="true">
             <path d="M90 0L280 76V0z" fill="#18202b"></path>
             <path d="M90 0L280 76" stroke="#4f8dff" stroke-opacity=".65" stroke-width="1.6"></path>
@@ -179,17 +134,7 @@ const bootData = {
             </div>
             <div class="fp-intro-main">
               <h1>He will cook.</h1>
-              <p>
-                I’m Will Cook, and yes, that’s my real name. I study computer
-                science at Georgia Tech, mostly operating systems and security.
-                This fall I wrote a network card driver and about 20 system
-                calls for a small Unix kernel.
-              </p>
-              <p class="fp-intro-keys">
-                This site works like my Mac. Press <kbd>1</kbd> to <kbd>5</kbd>
-                to switch workspaces and <kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>
-                to move around, or just click.
-              </p>
+              <Intro />
             </div>
             <div class="fp-intro-foot">
               <button class="fp-btn" type="button" data-jump="1">See my projects</button>
@@ -201,7 +146,7 @@ const bootData = {
           </div>
         </section>
 
-        <section class="fp-pane fp-stack-pane" id="stack-pane" tabindex="0" style="--x:6.8;--y:0;--w:5.2;--h:12;--edge-c:linear-gradient(90deg,#e84438,#9b8aff,#4f8dff)">
+        <section class="fp-pane fp-stack-pane" id="stack-pane" tabindex="0" style={`${styleOf('stack-pane')};--edge-c:linear-gradient(90deg,#e84438,#9b8aff,#4f8dff)`}>
           <div class="fp-in">
             <div class="fp-stack-head">
               <h2>What I’ve built</h2>
@@ -216,13 +161,12 @@ const bootData = {
               ></svg>
             </div>
             <div class="fp-stack-readout" id="stack-readout">
-              <span>From the browser down to the network card</span>
               <span class="go-hint">Click a layer to open it</span>
             </div>
           </div>
         </section>
 
-        <article class="fp-pane fp-home-writing" id="home-writing" tabindex="0" style="--x:0;--y:7.7;--w:3.4;--h:4.3;--edge-c:#e84438">
+        <article class="fp-pane fp-home-writing" id="home-writing" tabindex="0" style={`${styleOf('home-writing')};--edge-c:#e84438`}>
           <div class="fp-in">
             {firstPost ? (
               <>
@@ -248,7 +192,7 @@ const bootData = {
           </div>
         </article>
 
-        <section class="fp-pane fp-home-usage" id="home-usage" tabindex="0" style="--x:3.4;--y:7.7;--w:3.4;--h:4.3;--edge-c:linear-gradient(90deg,#68c7e8,#9b8aff)">
+        <section class="fp-pane fp-home-usage" id="home-usage" tabindex="0" style={`${styleOf('home-usage')};--edge-c:linear-gradient(90deg,#68c7e8,#9b8aff)`}>
           <div class="fp-in">
             <div class="t-head">
               <h2 class="fp-t">Working on now</h2>
@@ -267,8 +211,8 @@ const bootData = {
           <div class="fp-proj-grid" id="proj-grid">
 
         <!-- PROJECT 1: xv6 & Intel e1000 -->
-        <section class:list={['fp-pane fp-xv6 fp-has-page', { big: initialProject === 'xv6' }]} id="xv6" tabindex="0" style="--x:0;--y:0;--w:4.6;--h:6.4;--edge-c:#4f8dff;--accent:#4f8dff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <section class:list={['fp-pane fp-xv6 fp-has-page', { big: initialProject === 'xv6' }]} id="xv6" tabindex="0" style={`${styleOf('xv6')};--edge-c:#4f8dff;--accent:#4f8dff`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>xv6 kernel</b></button>
           <button class="fp-pane-act" type="button" data-toggle="xv6"><span>Open</span><kbd>↵</kbd></button>
 
           <div class="fp-compact-view" data-ring-box>
@@ -290,103 +234,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#4f8dff"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#4f8dff" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>xv6 kernel</h2>
                 <span class="fp-proj-layer">CS 3210, Fall 2026</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>System calls, virtual memory and a network driver</h3>
-                    <p class="fp-proj-lead">
-                      xv6 is MIT’s small teaching version of Unix. For CS 3210 I added about 20 system calls, copy-on-write fork, threads, a priority scheduler and a driver for Intel’s e1000 network card. I did it solo, in a little over 2,000 lines of C.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>C</span><span>x86</span><span>QEMU</span><span>GDB</span><span>PCI / MMIO / DMA</span><span>tcpdump</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-xv6-dual">
-                  <div class="fp-widget" data-ring-box style="--accent:#4f8dff">
-                    <div class="fp-widget-head">
-                      <h4><span class="fp-ldot" style="--lc:#4f8dff"></span>Sending packets</h4>
-                    </div>
-                    <p style="font-size:13.5px;color:var(--pf-ash);margin-bottom:10px">
-                      The driver and the card share a ring of 16 slots. The driver adds
-                      packets at the tail, and the card sends them from the head.
-                    </p>
-                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                      <button class="fp-btn" type="button" data-send>Send a packet</button>
-                      <span class="say" data-say aria-live="polite" style="font-size:12.5px;color:var(--pf-prose)">
-                        Four packets are waiting in slots 13 to 0.
-                      </span>
-                    </div>
-                    <div class="fp-xv6-ring-big" data-ring></div>
-                  </div>
-
-                  <div class="fp-widget" style="--accent:#68c7e8">
-                    <div class="fp-widget-head">
-                      <h4><span class="fp-ldot" style="--lc:#68c7e8"></span>Copy-on-write fork</h4>
-                    </div>
-                    <p style="font-size:13.5px;color:var(--pf-ash);margin-bottom:12px">
-                      After <code>fork()</code>, parent and child share the same memory. A page
-                      is copied only when one of them writes to it. Click a page on
-                      the child’s side to try it.
-                    </p>
-                    <svg class="fp-cow" id="cow" viewBox="0 0 640 364" role="group" aria-label="Copy-on-write fork"></svg>
-                    <div class="fp-cow-ctrl">
-                      <button class="fp-btn quiet" type="button" id="cow-btn">Write to a page in the child</button>
-                      <p class="say" id="cow-say" aria-live="polite">All six pages are shared. Nothing has been copied.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={xv6ArchRaw.src} alt="xv6 kernel and e1000 driver architecture diagram" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>Architecture</b>What I added, from user threads down to the network card</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>Kernel</h4>
-                    <ul>
-                      <li>Copy-on-write <code>fork()</code> with a reference count on every page.</li>
-                      <li>Lazy allocation, backed by one shared page of zeros.</li>
-                      <li>A preemptive priority scheduler with FIFO and round-robin policies you can change while a process runs.</li>
-                      <li>A <code>clone</code> system call for threads, with spinlocks and mutexes built on top.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Network driver</h4>
-                    <ul>
-                      <li>Device registers, DMA rings and interrupts, written from Intel’s manual.</li>
-                      <li>An <code>lspci</code> system call that lists what is on the PCI bus.</li>
-                      <li>Tested by sending packets between two xv6 machines and reading them in tcpdump.</li>
-                    </ul>
-                  </div>
-                </div>
+                <Xv6 />
               </div>
             </div>
           </div>
         </section>
 
         <!-- PROJECT 2: CookOS -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'cookos' }]} id="cookos" tabindex="0" style="--x:4.6;--y:0;--w:3.7;--h:6.4;--at:50% 18%;--edge-c:#9b8aff;--accent:#9b8aff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'cookos' }]} id="cookos" tabindex="0" style={`${styleOf('cookos')};--at:50% 18%;--edge-c:#9b8aff;--accent:#9b8aff`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>CookOS</b></button>
           <button class="fp-pane-act" type="button" data-toggle="cookos"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={cookosImg.src} alt="The CookOS Control Center" decoding="async" />
@@ -398,106 +265,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#9b8aff"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#9b8aff" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>CookOS</h2>
                 <span class="fp-proj-layer">Around the system</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>The tools that run my Mac</h3>
-                    <p class="fp-proj-lead">
-                      I have nine workspaces, each with one job. A Swift app in the menu bar draws them as floor plans, Caps Lock handles every shortcut, and the <code>cook</code> command sets up a new machine. This site is laid out the same way.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>Swift / SwiftUI</span><span>AeroSpace</span><span>tmux</span><span>POSIX sh</span><span>Tailscale</span><span>Proxmox</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/cookos" target="_blank" rel="noopener noreferrer">GitHub</a>
-                      <button type="button" class="fp-text-link" data-jump="2">Read Welcome to the Kitchen</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={cookosImg.src} alt="CookOS Control Center" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>Control Center</b>Every workspace as a floor plan, with each window where it sits on screen</span>
-                      <span class="fp-gal-count" data-gal-count>1 / 3</span>
-                    </div>
-                  </div>
-                  <div class="fp-gal-thumbs">
-                    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={cookosImg.src} data-title="Control Center" data-desc="Every workspace as a floor plan, with each window where it sits on screen" style="--tat:50% 18%">
-                      <img src={cookosImg.src} alt="Control Center thumbnail" loading="lazy" />
-                      <span>Control Center</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={keyboardImg.src} data-title="Shortcut keyboard" data-desc="Hold Caps Lock and the keys you can press light up" style="--tat:50% 50%">
-                      <img src={keyboardImg.src} alt="Shortcut HUD thumbnail" loading="lazy" />
-                      <span>Shortcut keyboard</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={cookosArchRaw.src} data-title="Counter + Kitchen" data-desc="What runs on my laptop today, and what will move to the server" style="--tat:50% 50%">
-                      <img src={cookosArchRaw.src} alt="CookOS architecture diagram thumbnail" loading="lazy" />
-                      <span>Architecture</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fp-widget" style="--accent:#9b8aff">
-                  <div class="fp-widget-head">
-                    <h4><span class="fp-ldot" style="--lc:#9b8aff"></span>Try the shortcuts</h4>
-                  </div>
-                  <div class="fp-cook-lab">
-                    <div class="fp-cook-keys" id="cook-keys">
-                      <button type="button" class="fp-cook-key" aria-pressed="true" data-ck="ws">Caps + 1..9</button>
-                      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="hjkl">Caps + H J K L</button>
-                      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="hud">Caps + /</button>
-                      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="setup">$ cook setup</button>
-                      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="status">$ cook status</button>
-                      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="pub">$ cook publish</button>
-                    </div>
-                    <div class="fp-cook-out">
-                      <div class="fp-cook-cmd" id="cook-cmd"><i>›</i>Caps + 1..9</div>
-                      <p class="fp-cook-desc" id="cook-desc">Go to a workspace. Each one has a job.</p>
-                      <div class="fp-cook-detail" id="cook-detail">1 Development · 2 Web · 3 Terminal · 4 Knowledge · 5 School · 6 Communication · 7 Research · 8 Media · 9 Misc</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>Running today</h4>
-                    <ul>
-                      <li>AeroSpace tiles the windows, and Raycast turns Caps Lock into a shortcut key.</li>
-                      <li><code>cook setup</code> links my Ghostty, tmux and Neovim settings on a new Mac.</li>
-                      <li><code>cook publish</code> builds this site from my Obsidian notes.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Planned</h4>
-                    <ul>
-                      <li>A home server running Proxmox, reached over Tailscale.</li>
-                      <li>It will take long jobs and backups, and eventually host this site.</li>
-                    </ul>
-                  </div>
-                </div>
+                <CookOS />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 3: Prentis (UPDATED with latest live main UI!) -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'prentis' }]} id="prentis" tabindex="0" style="--x:8.3;--y:0;--w:3.7;--h:6.4;--edge-c:#68c7e8;--accent:#68c7e8">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'prentis' }]} id="prentis" tabindex="0" style={`${styleOf('prentis')};--edge-c:#68c7e8;--accent:#68c7e8`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Prentis</b></button>
           <button class="fp-pane-act" type="button" data-toggle="prentis"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={prentisImg.src} alt="Prentis tiled study desk in Blueprint mode" decoding="async" />
@@ -509,118 +296,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#68c7e8"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#68c7e8" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>Prentis</h2>
                 <span class="fp-proj-layer">On the desktop</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>A study desk for my own classes</h3>
-                    <p class="fp-proj-lead">
-                      I built Prentis because long AI chats are a bad way to study. An AI teacher writes interactive lessons that sit in tiles next to a searchable bank of formulas, practice exams and timed interview questions.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>Tauri</span><span>Rust</span><span>React 19</span><span>TypeScript</span><span>KaTeX</span><span>Vitest</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/prentis" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={prentisImg.src} alt="Prentis Blueprint tiled desk" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>The desk</b>A lesson with a live slider, next to the formula bank</span>
-                      <span class="fp-gal-count" data-gal-count>1 / 4</span>
-                    </div>
-                  </div>
-                  <div class="fp-gal-thumbs">
-                    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={prentisImg.src} data-title="The desk" data-desc="A lesson with a live slider, next to the formula bank">
-                      <img src={prentisImg.src} alt="Blueprint desk thumbnail" loading="lazy" />
-                      <span>Desk</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisPaperImg.src} data-title="Light theme" data-desc="The light theme, with a differential equations lesson">
-                      <img src={prentisPaperImg.src} alt="Paper theme thumbnail" loading="lazy" />
-                      <span>Light theme</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisLibraryImg.src} data-title="Library" data-desc="Search across course PDFs, highlights, lessons and formulas">
-                      <img src={prentisLibraryImg.src} alt="Searchable Library thumbnail" loading="lazy" />
-                      <span>Library</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisSubjectsImg.src} data-title="Subjects" data-desc="One folder per class">
-                      <img src={prentisSubjectsImg.src} alt="Subjects shelf thumbnail" loading="lazy" />
-                      <span>Subjects</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fp-widget" style="--accent:#68c7e8">
-                  <div class="fp-widget-head">
-                    <h4><span class="fp-ldot" style="--lc:#68c7e8"></span>A lesson from Prentis: sample size</h4>
-                  </div>
-                  <div class="fp-pr-lab">
-                    <div>
-                      <div class="fp-pr-slider-row">
-                        <span>Sample size <code>n</code> (population σ = 12)</span>
-                        <strong id="pr-n-val">n = 16</strong>
-                      </div>
-                      <input class="fp-range" id="pr-slider" type="range" min="4" max="64" step="4" value="16" aria-label="Sample size n" />
-                      <svg class="fp-pr-curve" id="pr-curve" viewBox="0 0 420 140" role="img" aria-label="Sampling distribution narrowing as n grows"></svg>
-                      <div class="fp-pr-formula">
-                        <span>SE = σ / √n = 12 / √<span id="pr-n-eq">16</span></span>
-                        <b id="pr-se-val">3.00</b>
-                      </div>
-                    </div>
-                    <div class="fp-pr-check">
-                      <p>You want to cut the standard error in half. How must <code>n</code> change?</p>
-                      <div class="fp-pr-opts" id="pr-opts">
-                        <button type="button" class="fp-pr-opt" data-ans="no">Double n</button>
-                        <button type="button" class="fp-pr-opt" data-ans="yes">Quadruple n</button>
-                        <button type="button" class="fp-pr-opt" data-ans="no">Halve n</button>
-                        <button type="button" class="fp-pr-opt" data-ans="no">Multiply by 8</button>
-                      </div>
-                      <p class="fp-pr-fb" id="pr-fb" aria-live="polite">Pick an answer or slide n from 16 to 64 to watch SE drop from 3.00 to 1.50.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>How it works</h4>
-                    <ul>
-                      <li>Each subject is a folder of plain files on your Mac, and it exports to Markdown.</li>
-                      <li>You can switch between Claude Code, Codex and Antigravity partway through a lesson.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Ways to study</h4>
-                    <ul>
-                      <li>Lessons have sliders, graphs and questions you answer before seeing the result.</li>
-                      <li>Upload an old exam as a PDF and take it timed, with the answers hidden until you finish.</li>
-                      <li>An interview pack runs mock rounds and keeps a log of your attempts.</li>
-                    </ul>
-                  </div>
-                </div>
+                <Prentis />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 4: Pixle -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'pixle' }]} id="pixle" tabindex="0" style="--x:0;--y:6.4;--w:3;--h:5.6;--at:0 0;--edge-c:#e84438;--accent:#e84438">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'pixle' }]} id="pixle" tabindex="0" style={`${styleOf('pixle')};--at:0 0;--edge-c:#e84438;--accent:#e84438`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Pixle</b></button>
           <button class="fp-pane-act" type="button" data-toggle="pixle"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={pixleImg.src} alt="Pixle sunset porch" decoding="async" />
@@ -632,118 +327,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#e84438"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#e84438" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>Pixle</h2>
                 <span class="fp-proj-layer">In the browser</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>Five minutes to paint the daily prompt</h3>
-                    <p class="fp-proj-lead">
-                      Everyone gets the same secret prompt and a 32×32 canvas. When the five minutes are up, Claude Haiku scores each painting out of 1,000 without seeing who made it.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>TypeScript</span><span>HTML5 Canvas</span><span>Claude Haiku</span><span>WebSockets</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://pixle.app.space" target="_blank" rel="noopener noreferrer">pixle.app.space</a>
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/pixle" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={pixleImg.src} alt="Pixle sunset porch" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>The porch</b>The home screen, with today’s easel and top scores</span>
-                      <span class="fp-gal-count" data-gal-count>1 / 4</span>
-                    </div>
-                  </div>
-                  <div class="fp-gal-thumbs">
-                    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={pixleImg.src} data-title="The porch" data-desc="The home screen, with today’s easel and top scores">
-                      <img src={pixleImg.src} alt="Porch thumbnail" loading="lazy" />
-                      <span>The porch</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixlePartyImg.src} data-title="Party mode" data-desc="Friends paint one canvas while Haiku guesses">
-                      <img src={pixlePartyImg.src} alt="Party thumbnail" loading="lazy" />
-                      <span>Party mode</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixleScoresImg.src} data-title="Scores" data-desc="Today’s standings">
-                      <img src={pixleScoresImg.src} alt="Scores thumbnail" loading="lazy" />
-                      <span>Scores</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixleGalleryImg.src} data-title="Gallery" data-desc="Every finished painting, with its score">
-                      <img src={pixleGalleryImg.src} alt="Gallery thumbnail" loading="lazy" />
-                      <span>Gallery</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fp-widget" style="--accent:#e84438">
-                  <div class="fp-widget-head">
-                    <h4><span class="fp-ldot" style="--lc:#e84438"></span>Paint something</h4>
-                  </div>
-                  <div class="fp-pix-lab">
-                    <div class="fp-pix-grid" id="pix-grid" role="grid" aria-label="10 by 10 pixel canvas"></div>
-                    <div class="fp-pix-ctrl">
-                      <div>
-                        <p style="font-size:13.5px;color:var(--pf-prose);margin-bottom:10px">
-                          Pick a color, then click or drag.
-                        </p>
-                        <div class="fp-pix-swatches" id="pix-swatches">
-                          <button type="button" class="fp-swatch" style="--sw:#e84438" data-color="#e84438" aria-pressed="true" aria-label="Scarlet"></button>
-                          <button type="button" class="fp-swatch" style="--sw:#4f8dff" data-color="#4f8dff" aria-pressed="false" aria-label="Cobalt"></button>
-                          <button type="button" class="fp-swatch" style="--sw:#68c7e8" data-color="#68c7e8" aria-pressed="false" aria-label="Cyan"></button>
-                          <button type="button" class="fp-swatch" style="--sw:#9b8aff" data-color="#9b8aff" aria-pressed="false" aria-label="Violet"></button>
-                          <button type="button" class="fp-swatch" style="--sw:#f1f3f5" data-color="#f1f3f5" aria-pressed="false" aria-label="Chalk"></button>
-                          <button type="button" class="fp-swatch" style="--sw:#171c24" data-color="" aria-pressed="false" aria-label="Eraser"></button>
-                        </div>
-                      </div>
-                      <div class="fp-pix-btns">
-                        <button type="button" class="fp-btn quiet" data-pix-preset="mark">Load mark</button>
-                        <button type="button" class="fp-btn quiet" data-pix-preset="heart">Load heart</button>
-                        <button type="button" class="fp-btn quiet" data-pix-preset="clear">Clear</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>The daily game</h4>
-                    <ul>
-                      <li>The canvas has undo, redo and a fill bucket.</li>
-                      <li>Writing the answer out in letters costs you points.</li>
-                      <li>Finished paintings hang in a public gallery with their scores.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Party mode</h4>
-                    <ul>
-                      <li>Friends join with a four-character room code and paint one canvas together.</li>
-                      <li>Haiku guesses what it is while you paint.</li>
-                    </ul>
-                  </div>
-                </div>
+                <Pixle />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 5: Spread -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'spread' }]} id="spread" tabindex="0" style="--x:3;--y:6.4;--w:3;--h:5.6;--edge-c:#e84438;--accent:#e84438">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'spread' }]} id="spread" tabindex="0" style={`${styleOf('spread')};--edge-c:#e84438;--accent:#e84438`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Spread</b></button>
           <button class="fp-pane-act" type="button" data-toggle="spread"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={spreadImg.src} alt="Spread cookout landing page" decoding="async" />
@@ -755,115 +358,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#e84438"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#e84438" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>Spread</h2>
                 <span class="fp-proj-layer">In the browser</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>Plan a cookout from one link</h3>
-                    <p class="fp-proj-lead">
-                      You send one link to the group chat. Guests reply without an account, and Spread turns the replies into a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>Next.js</span><span>Postgres</span><span>Drizzle ORM</span><span>Better Auth</span><span>Playwright</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://spreadparty.vercel.app" target="_blank" rel="noopener noreferrer">spreadparty.vercel.app</a>
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/spread" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={spreadImg.src} alt="Spread desktop view" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>On a laptop</b>The landing page, with a sample cookout</span>
-                      <span class="fp-gal-count" data-gal-count>1 / 2</span>
-                    </div>
-                  </div>
-                  <div class="fp-gal-thumbs">
-                    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={spreadImg.src} data-title="On a laptop" data-desc="The landing page, with a sample cookout">
-                      <img src={spreadImg.src} alt="Spread desktop thumbnail" loading="lazy" />
-                      <span>On a laptop</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={spreadMobileImg.src} data-title="On a phone" data-desc="What guests see when they open the link">
-                      <img src={spreadMobileImg.src} alt="Spread mobile thumbnail" style="object-fit:contain;background:#f4ece1" loading="lazy" />
-                      <span>On a phone</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fp-widget" style="--accent:#e84438">
-                  <div class="fp-widget-head">
-                    <h4><span class="fp-ldot" style="--lc:#e84438"></span>Try the headcount</h4>
-                  </div>
-                  <div class="fp-spr-lab">
-                    <div class="fp-spr-sliders">
-                      <div>
-                        <div class="fp-pr-slider-row">
-                          <span>Confirmed guests</span>
-                          <strong id="spr-yes-val">8</strong>
-                        </div>
-                        <input class="fp-range" id="spr-yes" type="range" min="2" max="24" step="1" value="8" aria-label="Confirmed guests" />
-                      </div>
-                      <div>
-                        <div class="fp-pr-slider-row">
-                          <span>Maybes (count as half)</span>
-                          <strong id="spr-maybe-val">4</strong>
-                        </div>
-                        <input class="fp-range" id="spr-maybe" type="range" min="0" max="10" step="1" value="4" aria-label="Maybe guests" />
-                      </div>
-                      <div class="fp-spr-plan">
-                        <div>
-                          <span>Plan for</span>
-                          <b id="spr-plan-num" style="display:block">~10</b>
-                        </div>
-                        <div style="text-align:right">
-                          <span id="spr-total">Est. $118 total</span>
-                          <b id="spr-split" style="display:block;font-size:20px;color:var(--pf-cyan)">$11.80 / guest</b>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="fp-spr-list" id="spr-list"></div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>Planning</h4>
-                    <ul>
-                      <li>A recipe box with portions per guest, grouped by grocery aisle.</li>
-                      <li>Amounts round up to what stores sell, like 8 buns or 12 cans.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Guests and hosts</h4>
-                    <ul>
-                      <li>Guests never sign in. Hosts do, through Better Auth.</li>
-                      <li>The host can edit the split before anyone gets a Venmo link.</li>
-                    </ul>
-                  </div>
-                </div>
+                <Spread />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 6: Stackcraft -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'stackcraft' }]} id="stackcraft" tabindex="0" style="--x:6;--y:6.4;--w:3;--h:5.6;--edge-c:#9b8aff;--accent:#9b8aff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'stackcraft' }]} id="stackcraft" tabindex="0" style={`${styleOf('stackcraft')};--edge-c:#9b8aff;--accent:#9b8aff`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Stackcraft</b></button>
           <button class="fp-pane-act" type="button" data-toggle="stackcraft"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={stackcraftImg.src} alt="Stackcraft x86 memory safety mission" decoding="async" />
@@ -875,100 +389,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#9b8aff"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#9b8aff" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>Stackcraft</h2>
                 <span class="fp-proj-layer">Security &amp; x86</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>Break the stack, then fix the bug</h3>
-                    <p class="fp-proj-lead">
-                      Twelve missions about memory safety on 32-bit x86. You type input, watch the bytes land on the stack, take over the return address, and then repair the C code that let you do it.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>TypeScript</span><span>React</span><span>Vite</span><span>CodeMirror</span><span>32-bit x86</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/stackcraft" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={stackcraftImg.src} alt="Stackcraft Mission 01" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>Mission 01: Meet the stack</b>The stack updates as you type</span>
-                      <span class="fp-gal-count" data-gal-count>1 / 3</span>
-                    </div>
-                  </div>
-                  <div class="fp-gal-thumbs">
-                    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={stackcraftImg.src} data-title="Mission 01: Meet the stack" data-desc="The stack updates as you type">
-                      <img src={stackcraftImg.src} alt="Mission 01 thumbnail" loading="lazy" />
-                      <span>01 · Meet the stack</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={stackcraftReturnImg.src} data-title="Mission 03: Rewrite the return" data-desc="Overwrite the return address so the program jumps to win()">
-                      <img src={stackcraftReturnImg.src} alt="Mission 03 thumbnail" loading="lazy" />
-                      <span>03 · Rewrite return</span>
-                    </button>
-                    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={stackcraftCanaryImg.src} data-title="Mission 06: Trip the wire" data-desc="A canary value sits between the buffer and the return address">
-                      <img src={stackcraftCanaryImg.src} alt="Mission 06 thumbnail" loading="lazy" />
-                      <span>06 · Stack canary</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fp-widget" style="--accent:#9b8aff">
-                  <div class="fp-widget-head">
-                    <h4><span class="fp-ldot" style="--lc:#9b8aff"></span>Overflow the buffer</h4>
-                  </div>
-                  <div class="fp-sc-lab">
-                    <div class="fp-sc-top">
-                      <input class="fp-sc-input" id="sc-input" type="text" value="HELLO" maxlength="28" aria-label="Input payload for char name[16]" />
-                      <button type="button" class="fp-btn quiet" data-sc-pay="HELLO">Safe input</button>
-                      <button type="button" class="fp-btn quiet" data-sc-pay="AAAAAAAAAAAAAAAA">Fill the buffer</button>
-                      <button type="button" class="fp-btn" data-sc-pay="AAAAAAAAAAAAAAAAAAAABBBB">Overwrite the return address</button>
-                      <button type="button" class="fp-btn cobalt" id="sc-patch" aria-pressed="false">Fix it with strncpy()</button>
-                    </div>
-                    <div class="fp-sc-rows" id="sc-rows"></div>
-                    <div class="fp-sc-status" id="sc-status" aria-live="polite"></div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>In the game</h4>
-                    <ul>
-                      <li>It starts with a single off-by-one write and works up to stack canaries, NX and ROP chains.</li>
-                      <li>The stack is simulated in TypeScript, so nothing runs on your machine.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>The class behind it</h4>
-                    <ul>
-                      <li>In CS 3235 I built ROP chains against real x86 binaries, getting past DEP and ASLR.</li>
-                      <li>I also broke weak cryptography (length extension, padding oracles, forged RSA signatures) and attacked a web app with SQL injection, XSS and CSRF.</li>
-                    </ul>
-                  </div>
-                </div>
+                <Stackcraft />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 7: AI Agent Tooling (apply & usage-dash) -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'agent-tooling' }]} id="agent-tooling" tabindex="0" style="--edge-c:#9b8aff;--accent:#9b8aff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'agent-tooling' }]} id="agent-tooling" tabindex="0" style={`${styleOf('agent-tooling')};--edge-c:#9b8aff;--accent:#9b8aff`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Agent Tooling</b></button>
           <button class="fp-pane-act" type="button" data-toggle="agent-tooling"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb fp-thumb-contain" src={agentArchRaw.src} alt="AI agent tooling architecture diagram" decoding="async" />
@@ -980,72 +420,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#9b8aff"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#9b8aff" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>Agent Tooling</h2>
                 <span class="fp-proj-layer">Personal tools</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>Two tools I use every day</h3>
-                    <p class="fp-proj-lead">
-                      <strong>apply</strong> checks job boards each morning and ranks the internships that fit me. I still apply to them myself. <strong>usage-dash</strong> tracks how much I use each AI coding tool, and it supplies the numbers on this site’s Building page.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>TypeScript</span><span>Bun</span><span>SQLite</span><span>MCP</span><span>Cloudflare Access</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://github.com/HeWillCook/ai-usage-dashboard" target="_blank" rel="noopener noreferrer">
-                        usage-dash on GitHub
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={agentArchRaw.src} alt="AI agent tooling architecture diagram" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>Architecture</b>How each tool gets from raw input to a published result</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>apply</h4>
-                    <ul>
-                      <li>Job posts are treated as untrusted text, so a listing can’t give the agent instructions.</li>
-                      <li>If a run fails validation, it is rolled back and never published.</li>
-                      <li>The results sit behind a private login.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>usage-dash</h4>
-                    <ul>
-                      <li>Reads the local logs from Claude Code, Codex, Antigravity and OpenCode.</li>
-                      <li>Publishes totals and model names only, never prompts.</li>
-                      <li>Open source, built with Bun and SQLite.</li>
-                    </ul>
-                  </div>
-                </div>
+                <AgentTooling />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 8: CampusFix -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'campusfix' }]} id="campusfix" tabindex="0" style="--at:50% 20%;--edge-c:#4f8dff;--accent:#4f8dff">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'campusfix' }]} id="campusfix" tabindex="0" style={`${styleOf('campusfix')};--at:50% 20%;--edge-c:#4f8dff;--accent:#4f8dff`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>CampusFix</b></button>
           <button class="fp-pane-act" type="button" data-toggle="campusfix"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={campusfixImg.src} alt="CampusFix Android app screens" decoding="async" />
@@ -1057,65 +451,26 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#4f8dff"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#4f8dff" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>CampusFix</h2>
                 <span class="fp-proj-layer">CS 2340, Spring 2026</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>Reporting and fixing campus problems</h3>
-                    <p class="fp-proj-lead">
-                      A five-person team project for CS 2340. Students report a problem, staff assign and resolve it, and everyone can see its history. I contributed 27 pull requests to an app of more than 15,000 lines.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>Java</span><span>Android</span><span>MVVM</span><span>Firestore</span><span>JUnit</span><span>SonarQube</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery" data-gallery>
-                  <div class="fp-gal-stage">
-                    <img src={campusfixImg.src} alt="CampusFix Android app screens" data-gal-main loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap" data-gal-cap><b>The app</b>The issue feed, the charts and the staff dashboard</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>What I worked on</h4>
-                    <ul>
-                      <li>Saving issues and their history in Firestore.</li>
-                      <li>Separate permissions for students, staff and admins.</li>
-                      <li>JUnit tests.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Code quality</h4>
-                    <ul>
-                      <li>I set up SonarQube and fixed more than 30 of its findings, including API credentials that had been left in the code.</li>
-                    </ul>
-                  </div>
-                </div>
+                <CampusFix />
               </div>
             </div>
           </div>
         </article>
 
         <!-- PROJECT 9: RUF.house -->
-        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'ruf-house' }]} id="ruf-house" tabindex="0" style="--at:50% 50%;--edge-c:#e84438;--accent:#e84438">
-          <button class="fp-mob-back" type="button" data-close>← Back to Projects</button>
+        <article class:list={['fp-pane fp-shot fp-has-page', { big: initialProject === 'ruf-house' }]} id="ruf-house" tabindex="0" style={`${styleOf('ruf-house')};--at:50% 50%;--edge-c:#e84438;--accent:#e84438`}>
+          <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>RUF.house</b></button>
           <button class="fp-pane-act" type="button" data-toggle="ruf-house"><span>Open</span><kbd>↵</kbd></button>
 
           <img class="thumb" src={rufImg.src} alt="The RUF.house login screen, which says Identify thyself" decoding="async" />
@@ -1127,59 +482,18 @@ const bootData = {
           <div class="fp-proj-page">
             <div class="fp-proj-bar">
               <div class="fp-proj-bar-l">
-                <span class="fp-ldot" style="--lc:#e84438"></span>
+                <button class="fp-proj-back" type="button" data-close style="--lc:#e84438" aria-label="Back to all projects" title="Back to all projects (Esc)"><Symbol name="back" /></button>
                 <h2>RUF.house</h2>
                 <span class="fp-proj-layer">In use by 20+ students</span>
               </div>
               <div class="fp-proj-bar-r">
                 <button class="fp-proj-navbtn" type="button" data-proj-step="-1">‹ Prev</button>
                 <button class="fp-proj-navbtn" type="button" data-proj-step="1">Next ›</button>
-                <button class="fp-proj-navbtn primary" type="button" data-close><span>Close</span><kbd>Esc</kbd></button>
               </div>
             </div>
             <div class="fp-proj-scroll">
               <div class="fp-proj-inner">
-                <div class="fp-proj-hero">
-                  <div>
-                    <h3>See who’s at the house</h3>
-                    <p class="fp-proj-lead">
-                      A check-in app for a study space near campus, used by more than 20 students. I co-developed and deployed it. You can see who is there and how long they have been studying.
-                    </p>
-                  </div>
-                  <div class="fp-proj-meta-box">
-                    <div class="fp-pills">
-                      <span>Next.js</span><span>TypeScript</span><span>Supabase</span>
-                    </div>
-                    <div class="fp-proj-links">
-                      <a class="fp-text-link" href="https://ruf.house" target="_blank" rel="noopener noreferrer">ruf.house</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-gallery fp-gallery-short">
-                  <div class="fp-gal-stage">
-                    <img src={rufImg.src} alt="The RUF.house login screen, which says Identify thyself" loading="lazy" />
-                    <div class="fp-gal-bar">
-                      <span class="fp-gal-cap"><b>Login</b>The rest of the app is for people with an account</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="fp-spec-grid">
-                  <div class="fp-spec-card">
-                    <h4>How it works</h4>
-                    <ul>
-                      <li>Check-ins show up for everyone right away.</li>
-                      <li>It checks you out automatically and sends a browser notification first.</li>
-                    </ul>
-                  </div>
-                  <div class="fp-spec-card">
-                    <h4>Built with</h4>
-                    <ul>
-                      <li>Next.js and TypeScript, with Supabase for accounts and live updates.</li>
-                    </ul>
-                  </div>
-                </div>
+                <RufHouse />
               </div>
             </div>
           </div>
@@ -1192,9 +506,9 @@ const bootData = {
 
       <!-- ==================== ROOM 3: BLOG ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 2 }]} data-room="2">
-        <article class="fp-pane fp-post" id="post" tabindex="0" style="--x:0;--y:0;--w:7.6;--h:12;--edge-c:#e84438">
+        <article class="fp-pane fp-post" id="post" tabindex="0" style={`${styleOf('post')};--edge-c:#e84438`}>
           <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
-          <button class="fp-pane-act" type="button" data-toggle="post"><span>Zoom</span><kbd>F</kbd></button>
+          <button class="fp-pane-act" type="button" data-toggle="post"><span>Fill</span><kbd>F</kbd></button>
           <div class="fp-in" id="post-scroll">
             <div class="essay-wrap">
               {renderedPosts.map((post, idx) => (
@@ -1228,9 +542,9 @@ const bootData = {
           </div>
         </article>
 
-        <section class="fp-pane fp-essays-pane" id="essays" tabindex="0" style="--x:7.6;--y:0;--w:4.4;--h:5.6;--edge-c:#9b8aff">
+        <section class="fp-pane fp-essays-pane" id="essays" tabindex="0" style={`${styleOf('essays')};--edge-c:#9b8aff`}>
           <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
-          <button class="fp-pane-act" type="button" data-toggle="essays"><span>Zoom</span><kbd>F</kbd></button>
+          <button class="fp-pane-act" type="button" data-toggle="essays"><span>Fill</span><kbd>F</kbd></button>
           <div class="fp-in">
             <div class="fp-essays-head">
               <div>
@@ -1263,9 +577,9 @@ const bootData = {
           </div>
         </section>
 
-        <figure class="fp-pane fp-shot" id="companion" tabindex="0" style="--x:7.6;--y:5.6;--w:4.4;--h:6.4;--at:50% 55%;--edge-c:#68c7e8">
+        <figure class="fp-pane fp-shot" id="companion" tabindex="0" style={`${styleOf('companion')};--at:50% 55%;--edge-c:#68c7e8`}>
           <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
-          <button class="fp-pane-act" type="button" data-toggle="companion"><span>Zoom</span><kbd>F</kbd></button>
+          <button class="fp-pane-act" type="button" data-toggle="companion"><span>Fill</span><kbd>F</kbd></button>
           <img class="thumb" id="comp-img" src={keyboardImg.src} alt="CookOS Shortcut Keyboard" decoding="async" />
           <div class="fp-comp-bar" id="comp-bar">
             <button type="button" data-src={keyboardImg.src} data-at="50% 55%" aria-pressed="true">Shortcut Keyboard</button>
@@ -1278,14 +592,14 @@ const bootData = {
 
       <!-- ==================== ROOM 4: BUILDING ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 3 }]} data-room="3">
-        <section class="fp-pane fp-recent" id="recent" tabindex="0" style="--x:0;--y:0;--w:5;--h:12;--edge-c:linear-gradient(90deg,#e84438,#9b8aff)">
+        <section class="fp-pane fp-recent" id="recent" tabindex="0" style={`${styleOf('recent')};--edge-c:linear-gradient(90deg,#e84438,#9b8aff)`}>
           <div class="fp-in">
             <h2 class="fp-t">What I’m building</h2>
             <ul id="recent-list"></ul>
           </div>
         </section>
 
-        <section class="fp-pane fp-bars" id="bars" tabindex="0" style="--x:5;--y:0;--w:7;--h:7.2;--edge-c:linear-gradient(90deg,#e84438,#4f8dff,#68c7e8,#9b8aff)">
+        <section class="fp-pane fp-bars" id="bars" tabindex="0" style={`${styleOf('bars')};--edge-c:linear-gradient(90deg,#e84438,#4f8dff,#68c7e8,#9b8aff)`}>
           <div class="fp-in">
             <div class="t-head">
               <h2 class="fp-t">AI tools I used to build it</h2>
@@ -1299,15 +613,15 @@ const bootData = {
             </dl>
             <div class="plot" data-usage-plot role="img" aria-label="Stacked bar chart of weekly AI activity by tool"></div>
             <ul class="leg">
-              <li style="--c:#e84438">Claude Code</li>
-              <li style="--c:#4f8dff">Codex</li>
-              <li style="--c:#68c7e8">Antigravity</li>
-              <li style="--c:#9b8aff">OpenCode</li>
+              <li style="--c:#e84438">Claude Code<b data-usage-tool></b></li>
+              <li style="--c:#4f8dff">Codex<b data-usage-tool></b></li>
+              <li style="--c:#68c7e8">Antigravity<b data-usage-tool></b></li>
+              <li style="--c:#9b8aff">OpenCode<b data-usage-tool></b></li>
             </ul>
           </div>
         </section>
 
-        <section class="fp-pane fp-models-pane" id="models" tabindex="0" style="--x:5;--y:7.2;--w:7;--h:4.8;--edge-c:linear-gradient(90deg,#9b8aff,#68c7e8)">
+        <section class="fp-pane fp-models-pane" id="models" tabindex="0" style={`${styleOf('models')};--edge-c:linear-gradient(90deg,#9b8aff,#68c7e8)`}>
           <div class="fp-in">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
               <h2 class="fp-t">Tokens by model</h2>
@@ -1326,7 +640,7 @@ const bootData = {
 
       <!-- ==================== ROOM 5: ABOUT ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 4 }]} data-room="4">
-        <figure class="fp-pane fp-face" id="face" tabindex="0" style="--x:0;--y:0;--w:3.8;--h:7.4;--edge-c:#e84438">
+        <figure class="fp-pane fp-face" id="face" tabindex="0" style={`${styleOf('face')};--edge-c:#e84438`}>
           <img src={willImg.src} alt="Will Cook" decoding="async" />
           <figcaption class="fp-face-cap">
             <b>Will Cook</b>
@@ -1336,39 +650,20 @@ const bootData = {
           <span class="fp-face-cuff" aria-hidden="true"></span>
         </figure>
 
-        <section class="fp-pane fp-bio" id="bio" tabindex="0" style="--x:3.8;--y:0;--w:8.2;--h:4.8;--edge-c:linear-gradient(90deg,#e84438,#9b8aff,#4f8dff)">
+        <section class="fp-pane fp-bio" id="bio" tabindex="0" style={`${styleOf('bio')};--edge-c:linear-gradient(90deg,#e84438,#9b8aff,#4f8dff)`}>
           <div class="fp-in">
-            <h2>I came for machine learning. Assembly and C got hold of me.</h2>
-            <p>
-              I’m a computer science student at Georgia Tech, graduating in May
-              2028 with concentrations in Systems &amp; Architecture and
-              Cybersecurity. The work I like most is close to the hardware:
-              kernels, drivers and memory bugs.
-            </p>
-            <p>
-              I’m looking for a Summer 2027 internship in systems, security or AI
-              engineering. Email is the best way to reach me.
-            </p>
+            <Bio />
           </div>
         </section>
 
-        <section class="fp-pane fp-exp" id="experience" tabindex="0" style="--x:3.8;--y:4.8;--w:8.2;--h:3.8;--edge-c:#4f8dff">
+        <section class="fp-pane fp-exp" id="experience" tabindex="0" style={`${styleOf('experience')};--edge-c:#4f8dff`}>
           <div class="fp-in">
             <h2 class="fp-t">Outside of class</h2>
-            <ul>
-              <li>
-                <span class="when">Summers 2023–26</span>
-                <div><b>Camp All American</b><p>I started as a counselor and became a team leader over 20 staff. I also helped run the ropes course (ACCT Level 1 certified).</p></div>
-              </li>
-              <li>
-                <span class="when">2025–26</span>
-                <div><b>Theta Xi</b><p>I was Chaplain and Inventory Chair, and built an app to track our supplies.</p></div>
-              </li>
-            </ul>
+            <Outside />
           </div>
         </section>
 
-        <section class="fp-pane fp-links" id="links" tabindex="0" style="--x:0;--y:7.4;--w:3.8;--h:4.6;--edge-c:#9b8aff">
+        <section class="fp-pane fp-links" id="links" tabindex="0" style={`${styleOf('links')};--edge-c:#9b8aff`}>
           <div class="fp-in">
             <ul>
               <li>
@@ -1405,27 +700,15 @@ const bootData = {
           </div>
         </section>
 
-        <section class="fp-pane fp-skills" id="skills" tabindex="0" style="--x:3.8;--y:8.6;--w:8.2;--h:3.4;--edge-c:linear-gradient(90deg,#e84438,#68c7e8,#9b8aff)">
+        <section class="fp-pane fp-skills" id="skills" tabindex="0" style={`${styleOf('skills')};--edge-c:linear-gradient(90deg,#e84438,#68c7e8,#9b8aff)`}>
           <div class="fp-in">
             <dl>
-              <div class="sk-col" style="--sc:#e84438">
-                <dt>Languages</dt>
-                <dd class="sk-chips">
-                  <span>C</span><span>x86 Assembly</span><span>Python</span><span>Rust</span><span>Java</span><span>TypeScript</span><span>SQL</span>
-                </dd>
-              </div>
-              <div class="sk-col" style="--sc:#68c7e8">
-                <dt>Systems and security</dt>
-                <dd class="sk-chips">
-                  <span>GDB</span><span>QEMU</span><span>Wireshark</span><span>tcpdump</span><span>Binary exploitation</span><span>Cryptanalysis</span>
-                </dd>
-              </div>
-              <div class="sk-col" style="--sc:#9b8aff">
-                <dt>Web and apps</dt>
-                <dd class="sk-chips">
-                  <span>React</span><span>Next.js</span><span>Astro</span><span>Postgres</span><span>SQLite</span><span>Android</span><span>Playwright</span>
-                </dd>
-              </div>
+              {SKILLS.map((group) => (
+                <div class="sk-col" style={`--sc:${group.color}`}>
+                  <dt>{group.name}</dt>
+                  <dd class="sk-chips">{group.skills.map((name) => <span><Symbol name={name} />{name}</span>)}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         </section>
@@ -1438,14 +721,12 @@ const bootData = {
   <footer class="fp-keys">
     <div class="fp-keys-normal">
       <span class="fp-mode-pill" aria-hidden="true">NORMAL</span>
-      <span><kbd>1</kbd>–<kbd>5</kbd>workspaces</span>
-      <span><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>move / scroll</span>
-      <span><kbd>↵</kbd>open</span>
-      <span><kbd>F</kbd>zoom</span>
-      <span><kbd>Esc</kbd>close</span>
+      <span><kbd>1</kbd>–<kbd>5</kbd>turn</span>
+      <span><kbd>Z</kbd>zoom out</span>
       <span><button class="fp-vim-trigger" type="button" id="vim-cmd-open" title="Open Vim command bar (:hunt to play Bug Hunt)"><kbd>:</kbd>cmd</button></span>
       <div class="status-r">
-        <span class="fp-status-crumb" id="crumb">1 Home · intro</span>
+        <span class="fp-status-crumb fp-sr" id="crumb">1 Home · intro</span>
+        <button class="fp-hud-btn" type="button" data-music aria-pressed="false">Sound off</button>
         <button class="fp-hud-btn" type="button" id="hud-open"><kbd style="margin-right:5px">/</kbd>Shortcuts</button>
       </div>
     </div>
@@ -1473,6 +754,7 @@ const bootData = {
       </div>
       <div class="fp-vim-right">
         <span class="fp-vim-showcmd" id="fp-vim-showcmd"></span>
+        <button class="fp-vim-act" type="button" id="fp-vim-sound" style="display:none">Sound on</button>
         <button class="fp-vim-act danger" type="button" id="fp-vim-exit" style="display:none">Esc · exit</button>
       </div>
     </div>
@@ -1496,6 +778,7 @@ const bootData = {
         <div class="fp-hud-row"><span>Open</span><span><kbd>↵</kbd></span></div>
         <div class="fp-hud-row"><span>Fill the screen</span><span><kbd>F</kbd></span></div>
         <div class="fp-hud-row"><span>Close</span><span><kbd>Esc</kbd></span></div>
+        <div class="fp-hud-row"><span>Zoom out to the cube, and back</span><span><kbd>Z</kbd></span></div>
         <div class="fp-hud-row"><span>Show this list</span><span><kbd>/</kbd></span></div>
         <div class="fp-hud-row"><span>Command bar</span><span><kbd>:</kbd></span></div>
         <div class="fp-hud-row"><span>Bug Hunt, a small Vim game</span><span><button class="fp-hud-btn" type="button" id="hud-hunt">:hunt</button></span></div>
@@ -1509,6 +792,9 @@ const bootData = {
 <script>
   import type { Usage } from '../data/usage';
   import { initVimHunt } from '../utils/vimHunt';
+  import { startLabs, switchGallery } from '../scripts/labs';
+  import { startCube, type SiteCube } from '../cube/site';
+  import { LAYOUT, planOf } from '../cube/panes';
 
   const boot = JSON.parse(document.getElementById('fp-boot-data')?.textContent || '{}') as {
     initialSpace: number;
@@ -1521,7 +807,10 @@ const bootData = {
     projectsMeta: Record<string, { name: string; blurb: string; href: string }>;
   };
 
-  const ROUTE_PATHS = ['/', '/projects/', '/blog/', '/building/', '/about/'];
+  // The cube lives under /cube/. The same pages, laid flat, are at the plain addresses.
+  const BASE = '/cube';
+  const ROUTE_PATHS = ['/', '/projects/', '/blog/', '/building/', '/about/'].map((path) => BASE + path);
+  const flatPath = () => window.location.pathname.replace(/^\/cube(?=\/)/, '');
   const ROUTE_TITLES = [
     'Will Cook · hewillcook.com',
     'Projects · Will Cook',
@@ -1537,27 +826,9 @@ const bootData = {
     projCards.map((el) => [el.id, el.querySelector('h2')?.textContent?.trim() || el.id])
   );
 
-  const projCols = 3;
-  const projRows = Math.max(1, Math.ceil(PROJECT_IDS.length / projCols));
-  const projectPaneDefs = PROJECT_IDS.map((id, idx) => {
-    const col = idx % projCols;
-    const row = Math.floor(idx / projCols);
-    const w = 12 / projCols;
-    const h = 12 / projRows;
-    return { id, r: [col * w, row * h, w, h] as [number, number, number, number] };
-  });
-
-  const STATIC_SPACES = [
-    ['Home', 'intro 0 0 6.8 7.7', 'stack-pane 6.8 0 5.2 12', 'home-writing 0 7.7 3.4 4.3', 'home-usage 3.4 7.7 3.4 4.3'],
-    ['Blog', 'post 0 0 7.6 12', 'essays 7.6 0 4.4 5.6', 'companion 7.6 5.6 4.4 6.4'],
-    ['Building', 'recent 0 0 5 12', 'bars 5 0 7 7.2', 'models 5 7.2 7 4.8'],
-    ['About', 'face 0 0 3.8 7.4', 'bio 3.8 0 8.2 4.8', 'experience 3.8 4.8 8.2 3.8', 'links 0 7.4 3.8 4.6', 'skills 3.8 8.6 8.2 3.4'],
-  ].map(([name, ...defs]) => ({
-    name,
-    panes: defs.map((s) => {
-      const [id, ...r] = s.split(' ');
-      return { id, r: r.map(Number) as [number, number, number, number] };
-    }),
+  const STATIC_SPACES = LAYOUT.map((side, i) => ({
+    name: ['Home', 'Projects', 'Blog', 'Building', 'About'][i],
+    panes: Object.keys(side).map((id) => ({ id, r: planOf(id) })),
   }));
 
   const CRUMB_NAMES: Record<string, string> = {
@@ -1580,13 +851,7 @@ const bootData = {
   };
   const crumbName = (id: string) => CRUMB_NAMES[id] || id;
 
-  const SPACES = [
-    STATIC_SPACES[0],
-    { name: 'Projects', panes: projectPaneDefs },
-    STATIC_SPACES[1],
-    STATIC_SPACES[2],
-    STATIC_SPACES[3],
-  ];
+  const SPACES = STATIC_SPACES;
 
   const EXPANDABLE = new Set([...PROJECT_IDS, 'post', 'essays', 'companion']);
   const PROJECT_HASH_MAP: Record<string, string> = {
@@ -1610,6 +875,9 @@ const bootData = {
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const appEl = $('fp-app');
+  const layFlat = $<HTMLAnchorElement>('lay-flat');
+  layFlat.href = flatPath();
+  layFlat.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !site) return; e.preventDefault(); site.layFlat(layFlat.href); });
   const track = $('track');
   const rooms = [...document.querySelectorAll<HTMLElement>('.fp-room')];
   const outlines = [...document.querySelectorAll<HTMLElement>('[data-outline]')];
@@ -1618,6 +886,12 @@ const bootData = {
   let space = Math.max(0, Math.min(SPACES.length - 1, boot.initialSpace || 0));
   const focus = SPACES.map((s) => s.panes[0].id);
   let big: string | null = null;
+  let leaving: string | null = null; // an open page stays open while its side turns away
+  const returning = new Set<string>(); // open pages on their way back into their trays
+  const forward = new Set<string>();
+  let shownSpace = space;
+  let facing = space;
+  let site: SiteCube | null = null;
   let essayIdx = boot.initialEssayIdx || 0;
   let archiveIdx = essayIdx;
 
@@ -1628,398 +902,7 @@ const bootData = {
     pointerLockUntil = performance.now() + ms;
   };
 
-  // ---- Init e1000 Packet Rings ----
-  document.querySelectorAll<HTMLElement>('[data-ring]').forEach((mount) => {
-    const N = 16;
-    const C = 235;
-    const step = (2 * Math.PI) / N;
-    const start = -Math.PI / 2 - step / 2;
-    const box = mount.closest('[data-ring-box]') ?? mount;
-    const btn = box.querySelector<HTMLButtonElement>('[data-send]');
-    const say = box.querySelector<HTMLElement>('[data-say]');
-    const pt = (r: number, a: number) => [C + r * Math.cos(a), C + r * Math.sin(a)].map((v) => v.toFixed(1)).join(' ');
-    let g = '';
-    for (let i = 0; i < N; i++) {
-      const a = start + i * step + 0.018;
-      const b = start + (i + 1) * step - 0.018;
-      const [x, y] = pt(168, (a + b) / 2).split(' ');
-      g += `<path class="slot" d="M${pt(136, a)}A136 136 0 0 1 ${pt(136, b)}L${pt(200, b)}A200 200 0 0 0 ${pt(200, a)}z"/><text class="num" x="${x}" y="${y}">${i}</text>`;
-    }
-    mount.innerHTML = `<svg class="fp-ring-svg" viewBox="0 0 470 470" role="img" aria-label="Ring of 16 slots">${g}
-      <g class="hand"><path d="M235 107l-9 15h18z" fill="#4f8dff"/></g>
-      <g class="hand"><path d="M235 24l-9-15h18z" fill="#e84438"/></g>
-      <text class="read" x="235" y="222" fill="#4f8dff"></text>
-      <text class="read" x="235" y="254" fill="#e84438"></text></svg>`;
-    const slots = [...mount.querySelectorAll('.slot')];
-    const [headHand, tailHand] = [...mount.querySelectorAll<SVGGElement>('.hand')];
-    const [headText, tailText] = [...mount.querySelectorAll<SVGTextElement>('.read')];
-    const frames = ['an ARP request, 42 bytes', 'a ping, 98 bytes', 'a full frame, 1,514 bytes'];
-    let head = 13;
-    let tail = 13;
-    let sent = 0;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const tell = (t: string) => { if (say) say.textContent = t; };
-    function draw() {
-      headHand.style.transform = `rotate(${head * 22.5}deg)`;
-      tailHand.style.transform = `rotate(${tail * 22.5}deg)`;
-      headText.textContent = 'Head ' + (head % N);
-      tailText.textContent = 'Tail ' + (tail % N);
-    }
-    function send() {
-      if (tail - head === N - 1) return tell('The ring is full. The driver waits for the card to catch up.');
-      slots[tail % N].classList.add('queued');
-      tell(`The driver put ${frames[sent++ % 3]} in slot ${tail % N} and moved the tail.`);
-      tail++;
-      draw();
-      timer ??= setTimeout(transmit, 1400);
-    }
-    function transmit() {
-      const s = slots[head % N];
-      s.classList.replace('queued', 'sending');
-      setTimeout(() => {
-        s.classList.remove('sending');
-        tell(`The card sent slot ${head % N} and moved the head.`);
-        head++;
-        draw();
-        timer = head < tail ? setTimeout(transmit, 680) : null;
-      }, 360);
-    }
-    btn?.addEventListener('click', send);
-    for (let i = 0; i < 4; i++) slots[tail++ % N].classList.add('queued');
-    draw();
-  });
-
-  // ---- Multi-Screenshot Galleries ----
-  function switchGallery(gallery: HTMLElement, idx: number) {
-    const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>('.fp-gal-thumb')];
-    if (!thumbs.length) return;
-    const safe = ((idx % thumbs.length) + thumbs.length) % thumbs.length;
-    const active = thumbs[safe];
-    thumbs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === safe)));
-    const main = gallery.querySelector<HTMLImageElement>('[data-gal-main]');
-    const cap = gallery.querySelector<HTMLElement>('[data-gal-cap]');
-    const count = gallery.querySelector<HTMLElement>('[data-gal-count]');
-    if (main && active.dataset.src) main.src = active.dataset.src;
-    if (cap) cap.innerHTML = `<b>${active.dataset.title || ''}</b>${active.dataset.desc || ''}`;
-    if (count) count.textContent = `${safe + 1} / ${thumbs.length}`;
-    gallery.dataset.galIdx = String(safe);
-  }
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gal) => {
-    gal.dataset.galIdx = '0';
-    gal.addEventListener('click', (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>('.fp-gal-thumb');
-      if (!btn) return;
-      const thumbs = [...gal.querySelectorAll<HTMLButtonElement>('.fp-gal-thumb')];
-      switchGallery(gal, thumbs.indexOf(btn));
-    });
-  });
-
-  // ---- Interactive Lab: CookOS Hotkey & CLI Explorer ----
-  const COOK_MAP: Record<string, { cmd: string; desc: string; detail: string }> = {
-    ws: {
-      cmd: 'Caps + 1..9',
-      desc: 'Go to a workspace. Each one has a job.',
-      detail: '1 Development · 2 Web · 3 Terminal · 4 Knowledge · 5 School · 6 Communication · 7 Research · 8 Media · 9 Misc',
-    },
-    hjkl: {
-      cmd: 'Caps + H J K L',
-      desc: 'Move between windows. Add Shift to move the window itself.',
-      detail: 'H left · J down · K up · L right',
-    },
-    hud: {
-      cmd: 'Caps + /',
-      desc: 'Show a keyboard with the available shortcuts lit up.',
-      detail: 'Hold Option or Control to see those shortcuts instead',
-    },
-    setup: {
-      cmd: '$ cook setup',
-      desc: 'Link my settings on a new machine. Running it twice is safe.',
-      detail: 'cook setup --check shows what is out of sync without changing anything',
-    },
-    status: {
-      cmd: '$ cook status',
-      desc: 'Check on this machine and the others on my network.',
-      detail: 'uptime · load · disk · memory · Tailscale machines · tmux sessions',
-    },
-    pub: {
-      cmd: '$ cook publish',
-      desc: 'Build this site from my notes and put it online.',
-      detail: 'Obsidian → Astro → Cloudflare',
-    },
-  };
-  $('cook-keys')?.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('[data-ck]');
-    if (!b) return;
-    $('cook-keys').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const info = COOK_MAP[b.dataset.ck!];
-    if (!info) return;
-    $('cook-cmd').innerHTML = `<i>›</i>${info.cmd}`;
-    $('cook-desc').textContent = info.desc;
-    $('cook-detail').textContent = info.detail;
-  });
-
-  // ---- Interactive Lab: Prentis Standard Error Workbench ----
-  (() => {
-    const slider = document.getElementById('pr-slider') as HTMLInputElement | null;
-    const svg = document.getElementById('pr-curve');
-    if (!slider || !svg) return;
-    const renderCurve = () => {
-      const n = Number(slider.value);
-      const se = 12 / Math.sqrt(n);
-      $('pr-n-val').textContent = `n = ${n}`;
-      $('pr-n-eq').textContent = String(n);
-      $('pr-se-val').textContent = se.toFixed(2);
-
-      // Draw reference population bell (wide, faint) + sample mean bell (narrow, cyan)
-      const W = 420;
-      const H = 140;
-      const mid = W / 2;
-      const base = 114;
-      const pts = (sd: number, maxH: number) => {
-        const list: string[] = [];
-        for (let x = 20; x <= W - 20; x += 4) {
-          const z = (x - mid) / (sd * 14);
-          const y = base - maxH * Math.exp(-0.5 * z * z);
-          list.push(`${x},${y.toFixed(1)}`);
-        }
-        return list.join(' ');
-      };
-      const popPts = pts(6.2, 40);
-      const sePts = pts(se, Math.min(92, 42 + (6 - se) * 11));
-      const spreadPx = Math.min(180, se * 14);
-      svg.innerHTML = `
-        <line x1="20" y1="${base}" x2="${W - 20}" y2="${base}" stroke="#2d343e" stroke-width="1"/>
-        <line x1="${mid}" y1="16" x2="${mid}" y2="${base}" stroke="#2d343e" stroke-dasharray="3 4"/>
-        <polyline points="${popPts}" fill="none" stroke="#8d97a6" stroke-opacity=".35" stroke-width="1.5"/>
-        <polygon points="20,${base} ${sePts} ${W - 20},${base}" fill="#68c7e8" fill-opacity=".14"/>
-        <polyline points="${sePts}" fill="none" stroke="#68c7e8" stroke-width="2.5"/>
-        <line x1="${(mid - spreadPx).toFixed(1)}" y1="${base + 12}" x2="${(mid + spreadPx).toFixed(1)}" y2="${base + 12}" stroke="#e84438" stroke-width="2"/>
-        <circle cx="${(mid - spreadPx).toFixed(1)}" cy="${base + 12}" r="3" fill="#e84438"/>
-        <circle cx="${(mid + spreadPx).toFixed(1)}" cy="${base + 12}" r="3" fill="#e84438"/>
-        <text x="${mid}" y="135" fill="#9bb4ce" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle">±1 SE = ±${se.toFixed(2)}</text>
-      `;
-    };
-    slider.addEventListener('input', renderCurve);
-    renderCurve();
-
-    $('pr-opts')?.addEventListener('click', (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>('.fp-pr-opt');
-      if (!btn) return;
-      $('pr-opts').querySelectorAll('.fp-pr-opt').forEach((b) => b.classList.remove('right', 'wrong'));
-      if (btn.dataset.ans === 'yes') {
-        btn.classList.add('right');
-        $('pr-fb').textContent = 'Right: n sits inside √n, so 4n puts 2√n in the denominator and halves the standard error.';
-      } else {
-        btn.classList.add('wrong');
-        $('pr-fb').textContent = 'Not quite: because of the square root, doubling n only cuts SE by √2 (about 29%). Try sliding n from 16 to 64.';
-      }
-    });
-  })();
-
-  // ---- Interactive Lab: Pixle Mini 10x10 Canvas ----
-  (() => {
-    const grid = document.getElementById('pix-grid');
-    if (!grid) return;
-    let activeColor = '#e84438';
-    let painting = false;
-    const cells: HTMLElement[] = [];
-    for (let i = 0; i < 100; i++) {
-      const c = document.createElement('div');
-      c.className = 'fp-pix-cell';
-      grid.appendChild(c);
-      cells.push(c);
-    }
-    const paint = (cell: HTMLElement) => {
-      cell.style.background = activeColor || '#171c24';
-    };
-    grid.addEventListener('pointerdown', (e) => {
-      const cell = (e.target as Element).closest<HTMLElement>('.fp-pix-cell');
-      if (!cell) return;
-      painting = true;
-      paint(cell);
-    });
-    grid.addEventListener('pointerover', (e) => {
-      if (!painting) return;
-      const cell = (e.target as Element).closest<HTMLElement>('.fp-pix-cell');
-      if (cell) paint(cell);
-    });
-    window.addEventListener('pointerup', () => (painting = false));
-
-    $('pix-swatches')?.addEventListener('click', (e) => {
-      const s = (e.target as Element).closest<HTMLButtonElement>('[data-color]');
-      if (!s) return;
-      activeColor = s.dataset.color || '';
-      $('pix-swatches').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === s)));
-    });
-
-    const PRESETS: Record<string, string[]> = {
-      mark: [
-        '..........',
-        '.rr....bb.',
-        '.rr...bbb.',
-        '.rr..bb...',
-        '.rr.bb....',
-        '.rrbb.....',
-        '.rrr.bb...',
-        '.rr...bb..',
-        '.rr....bb.',
-        '..........',
-      ],
-      heart: [
-        '..........',
-        '..rr..rr..',
-        '.rrrr.rrr.',
-        '.rrrrrrrr.',
-        '.rrrrrrrr.',
-        '..rrrrrr..',
-        '...rrrr...',
-        '....rr....',
-        '..........',
-        '..........',
-      ],
-      clear: Array(10).fill('..........'),
-    };
-    const CMAP: Record<string, string> = { r: '#e84438', b: '#4f8dff', c: '#68c7e8', '.': '#171c24' };
-    const loadPreset = (name: string) => {
-      const rows = PRESETS[name] || PRESETS.clear;
-      rows.forEach((row, r) => {
-        [...row].forEach((ch, col) => {
-          cells[r * 10 + col].style.background = CMAP[ch] || '#171c24';
-        });
-      });
-    };
-    document.querySelectorAll<HTMLButtonElement>('[data-pix-preset]').forEach((b) =>
-      b.addEventListener('click', () => loadPreset(b.dataset.pixPreset!))
-    );
-    loadPreset('mark');
-  })();
-
-  // ---- Interactive Lab: Spread Headcount Scaler ----
-  (() => {
-    const yesEl = document.getElementById('spr-yes') as HTMLInputElement | null;
-    const maybeEl = document.getElementById('spr-maybe') as HTMLInputElement | null;
-    const listEl = document.getElementById('spr-list');
-    if (!yesEl || !maybeEl || !listEl) return;
-    const ITEMS = [
-      { name: 'Burger patties', perGuest: 1.5, pack: 8, unit: '8-ct packs', price: 14 },
-      { name: 'Brioche buns', perGuest: 1.5, pack: 8, unit: '8-ct bags', price: 6 },
-      { name: 'Kettle chips', perGuest: 0.25, pack: 1, unit: 'family bags', price: 5.5 },
-      { name: 'Cold drinks', perGuest: 2.2, pack: 12, unit: '12-packs', price: 9.5 },
-    ];
-    const update = () => {
-      const yes = Number(yesEl.value);
-      const maybe = Number(maybeEl.value);
-      const plan = Math.max(2, Math.round(yes + maybe * 0.5));
-      $('spr-yes-val').textContent = String(yes);
-      $('spr-maybe-val').textContent = String(maybe);
-      $('spr-plan-num').textContent = `~${plan}`;
-      let total = 14; // charcoal + condiments baseline
-      listEl.innerHTML = ITEMS.map((it) => {
-        const packs = Math.max(1, Math.ceil((plan * it.perGuest) / it.pack));
-        const cost = packs * it.price;
-        total += cost;
-        return `<div class="fp-spr-row"><b>${it.name}</b><span>${packs} × ${it.unit}</span><small>~$${cost.toFixed(0)}</small></div>`;
-      }).join('');
-      $('spr-total').textContent = `Est. $${total.toFixed(0)} total`;
-      $('spr-split').textContent = `$${(total / plan).toFixed(2)} / guest`;
-    };
-    yesEl.addEventListener('input', update);
-    maybeEl.addEventListener('input', update);
-    update();
-  })();
-
-  // ---- Interactive Lab: Stackcraft x86 Buffer Overflow Simulator ----
-  (() => {
-    const input = document.getElementById('sc-input') as HTMLInputElement | null;
-    const rowsEl = document.getElementById('sc-rows');
-    const statusEl = document.getElementById('sc-status');
-    const patchBtn = document.getElementById('sc-patch');
-    if (!input || !rowsEl || !statusEl || !patchBtn) return;
-    let patched = false;
-    const BASE = [
-      0x00, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00,
-      0x70, 0xf1, 0xff, 0xbf, // saved EBP
-      0x80, 0x90, 0x04, 0x08, // saved EIP (0x08049080)
-    ];
-    const META = [
-      { addr: 'bffff100', owner: 'name[0..3]' },
-      { addr: 'bffff104', owner: 'name[4..7]' },
-      { addr: 'bffff108', owner: 'name[8..11]' },
-      { addr: 'bffff10c', owner: 'name[12..15]' },
-      { addr: 'bffff110', owner: 'saved EBP' },
-      { addr: 'bffff114', owner: 'saved EIP' },
-    ];
-    const render = () => {
-      const raw = input.value;
-      const bytes = [...BASE];
-      const written = new Set<number>();
-      const limit = patched ? Math.min(raw.length, 15) : Math.min(raw.length, 24);
-      for (let i = 0; i < limit; i++) {
-        bytes[i] = raw.charCodeAt(i) & 0xff;
-        written.add(i);
-      }
-      if (limit < 24) {
-        bytes[limit] = 0x00;
-        written.add(limit);
-      }
-      const eipVal =
-        '0x' +
-        [bytes[23], bytes[22], bytes[21], bytes[20]]
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-      const eipSmashed = [20, 21, 22, 23].some((i) => written.has(i));
-      const ebpSmashed = [16, 17, 18, 19].some((i) => written.has(i));
-
-      rowsEl.innerHTML = META.map((m, r) => {
-        const cells = [0, 1, 2, 3]
-          .map((c) => {
-            const idx = r * 4 + c;
-            const hex = bytes[idx].toString(16).padStart(2, '0');
-            const cls = !written.has(idx)
-              ? ''
-              : idx >= 20
-                ? 'smash'
-                : idx >= 16
-                  ? 'ebp'
-                  : 'ok';
-            return `<div class="fp-sc-cell ${cls}">${hex}</div>`;
-          })
-          .join('');
-        const hot = (r === 5 && eipSmashed) || (r === 4 && ebpSmashed);
-        return `<div class="fp-sc-row"><span class="fp-sc-addr">${m.addr}</span>${cells}<span class="fp-sc-owner${hot ? ' hot' : ''}">${m.owner}</span></div>`;
-      }).join('');
-
-      statusEl.classList.remove('pwn', 'safe');
-      if (patched && raw.length >= 16) {
-        statusEl.classList.add('safe');
-        statusEl.textContent = `Fixed. strncpy() stopped after 15 bytes, so the return address is still ${eipVal}.`;
-      } else if (eipSmashed) {
-        statusEl.classList.add('pwn');
-        statusEl.textContent = `strcpy() overwrote the return address. The program now jumps to ${eipVal}.`;
-      } else if (ebpSmashed) {
-        statusEl.classList.add('pwn');
-        statusEl.textContent = `Past the end of the buffer. Keep typing to reach the return address (still ${eipVal}).`;
-      } else {
-        statusEl.textContent = `It fits. The function returns to ${eipVal} as normal.`;
-      }
-    };
-    input.addEventListener('input', render);
-    document.querySelectorAll<HTMLButtonElement>('[data-sc-pay]').forEach((b) =>
-      b.addEventListener('click', () => {
-        input.value = b.dataset.scPay!;
-        render();
-      })
-    );
-    patchBtn.addEventListener('click', () => {
-      patched = !patched;
-      patchBtn.setAttribute('aria-pressed', String(patched));
-      render();
-    });
-    render();
-  })();
+  startLabs();
 
   // ---- 5-Layer Isometric Stack with STATIONARY Hit Zones (zero jitter) ----
   const LEVELS: [string, string, string, string, string][] = [
@@ -2136,54 +1019,6 @@ const bootData = {
     go(1, LEVELS[Number(h.dataset.hit)][3], true);
   });
 
-  // ---- Copy-on-Write interactive SVG ----
-  (() => {
-    let cow = `<text x="20" y="20">Parent</text><text class="cap-lbl" x="226" y="20">Memory</text><text x="510" y="20">Child</text>`;
-    for (let i = 0; i < 6; i++) {
-      const y = 32 + i * 54;
-      const m = y + 21;
-      cow += `<g class="row"><path class="wire" d="M130 ${m}H226"/><path class="wire shared" d="M510 ${m}H306"/><path class="wire own" d="M510 ${m}H416"/>
-        <g class="still"><rect x="20" y="${y}" width="110" height="42" rx="3"/><text x="36" y="${m + 5}">Page ${i}</text></g>
-        <g class="new"><rect x="336" y="${y}" width="80" height="42" rx="3"/><text x="376" y="${m + 5}" text-anchor="middle" style="fill:#fff">1</text></g>
-        <rect class="frame" x="226" y="${y}" width="80" height="42" rx="3"/><text class="count" x="266" y="${m + 5}" text-anchor="middle">2</text>
-        <g class="page" tabindex="0" role="button" aria-label="Write to page ${i} in the child"><rect x="510" y="${y}" width="110" height="42" rx="3"/><text x="526" y="${m + 5}">Page ${i}</text></g></g>`;
-    }
-    $('cow').innerHTML = cow;
-    const rowsC = [...document.querySelectorAll('.fp-cow .row')];
-    function writeCow(i: number) {
-      const r = rowsC[i];
-      if (r.classList.contains('wrote')) return;
-      r.classList.add('wrote');
-      const cnt = r.querySelector('.count');
-      if (cnt) cnt.textContent = '1';
-      const n = rowsC.filter((x) => x.classList.contains('wrote')).length;
-      $('cow-say').textContent = `Child wrote to page ${i}: kernel copied 1 page. ${6 - n ? `${6 - n} still shared.` : 'None shared now.'}`;
-      $('cow-btn').textContent = n === 6 ? 'Fork again' : 'Write to a page in the child';
-    }
-    rowsC.forEach((r, i) => {
-      const page = r.querySelector('.page');
-      page?.addEventListener('click', () => writeCow(i));
-      page?.addEventListener('keydown', (e) => {
-        const ke = e as KeyboardEvent;
-        if (ke.key === 'Enter' || ke.key === ' ') {
-          ke.preventDefault();
-          writeCow(i);
-        }
-      });
-    });
-    $('cow-btn').addEventListener('click', () => {
-      const next = [2, 4, 0, 5, 1, 3].find((i) => !rowsC[i].classList.contains('wrote'));
-      if (next !== undefined) return writeCow(next);
-      rowsC.forEach((r) => {
-        r.classList.remove('wrote');
-        const cnt = r.querySelector('.count');
-        if (cnt) cnt.textContent = '2';
-      });
-      $('cow-say').textContent = 'All six pages are shared. Nothing has been copied.';
-      $('cow-btn').textContent = 'Write to a page in the child';
-    });
-  })();
-
   // ---- Essays switcher + Fullscreen Archive Cursor ----
   function setArchiveCursor(idx: number, scrollRow = true) {
     if (!boot.essays.length) return;
@@ -2218,7 +1053,7 @@ const bootData = {
     $('post-scroll').scrollTop = 0;
     if (syncUrlFlag && space === 2) {
       const slug = boot.essays[essayIdx].slug;
-      history.replaceState({ space, essayIdx, big }, '', `/blog/${slug}/`);
+      history.replaceState({ space, essayIdx, big }, '', `${BASE}/blog/${slug}/`);
       document.title = `${boot.essays[essayIdx].title} · Will Cook`;
     }
     notifyVim();
@@ -2273,6 +1108,7 @@ const bootData = {
     const updated = new Date(data.generatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     defaultBarNote = `Updated ${updated} · 13 weeks`;
     usageSubs.forEach((el) => (el.textContent = defaultBarNote));
+    showToolTotals();
     $('kpi-tokens').textContent = shortNum(data.totals.tokens);
     $('kpi-days').textContent = String(data.totals.activeDays);
     $('kpi-sessions').textContent = data.totals.sessions.toLocaleString('en-US');
@@ -2296,6 +1132,7 @@ const bootData = {
       .join('');
     usagePlots.forEach((p) => (p.innerHTML = barsHtml));
 
+    const plain = (text: unknown) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); // the names come from another place
     const named = data.models.filter((m) => m.name !== 'Other');
     const shown = named.slice(0, 5);
     const rest = data.models.reduce((s, m) => s + m.tokens, 0) - shown.reduce((s, m) => s + m.tokens, 0);
@@ -2304,7 +1141,7 @@ const bootData = {
     $('mlist').innerHTML = rows
       .map(
         (m) =>
-          `<li><span>${m.name}</span><span class="track"><i style="width:${Math.max(2, (m.tokens / widest) * 100).toFixed(1)}%;--mc:${modelColor(m.name)}"></i></span><b>${shortNum(m.tokens)}</b></li>`
+          `<li><span>${plain(m.name)}</span><span class="track"><i style="width:${Math.max(2, (Number(m.tokens) / widest) * 100).toFixed(1)}%;--mc:${modelColor(m.name)}"></i></span><b>${shortNum(m.tokens)}</b></li>`
       )
       .join('');
 
@@ -2374,8 +1211,15 @@ const bootData = {
     parentPlot?.querySelectorAll('.col').forEach((n) => n.classList.toggle('on', n === col));
     const sub = col.closest('.fp-bars')?.querySelector<HTMLElement>('[data-usage-sub]');
     if (!sub) return;
-    const parts = TOOLS.map((t) => `${t.name.split(' ')[0]} ${shortNum(liveUsage!.tools[t.id]?.[w] ?? 0)}`).join(' · ');
-    sub.textContent = `Week of ${fmtDay(liveUsage.weeks[w])}: ${parts}`;
+    sub.textContent = `Week of ${fmtDay(liveUsage.weeks[w])}`;
+    showToolTotals(w);
+  }
+  /** The tokens under each tool's name: one week's, or all of them. */
+  function showToolTotals(w?: number) {
+    document.querySelectorAll('[data-usage-tool]').forEach((el, i) => {
+      const weeks = liveUsage?.tools[TOOLS[i].id] ?? [];
+      el.textContent = liveUsage ? shortNum(w === undefined ? weeks.reduce((a, b) => a + b, 0) : weeks[w] ?? 0) : '';
+    });
   }
   usagePlots.forEach((plotEl) => {
     plotEl.addEventListener('pointerover', (e) => {
@@ -2389,6 +1233,8 @@ const bootData = {
     plotEl.addEventListener('pointerleave', () => {
       const sub = plotEl.closest('.fp-bars')?.querySelector<HTMLElement>('[data-usage-sub]');
       if (sub) sub.textContent = defaultBarNote;
+      plotEl.querySelectorAll('.col.on').forEach((n) => n.classList.remove('on'));
+      showToolTotals();
     });
   });
 
@@ -2416,7 +1262,7 @@ const bootData = {
   // ---- Top Bar Floor-Plan Thumbnails ----
   function renderBar() {
     $('spaces').innerHTML = SPACES.map((s, i) => {
-      const active = i === space;
+      const active = i === (site && site.cube.mode !== 'page' ? facing : space);
       const focusedId = focus[i];
       return `<a href="${ROUTE_PATHS[i]}" data-i="${i}" ${active ? 'aria-current="page"' : ''}>
         <svg viewBox="0 0 48 30" aria-hidden="true">${s.panes
@@ -2440,57 +1286,23 @@ const bootData = {
     const isBigHere = roomIdx === space && big !== null;
     if (instant) outlineEl.classList.add('fp-instant');
 
-    if (roomIdx === 1 && projScroller) {
-      if (isBigHere) {
-        const top = projScroller.scrollTop;
-        const h = Math.max(240, roomEl.clientHeight - 6);
-        projScroller.style.setProperty('--big-top', `${top + 3}px`);
-        projScroller.style.setProperty('--big-h', `${h}px`);
-        outlineEl.style.width = `${Math.max(0, projScroller.clientWidth - 4)}px`;
-        outlineEl.style.height = `${Math.max(0, h + 2)}px`;
-        outlineEl.style.transform = `translate3d(2px, ${top + 2}px, 0)`;
-      } else {
-        const curEl = $(cur.id);
-        if (curEl) {
-          outlineEl.style.width = `${curEl.offsetWidth + 2}px`;
-          outlineEl.style.height = `${curEl.offsetHeight + 2}px`;
-          outlineEl.style.transform = `translate3d(${curEl.offsetLeft - 1}px, ${curEl.offsetTop - 1}px, 0)`;
-        }
-      }
-    } else {
-      const [x, y, w, h] = isBigHere ? [0, 0, 12, 12] : cur.r;
-      const ux = roomEl.clientWidth / 12;
-      const uy = roomEl.clientHeight / 12;
-      outlineEl.style.width = `${Math.max(0, w * ux - 4)}px`;
-      outlineEl.style.height = `${Math.max(0, h * uy - 4)}px`;
-      outlineEl.style.transform = `translate3d(${x * ux + 2}px, ${y * uy + 2}px, 0)`;
-    }
+    const curEl = $(cur.id);
+    const box = isBigHere ? [0, 0, roomEl.clientWidth, roomEl.clientHeight] : [curEl.offsetLeft, curEl.offsetTop, curEl.offsetWidth, curEl.offsetHeight];
+    outlineEl.style.width = `${box[2] + 2}px`;
+    outlineEl.style.height = `${box[3] + 2}px`;
+    outlineEl.style.transform = `translate3d(${box[0] - 1}px, ${box[1] - 1}px, 0)`;
 
     if (instant) {
       void outlineEl.offsetWidth;
       outlineEl.classList.remove('fp-instant');
     }
     roomEl.querySelectorAll<HTMLElement>('.fp-pane').forEach((el) => el.classList.toggle('focused', el.id === cur.id));
-  }
-
-  function scrollFocusedProjectIntoView() {
-    if (space !== 1 || big || !projScroller || window.innerWidth <= 860) return;
-    const curEl = $(focus[1]);
-    if (!curEl) return;
-    const top = curEl.offsetTop;
-    const bottom = top + curEl.offsetHeight;
-    const viewTop = projScroller.scrollTop;
-    const viewBot = viewTop + projScroller.clientHeight;
-    if (top < viewTop + 6) {
-      projScroller.scrollTo({ top: Math.max(0, top - 6), behavior: 'smooth' });
-    } else if (bottom > viewBot - 6) {
-      projScroller.scrollTo({ top: bottom - projScroller.clientHeight + 10, behavior: 'smooth' });
-    }
+    if (roomIdx === space) site?.cube.focus(cur.id);
   }
 
   function aimAll(instant = false) {
     for (let i = 0; i < SPACES.length; i++) aimRoom(i, instant);
-    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${big ? `${crumbName(big)} (zoomed)` : crumbName(focus[space])}`;
+    $('crumb').textContent = `${space + 1} ${SPACES[space].name} · ${big ? `${crumbName(big)} (full)` : crumbName(focus[space])}`;
     renderBar();
   }
 
@@ -2500,15 +1312,39 @@ const bootData = {
   let pageBig = false;
   let pageY = 0;
 
-  function layout(instant = false) {
+  /** A pane that opens slides out of the cube on its tray, and slides back in when it closes. */
+  function moveTrays(instant: boolean) {
+    if (!site) return;
+    const arriving = site.cube.side !== space || site.cube.mode !== 'page';
+    const swap = big !== null && [...forward].some((id) => id !== big && id !== leaving); // one goes back before the next comes out
+    for (const id of EXPANDABLE) {
+      const want = big === id || leaving === id;
+      if (want === forward.has(id)) continue;
+      if (want) {
+        forward.add(id);
+        returning.delete(id);
+        site.cube.open(id, true, instant, arriving ? 0.5 : swap ? 0.3 : 0);
+      } else {
+        forward.delete(id);
+        if (instant || !site.cube.deep) { site.cube.open(id, false, true); continue; }
+        returning.add(id);
+        site.cube.open(id, false).then(() => {
+          if (forward.has(id) || !returning.delete(id)) return;
+          layout(false, site?.cube.mode !== 'page');
+        });
+      }
+    }
+  }
+
+  /** `stay`: leave the cube where it is. */
+  function layout(instant = false, stay = false) {
     const phone = window.innerWidth <= 860;
     if (big && !pageBig) pageY = window.scrollY;
-    track.style.setProperty('--space', String(space));
     rooms.forEach((r, i) => r.classList.toggle('active', i === space));
-    const projBig = space === 1 && big !== null && PROJECT_IDS.includes(big);
-    projScroller?.classList.toggle('has-big', projBig);
+    moveTrays(instant);
+    projScroller?.classList.toggle('has-big', PROJECT_IDS.some((id) => id === big || id === leaving || returning.has(id)));
     panes.forEach((el) => {
-      const full = big === el.id;
+      const full = big === el.id || leaving === el.id || returning.has(el.id);
       el.classList.toggle('big', full);
       const btn = el.querySelector<HTMLElement>(':scope > .fp-pane-act');
       if (btn) {
@@ -2516,14 +1352,15 @@ const bootData = {
         btn.innerHTML = full
           ? `<span>Close</span><kbd>Esc</kbd>`
           : isZoomable
-            ? `<span>Zoom</span><kbd>F</kbd>`
+            ? `<span>Fill</span><kbd>F</kbd>`
             : `<span>Open</span><kbd>↵</kbd>`;
       }
-      if (full) {
+      if (big === el.id) {
         const scroller = el.querySelector<HTMLElement>('.fp-proj-scroll');
         if (scroller) scroller.scrollTop = 0;
       }
     });
+    site?.cube.repaint();
     if (big === 'essays') setArchiveCursor(essayIdx, true);
     document.body.style.overflow = phone && big ? 'hidden' : '';
     if (phone && pageSpace !== null) {
@@ -2537,18 +1374,18 @@ const bootData = {
     pageSpace = space;
     pageBig = big !== null;
     aimAll(instant);
-    if (space === 1 && !big) scrollFocusedProjectIntoView();
+    if (!stay) site?.turn(space, instant);
     notifyVim();
   }
 
   function syncUrl(push = true) {
-    let url = ROUTE_PATHS[space] || '/';
+    let url = ROUTE_PATHS[space] || ROUTE_PATHS[0];
     let title = ROUTE_TITLES[space] || 'Will Cook · hewillcook.com';
     if (space === 1 && big) {
-      url = `/projects/${big}/`;
+      url = `${BASE}/projects/${big}/`;
       title = `${boot.projectTitles[big] ?? 'Projects'} · Will Cook`;
     } else if (space === 2 && boot.essays[essayIdx]) {
-      url = `/blog/${boot.essays[essayIdx].slug}/`;
+      url = `${BASE}/blog/${boot.essays[essayIdx].slug}/`;
       title = `${boot.essays[essayIdx].title} · Will Cook`;
     }
     if (window.location.pathname + window.location.hash !== url) {
@@ -2556,11 +1393,16 @@ const bootData = {
       else history.replaceState({ space, essayIdx, big }, '', url);
     }
     document.title = title;
+    layFlat.href = flatPath();
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(layFlat.pathname, canonical.href).href;
   }
 
   function go(i: number, focusId: string | null = null, shouldExpand = false, pushHistory = true) {
     lockPointer(380);
-    space = Math.max(0, Math.min(SPACES.length - 1, i));
+    const nextSpace = Math.max(0, Math.min(SPACES.length - 1, i));
+    if (nextSpace !== space && big && site) leaving = big;
+    space = nextSpace;
     if (focusId && SPACES[space].panes.some((p) => p.id === focusId)) focus[space] = focusId;
     big = shouldExpand && focusId && EXPANDABLE.has(focusId) ? focusId : null;
     layout();
@@ -2577,11 +1419,67 @@ const bootData = {
     notifyVim();
   }
 
+  // An opened pane comes forward from where it sat on the side.
+  function openFrom(id: string, change: () => void) {
+    const el = $(id);
+    if (site?.cube.deep) return change();
+    const a = el.getBoundingClientRect();
+    change();
+    if (!el.classList.contains('big')) return;
+    const b = el.getBoundingClientRect();
+    const s = Math.max(a.width / b.width, a.height / b.height);
+    const px = (name: string, v: number) => el.style.setProperty(name, `${v}px`);
+    const fit = b.width / el.offsetWidth || 1; // pages are drawn at one size and scaled to the window
+    el.style.setProperty('--s', String(s));
+    px('--tx', (a.left - b.left) / fit);
+    px('--ty', (a.top - b.top) / fit);
+    px('--cr', Math.max(0, b.width - a.width / s) / fit);
+    px('--cb', Math.max(0, b.height - a.height / s) / fit);
+    el.classList.remove('opening', 'stepping');
+    void el.offsetWidth;
+    el.classList.add('opening');
+    el.addEventListener('animationend', () => el.classList.remove('opening'), { once: true });
+  }
+
+  /** On a phone: back into its place in the list, the way it came. */
+  let closing = false;
+  const animates = () => !site?.cube.deep && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function closeInto(id: string, push = true) {
+    if (closing) return;
+    closing = true;
+    const el = $(id), b = el.getBoundingClientRect(), at = el.scrollTop;
+    el.classList.remove('big');
+    const a = el.getBoundingClientRect();
+    // Its card is already there, for the page to land on
+    const card = el.cloneNode(true) as HTMLElement;
+    for (const n of [card, ...card.querySelectorAll('[id]')]) n.removeAttribute('id');
+    card.setAttribute('aria-hidden', 'true');
+    el.before(card);
+    projScroller?.classList.remove('has-big'); // the list is there behind it
+    el.classList.add('big');
+    el.scrollTop = at;
+    const s = Math.max(a.width / b.width, a.height / b.height), cut = `inset(0 ${Math.max(0, b.width - a.width / s)}px ${Math.max(0, b.height - a.height / s)}px 0 round 8px)`;
+    el.style.transformOrigin = '0 0';
+    el.animate([
+      { transform: 'none', clipPath: 'inset(0 0 0 0 round 0px)', opacity: 1 },
+      { opacity: 1, offset: 0.8 },
+      { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`, clipPath: cut, opacity: 0 },
+    ], { duration: 380, easing: 'cubic-bezier(.4, 0, .1, 1)' }).finished.finally(() => {
+      card.remove();
+      el.style.transformOrigin = '';
+      closing = false;
+      if (big === id) { big = null; layout(); syncUrl(push); }
+    });
+  }
+
   function toggleExpand(id: string) {
     if (!EXPANDABLE.has(id)) return;
     lockPointer(260);
-    big = big === id ? null : id;
-    layout();
+    if (big === id && animates()) return closeInto(id);
+    openFrom(id, () => {
+      big = big === id ? null : id;
+      layout();
+    });
     syncUrl();
   }
 
@@ -2592,6 +1490,13 @@ const bootData = {
     focus[1] = nextId;
     big = nextId;
     layout();
+    if (site?.cube.deep) return syncUrl(false);
+    const el = $(nextId);
+    el.style.setProperty('--dir', String(delta));
+    el.classList.remove('opening', 'stepping');
+    void el.offsetWidth;
+    el.classList.add('stepping');
+    el.addEventListener('animationend', () => el.classList.remove('stepping'), { once: true });
     syncUrl(false);
   }
 
@@ -2659,27 +1564,30 @@ const bootData = {
     if (nextId) {
       point(nextId);
       $(nextId).focus({ preventScroll: true });
-      if (space === 1) scrollFocusedProjectIntoView();
       return;
     }
+    // Off the edge of this side: carry on round the cube.
+    const next = nextSide(dx, dy);
+    if (next === null) return;
     const cy = cur.r[1] + cur.r[3] / 2;
-    if (dx > 0 && space < SPACES.length - 1) {
-      const targetSpace = SPACES[space + 1].panes;
-      const leftmost = [...targetSpace].sort(
-        (a, b) => a.r[0] - b.r[0] || Math.abs(a.r[1] + a.r[3] / 2 - cy) - Math.abs(b.r[1] + b.r[3] / 2 - cy)
-      )[0];
-      go(space + 1, leftmost.id, false);
-      $(leftmost.id).focus({ preventScroll: true });
-    } else if (dx < 0 && space > 0) {
-      const targetSpace = SPACES[space - 1].panes;
-      const rightmost = [...targetSpace].sort(
-        (a, b) =>
-          b.r[0] + b.r[2] - (a.r[0] + a.r[2]) ||
-          Math.abs(a.r[1] + a.r[3] / 2 - cy) - Math.abs(b.r[1] + b.r[3] / 2 - cy)
-      )[0];
-      go(space - 1, rightmost.id, false);
-      $(rightmost.id).focus({ preventScroll: true });
+    const [target] = [...SPACES[next].panes].sort((a, b) => {
+      const edge = dx > 0 ? a.r[0] - b.r[0] : dx < 0 ? b.r[0] + b.r[2] - (a.r[0] + a.r[2]) : 0;
+      return edge || Math.abs(a.r[1] + a.r[3] / 2 - cy) - Math.abs(b.r[1] + b.r[3] / 2 - cy);
+    });
+    go(next, target.id, false);
+    $(target.id).focus({ preventScroll: true });
+  }
+
+  // Home, Projects, Blog and Building go round the middle. About is on top.
+  let belt = 0;
+  function nextSide(dx: number, dy: number): number | null {
+    if (space < 4) {
+      belt = space;
+      if (dy < 0) return 4;
+      return dx ? (space + dx + 4) % 4 : null;
     }
+    if (dy > 0) return belt;
+    return dx ? (dx > 0 ? 1 : 3) : null;
   }
 
   // ---- Events ----
@@ -2691,6 +1599,11 @@ const bootData = {
   });
   $('ws-prev').addEventListener('click', () => space > 0 && go(space - 1));
   $('ws-next').addEventListener('click', () => space < SPACES.length - 1 && go(space + 1));
+  $('spaces').addEventListener('pointerover', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('a[data-i]');
+    if (b) site?.aim(Number(b.dataset.i));
+  });
+  $('spaces').addEventListener('pointerleave', () => site?.aim(null));
   $('brand-home').addEventListener('click', (e) => {
     e.preventDefault();
     go(0, 'intro', false);
@@ -2710,6 +1623,7 @@ const bootData = {
   document.querySelectorAll<HTMLElement>('[data-close]').forEach((b) =>
     b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (big && animates()) return closeInto(big, false);
       big = null;
       layout();
       syncUrl(false);
@@ -2730,7 +1644,7 @@ const bootData = {
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
         const pane = (e.target as Element)?.closest?.<HTMLElement>('.fp-pane');
-        if (pane && performance.now() > pointerLockUntil) {
+        if (pane && performance.now() > pointerLockUntil && !vimHunt?.playing()) {
           point(pane.id);
         }
       }
@@ -2800,6 +1714,7 @@ const bootData = {
     selectEssay: (idx) => selectEssay(idx),
     toggleExpand: (id) => toggleExpand(id),
     toggleHud,
+    cube: () => site?.commands ?? null,
   });
 
   $('vim-cmd-open')?.addEventListener('click', (e) => {
@@ -2817,11 +1732,16 @@ const bootData = {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (site?.filming) {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) site.key(e);
+      return;
+    }
     if (vimHunt?.handleKeyDown(e)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const k = e.key.toLowerCase();
+    if (!$('hud').classList.contains('open') && site?.key(e)) return;
     if (e.key === '/' || e.key === '?') {
       e.preventDefault();
       return toggleHud();
@@ -2829,7 +1749,7 @@ const bootData = {
     if (k === 'escape') {
       if ($('hud').classList.contains('open')) return toggleHud(false);
       if (big) return toggleExpand(big);
-      return;
+      return site?.commands.zoom();
     }
     if ($('hud').classList.contains('open')) return;
     if (k >= '1' && k <= '5') return go(Number(k) - 1);
@@ -2925,12 +1845,13 @@ const bootData = {
   });
 
   function projectFromUrl(): string | null {
-    const slug = window.location.pathname.match(/^\/projects\/([\w-]+)/)?.[1];
+    const slug = flatPath().match(/^\/projects\/([\w-]+)/)?.[1];
     return PROJECT_HASH_MAP[slug ?? window.location.hash.slice(1)] ?? null;
   }
 
-  window.addEventListener('popstate', () => {
-    const p = window.location.pathname;
+  /** Turn to whatever the address bar says. */
+  function followUrl() {
+    const p = flatPath();
     if (p.startsWith('/projects')) {
       const target = projectFromUrl();
       go(1, target, Boolean(target), false);
@@ -2946,6 +1867,17 @@ const bootData = {
     } else {
       go(0, 'intro', false, false);
     }
+  }
+  window.addEventListener('popstate', followUrl);
+
+  // Links between pages turn the cube instead of leaving it.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/"]:not([target]):not(#lay-flat)');
+    if (!link || !/^\/(projects|blog|building|about)?(\/|$)/.test(link.pathname)) return;
+    e.preventDefault();
+    history.pushState(null, '', BASE + link.pathname);
+    followUrl();
   });
 
   new ResizeObserver(() => {
@@ -2953,7 +1885,8 @@ const bootData = {
     notifyVim();
   }).observe($('viewport'));
 
-  if (space === 1) {
+  // Folding up brings the whole cube first, and opens the project once it gets there
+  if (space === 1 && !document.documentElement.classList.contains('cube-arriving')) {
     const target = projectFromUrl();
     if (target) {
       focus[1] = target;
@@ -2961,6 +1894,44 @@ const bootData = {
     }
   }
 
+  site = startCube({
+    viewport: $('viewport'),
+    rooms,
+    space,
+    projectIds: PROJECT_IDS,
+    projectLabels: PROJECT_LABELS,
+    go: (i, focusId = null, expand = false) => go(i, focusId ?? null, expand),
+    startHunt: () => vimHunt?.startHunt(),
+    arrive: followUrl,
+    onFacing: (side) => {
+      facing = side;
+      if (site) renderBar();
+    },
+    onMode: (mode) => {
+      if (!site) return;
+      renderBar();
+      // Leaving with a project open: it goes back onto its tray on the way out, so its side is never empty
+      if (mode !== 'page' && big && site.cube.deep) {
+        const id = big;
+        big = null;
+        forward.delete(id);
+        returning.add(id);
+        const home = site.cube.open(id, false, false, 0.001);
+        layout(false, true);
+        home.then(() => { if (returning.delete(id)) layout(false, site?.cube.mode !== 'page'); });
+      }
+    },
+    onLanded: () => {
+      if (leaving) {
+        const id = leaving;
+        leaving = null;
+        forward.delete(id);
+        site?.cube.open(id, false, true);
+        layout();
+      }
+    },
+  });
+  if (import.meta.env.DEV) (window as any).__site = site;
   layout(true);
   // Older links look like /projects/#xv6. Send them to the project's own address.
   if (space === 1 && big && window.location.hash) syncUrl(false);

@@ -1,0 +1,5 @@
+---
+import Symbol from './Symbol.astro';
+interface Props { of: string[] }
+---
+<div class="fp-pills">{Astro.props.of.map((name) => <span><Symbol name={name} />{name}</span>)}</div>

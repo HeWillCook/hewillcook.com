@@ -1,11 +1,8 @@
 ---
-import FloorPlanLayout from '../../layouts/FloorPlanLayout.astro';
-import FloorPlanApp from '../../components/FloorPlanApp.astro';
+import FlatLayout from '../../layouts/FlatLayout.astro';
+import PostList from '../../components/flat/PostList.astro';
 ---
-
-<FloorPlanLayout
-  title="Blog · Will Cook"
-  description="Will Cook’s blog about systems, tools and what he is building."
->
-  <FloorPlanApp initialSpace={2} />
-</FloorPlanLayout>
+<FlatLayout here={2} title="Blog · Will Cook" description="Will Cook’s blog about systems, tools and what he is building.">
+  <h1>Blog</h1>
+  <PostList />
+</FlatLayout>

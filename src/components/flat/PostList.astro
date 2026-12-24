@@ -1,0 +1,12 @@
+---
+import { formatDate, getPublishedPosts, postSlug } from '../../utils/posts';
+interface Props { most?: number }
+const posts = (await getPublishedPosts()).slice(0, Astro.props.most);
+---
+{posts.length ? (
+  <ul class="posts">
+    {posts.map((post) => (
+      <li data-on><a href={`/blog/${postSlug(post.id)}/`}><b>{post.data.title}</b><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.description}</span></a></li>
+    ))}
+  </ul>
+) : <p class="quiet">Nothing posted yet.</p>}

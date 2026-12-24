@@ -7,3 +7,4 @@ dist/
 .env.*
 writing/.obsidian/workspace.json
 writing/.obsidian/workspace-mobile.json
+*.pyc

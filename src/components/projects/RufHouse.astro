@@ -1,0 +1,38 @@
+---
+// RufHouse's page. The flat site and the cube both draw it from here.
+import { rufImg } from './images';
+import Pills from '../Pills.astro';
+---
+
+<div class="fp-proj-hero">
+  <div>
+    <p class="fp-proj-lead">
+      A check-in app for a study space near campus, used by more than 20 students. I co-developed and deployed it. You can see who is there and how long they have been studying.
+    </p>
+  </div>
+  <div class="fp-proj-meta-box">
+    <Pills of={['Next.js', 'TypeScript', 'Supabase']} />
+    <div class="fp-proj-links">
+      <a class="fp-text-link" href="https://ruf.house" target="_blank" rel="noopener noreferrer">ruf.house</a>
+    </div>
+  </div>
+</div>
+
+<div class="fp-gallery fp-gallery-short">
+  <div class="fp-gal-stage">
+    <img src={rufImg.src} alt="The RUF.house login screen, which says Identify thyself" loading="lazy" />
+    <div class="fp-gal-bar">
+      <span class="fp-gal-cap"><b>Login</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="fp-spec-grid">
+  <div class="fp-spec-card">
+    <h4>How it works</h4>
+    <ul>
+      <li>Check-ins show up for everyone right away.</li>
+      <li>It checks you out automatically and sends a browser notification first.</li>
+    </ul>
+  </div>
+</div>

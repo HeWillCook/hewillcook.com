@@ -1,0 +1,20 @@
+---
+import Xv6 from './Xv6.astro';
+import CookOS from './CookOS.astro';
+import Prentis from './Prentis.astro';
+import Pixle from './Pixle.astro';
+import Spread from './Spread.astro';
+import Stackcraft from './Stackcraft.astro';
+import AgentTooling from './AgentTooling.astro';
+import CampusFix from './CampusFix.astro';
+import RufHouse from './RufHouse.astro';
+
+interface Props { id: string }
+const VIEWS: Record<string, typeof Xv6> = {
+  xv6: Xv6, cookos: CookOS, prentis: Prentis, pixle: Pixle, spread: Spread, stackcraft: Stackcraft,
+  'agent-tooling': AgentTooling, campusfix: CampusFix, 'ruf-house': RufHouse,
+};
+const View = VIEWS[Astro.props.id];
+---
+
+<View />

@@ -26,6 +26,10 @@ Open **`~/Developer/hewillcook/writing`** as an Obsidian vault (already pre-conf
    ```
    (or **Cook: Publish** from Raycast).
 
+## The two halves
+
+Every page exists twice, from the same content: a plain flat page at its normal address, and a side of the 3D cube under `/cube/`. Search engines and shared links always get the flat one. Comments and the live commit count come from a separate Worker in [`api/`](./api/README.md). See [`GLOSSARY.md`](./GLOSSARY.md) for what things are called.
+
 ## Hosting & Deployment
 
 See [`deploy/DEPLOY.md`](./deploy/DEPLOY.md) for domain, email (`will@hewillcook.com`), Oven Caddy + Cloudflare Tunnel, and optional Cloudflare Pages setup.

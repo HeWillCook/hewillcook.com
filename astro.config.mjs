@@ -5,6 +5,9 @@ import rehypeExternalLinks from './src/plugins/rehype-external-links.mjs';
 export default defineConfig({
   site: 'https://hewillcook.com',
   output: 'static',
+  devToolbar: { enabled: false }, // it sat on top of links at the bottom of the window
+  // `npm run opening` starts its own server, and must not disturb one that is already running
+  vite: { cacheDir: process.env.VITE_CACHE ?? 'node_modules/.vite' },
   markdown: {
     remarkPlugins: [remarkObsidianImages],
     rehypePlugins: [rehypeExternalLinks],

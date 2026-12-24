@@ -1,0 +1,471 @@
+/* The site as a cube: pages are panes of black glass bolted to a steel frame, in orbit. */
+:root {
+  --lift: 0px;
+  --hud-line: rgb(155 180 206 / .2);
+  --steel-edge: rgb(190 210 232 / .34);
+}
+
+/* ---- Behind everything: a still sky first, then the live scene ---- */
+.fp-html { background: #02050a; }
+.fp-body { background: transparent; }
+.cube-sky,
+.cube-canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+.cube-sky { z-index: 0; background: #02050a url('/cube/plate.jpg') 50% 50% / cover; opacity: .9; }
+.cube-canvas { z-index: 0; display: block; opacity: 0; transition: opacity 600ms; touch-action: none; }
+.cube-live .cube-canvas { opacity: 1; }
+[data-cube='out'] .cube-canvas,
+[data-cube='puzzle'] .cube-canvas { cursor: grab; }
+.fp-app { z-index: 1; }
+
+/* ---- Bars float over the sky ---- */
+.fp-bar {
+  position: relative;
+  z-index: 30;
+  background: linear-gradient(rgb(4 7 12 / .86), rgb(4 7 12 / .62));
+  border-bottom-color: var(--hud-line);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.fp-app::before { position: relative; z-index: 31; }
+.fp-spaces a:hover { background: rgb(155 180 206 / .1); }
+.fp-spaces [aria-current] {
+  background: linear-gradient(rgb(155 180 206 / .16), rgb(155 180 206 / .07));
+  border-color: rgb(155 180 206 / .32);
+}
+.fp-keys {
+  position: relative;
+  z-index: 30;
+  background: linear-gradient(rgb(4 7 12 / .62), rgb(4 7 12 / .86));
+  border-top-color: var(--hud-line);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* Zoom: the one control that matters most out here */
+.cube-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 9px 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgb(155 180 206 / .38);
+  background: linear-gradient(rgb(155 180 206 / .2), rgb(155 180 206 / .08));
+  color: var(--pf-chalk);
+  font: 600 13px var(--font-sans);
+  white-space: nowrap;
+  transition: background 140ms, border-color 140ms;
+}
+.cube-flat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid rgb(155 180 206 / .24);
+  color: var(--pf-chalk);
+  font: 600 13px var(--font-sans);
+  white-space: nowrap;
+}
+.cube-flat:hover { border-color: rgb(155 180 206 / .7); }
+.cube-flat .sym { width: 20px; height: 20px; }
+.fp-bar-end { display: flex; gap: 8px; }
+.cube-zoom:hover { border-color: rgb(155 180 206 / .7); background: linear-gradient(rgb(155 180 206 / .3), rgb(155 180 206 / .14)); }
+.cube-zoom[aria-pressed='true'] { background: var(--pf-scarlet-fill); border-color: var(--pf-scarlet); }
+.cube-zoom kbd { margin: 0; }
+.cube-mini { width: 26px; height: 26px; display: grid; place-items: center; perspective: 90px; }
+.cube-mini-body { position: relative; width: 15px; height: 15px; transform-style: preserve-3d; }
+.cube-mini-body i {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: #566476;
+  box-shadow: inset 0 0 0 1px #0a0e14;
+}
+.cube-mini-body i[data-mini='0'] { transform: translateZ(7.5px); background: #8495a8; }
+.cube-mini-body i[data-mini='1'] { transform: rotateY(90deg) translateZ(7.5px); }
+.cube-mini-body i[data-mini='2'] { transform: rotateY(180deg) translateZ(7.5px); }
+.cube-mini-body i[data-mini='3'] { transform: rotateY(-90deg) translateZ(7.5px); }
+.cube-mini-body i[data-mini='4'] { transform: rotateX(90deg) translateZ(7.5px); background: #aebccb; }
+.cube-mini-body i[data-mini='5'] { transform: rotateX(-90deg) translateZ(7.5px); background: #2c3541; }
+.cube-mini-body i.on { background: var(--pf-scarlet); }
+[aria-pressed='true'] .cube-mini-body i.on { background: #fff; }
+
+/* ---- The page: panes on the frame ---- */
+.fp-pane {
+  border-radius: 5px;
+  background: linear-gradient(168deg, #12161c 0%, #0c0f13 34%, #090b0e 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(120 140 164 / .26),
+    inset 0 1px 0 var(--steel-edge),
+    0 0 0 1px rgb(0 0 0 / .65);
+}
+.fp-stack-pane { background: linear-gradient(168deg, #0f141b 0%, #090c10 40%, #07090c 100%); }
+.fp-pane.focused { box-shadow: inset 0 0 0 1px rgb(120 140 164 / .26), inset 0 1px 0 var(--steel-edge), 0 0 26px rgb(79 141 255 / .16); }
+
+@media (min-width: 861px) {
+  .fp-bar { display: grid; grid-template-columns: 1fr auto 1fr; height: 50px; padding-block: 0; border-bottom: 0; background: linear-gradient(rgb(2 5 10 / .78), transparent); backdrop-filter: none; }
+  .fp-bar-end { justify-self: end; }
+
+  /* The page: one square side of the cube, with space all round it */
+  .fp-viewport { flex: none; margin: 0; overflow: visible; position: absolute; left: 50%; top: 58px; width: var(--side, 800px); height: var(--side, 800px); margin-left: calc(var(--side, 800px) / -2); }
+  .fp-track { position: absolute; inset: 0; width: 100%; transform: none; transition: none; will-change: auto; }
+  .fp-room { position: absolute; left: 0; top: 0; width: 800px; height: 800px; transform: scale(var(--fit, 1)); transform-origin: 0 0; visibility: hidden; }
+  .fp-room.active { visibility: visible; }
+  html:not(.cube-live) .fp-room.active { box-shadow: 0 0 0 7px #0d1218, 0 0 0 8px rgb(155 180 206 / .3); }
+
+  .fp-room-scroller, .fp-room-scroller.has-big { position: absolute; inset: 0; padding: 0; overflow: visible; }
+  .fp-proj-grid { position: absolute; inset: 0; }
+
+  /* Controls sit in the corners */
+  .fp-keys { position: absolute; left: 0; right: 0; bottom: 0; min-height: 40px; padding: 0 16px 0 0; border-top: 0; background: none; backdrop-filter: none; pointer-events: none; }
+  .fp-keys > * { pointer-events: auto; }
+  .fp-keys.vim-active { min-height: 26px; background: rgb(4 7 12 / .96); border-top: 1px solid var(--hud-line); z-index: 41; }
+  .fp-keys.vim-active :is(.fp-vim-bar, .fp-vim-badge) { height: 26px; min-height: 0; }
+  .fp-keys.vim-active .fp-vim-act { padding-block: 1px; }
+  .fp-keys-normal { width: 100%; }
+  .fp-keys .fp-hud-btn { min-height: 28px; padding: 3px 11px; border-radius: 6px; background: rgb(8 12 18 / .72); border-color: rgb(155 180 206 / .3); }
+}
+.fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1120px) {
+  .fp-spaces svg, .fp-ws-step { display: none; }
+  .fp-spaces a { padding-left: 10px; }
+}
+
+/* ---- With the 3D scene running, a pane is only the ink on its glass: the tray, the light and
+   everything solid in it (bars, buttons, cards, pictures) are drawn behind it by src/cube ---- */
+@media (min-width: 861px) {
+  .cube-live .fp-room { transform-style: preserve-3d; }
+  .cube-live .fp-room-scroller,
+  .cube-live .fp-proj-grid { transform-style: preserve-3d; }
+  .cube-live .fp-pane,
+  .cube-live .fp-pane.focused { background: none; box-shadow: none; }
+  .cube-live .fp-pane::after,
+  .cube-live .fp-outline,
+  .cube-live .fp-intro-ridge,
+  .cube-live .fp-face-cuff { display: none; }
+  .cube-live [data-sunk] { opacity: 0; }
+  .cube-live .fp-pane:not(.big) [data-part] { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+  .cube-live .fp-pane.big { transform-origin: 0 0; }
+  .cube-live .fp-pane.big > .fp-proj-page { background: none; }
+  .cube-live .fp-pane.big :is(.fp-gal-stage, .fp-gal-stage img) { background: none; }
+  .cube-live .fp-pane.big .fp-gal-stage img { opacity: var(--pic, 1); }
+  .cube-live #companion.big img.thumb { opacity: var(--pic, 1); }
+  .cube-live #xv6.big .fp-gal-stage img { opacity: 1; }
+  .cube-live .fp-pane.big, .cube-live .fp-pane.big > .fp-in { background: none; }
+  .cube-live .fp-app, .cube-live.picking .fp-pane:not(.picked) { user-select: none; -webkit-user-select: none; }
+  .cube-live .fp-pane { user-select: text; -webkit-user-select: text; }
+  .cube-live .fp-post .fp-in { overflow-x: hidden; }
+  .cube-live .fp-post .essay-wrap, .cube-live .fp-pane.fp-post.big .essay-wrap { width: 462px; max-width: none; margin: 0 auto var(--extra, 0); padding-top: 0; transform: scale(var(--by, 1)); transform-origin: 50% 0; }
+  .cube-live .fp-post .fp-in,
+  .cube-live .fp-cap,
+  .cube-live .fp-essay-row,
+  .cube-live .fp-models-pane .track { background: none; box-shadow: none; }
+  .cube-live .fp-pane-act { backdrop-filter: none; }
+}
+
+/* ---- What goes in each pane, on the 800px square ---- */
+@media (min-width: 861px) {
+  .fp-nav-cluster { padding: 3px 5px; border-radius: 8px; background: rgb(6 9 14 / .84); box-shadow: inset 0 0 0 1px rgb(155 180 206 / .2), 0 4px 18px rgb(0 0 0 / .5); }
+  .fp-spaces a { padding-block: 3px; }
+  .fp-spaces svg { width: 36px; height: 22px; }
+
+  .fp-intro .fp-in { padding: 34px 36px 30px; }
+  .fp-intro-main { padding: 0; }
+  .fp-intro h1 { font-size: 76px; }
+  .fp-intro p { max-width: 470px; margin-top: 15px; font-size: 17.5px; line-height: 1.42; }
+  .fp-intro .fp-intro-keys { max-width: 540px; margin-top: 12px; font-size: 13.5px; line-height: 1.7; }
+  .fp-stack-pane .fp-in { padding: 20px 22px 16px; }
+  .fp-stack-head h2, .fp-cap h2, .fp-t { font-size: 17px; }
+  .fp-plate .name { font-size: 25px; }
+  .fp-plate .what { font-size: 19px; }
+  .fp-stack-readout { font-size: 13px; }
+  .fp-stack-readout > :first-child { white-space: nowrap; }
+  .fp-home-writing .fp-in { padding: 17px 20px 13px; }
+  .fp-home-writing h2 { font-size: 21px; margin: 8px 0 5px; }
+  .fp-home-writing .fp-hw-lead { -webkit-line-clamp: 2; line-height: 1.45; }
+  .fp-hw-foot { margin-top: 8px; padding-top: 8px; font-size: 13px; }
+
+  .fp-cap { height: 60px; padding: 9px 16px; }
+  .fp-shot img.thumb { height: calc(100% - 60px); }
+  .fp-xv6:not(.big) > .fp-compact-view { display: block; padding: 0; }
+  .fp-xv6:not(.big) .r { position: absolute; left: 50%; top: 18px; width: 168px; margin-left: -84px; }
+  .fp-xv6:not(.big) .fp-compact-view > div:first-child { position: absolute; inset: auto 0 0; height: 60px; padding: 9px 16px; }
+  .fp-xv6:not(.big) .title-row { margin: 0; }
+  .fp-xv6:not(.big) h2 { font-size: 17px; line-height: 1.25; }
+  .fp-xv6:not(.big) .fp-compact-view p:not(.say) { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--pf-ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fp-xv6:not(.big) .fp-compact-view .fp-btn, .fp-xv6:not(.big) .fp-compact-view .say { display: none; }
+
+  .fp-post .fp-in { padding: 30px 34px 40px; }
+  .fp-post h2.fp-essay-title { font-size: 31px; }
+  .fp-essays-pane .fp-in { padding: 19px 17px; }
+  .fp-essays-pane:not(.big) .fp-essays-head { padding-right: 0; }
+  .fp-essays-pane:not(.big) .fp-essays-count { display: none; }
+  .fp-essays-pane:not(.big) .fp-essays-head h2 { white-space: nowrap; }
+  .fp-essays-pane:not(.big) .fp-essay-feed { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .fp-essay-row-top { white-space: nowrap; }
+  .fp-essay-row-top > :last-child { overflow: hidden; text-overflow: ellipsis; }
+  .fp-essays-pane:not(.big) .fp-pane-act { top: auto; bottom: 12px; }
+
+  .fp-recent .fp-in { padding: 20px 22px 12px; }
+  .fp-recent .fp-t { margin-bottom: 4px; }
+  .fp-recent li { grid-template-columns: minmax(0, 1fr) 104px; gap: 4px 12px; padding: 7px 8px; }
+  .fp-recent li a { font-size: 15.5px; }
+  .fp-recent li p { grid-column: 1 / -1; grid-row: 2; font-size: 13px; line-height: 1.38; }
+  .fp-recent .spark { grid-row: 1; height: 24px; }
+  .fp-bars .fp-in { padding: 20px 24px 16px; }
+  .fp-bars .kpis { grid-template-columns: 1fr 1fr 1fr 1.42fr; }
+  .fp-bars .kpi { padding: 9px 12px; }
+  .fp-bars .kpi dt { font-size: 12px; white-space: nowrap; }
+  .fp-bars .kpi dd { font-size: 23px; }
+  .fp-models-pane .fp-in { display: flex; flex-direction: column; padding: 20px 24px 16px; }
+  .fp-models-pane .mlist { flex: 1; align-content: space-evenly; gap: 6px; }
+  .fp-models-pane .mlist li { font-size: 14px; }
+  .fp-models-pane .track { height: 11px; border-radius: 2px; }
+  .fp-models-pane .mnote { font-size: 12.5px; }
+
+  .fp-bio .fp-in { display: flex; flex-direction: column; justify-content: center; padding: 24px 28px; }
+  .fp-bio h2 { font-size: 27px; margin-bottom: 13px; }
+  .fp-bio p { font-size: 17px; line-height: 1.48; }
+  .fp-exp .fp-in { padding: 12px 28px 4px; }
+  .fp-exp li { padding-block: 3px; }
+  .fp-exp p { font-size: 13.5px; line-height: 1.38; }
+  .fp-exp li { grid-template-columns: 112px minmax(0, 1fr); }
+  .fp-links .fp-in { padding: 18px; }
+  .fp-links ul { height: 100%; display: grid; gap: 9px; }
+  .fp-links li { display: grid; }
+  .fp-links li a, .fp-links li button { padding: 0 16px; border: 0; font-size: 15.5px; }
+  .fp-skills .fp-in { padding: 18px 26px; }
+}
+
+/* ---- Turning: every side leaves the page and joins the cube ---- */
+.cube-3d .fp-viewport { pointer-events: none; }
+.cube-3d .fp-room {
+  position: fixed;
+  left: var(--room-x);
+  top: var(--room-y);
+  right: auto;
+  bottom: auto;
+  width: var(--room-w);
+  height: var(--room-h);
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.cube-3d .fp-pane { transform: translateZ(var(--lift)); }
+.cube-3d .fp-outline { opacity: 0; transition: none; }
+.cube-3d .fp-room-scroller:not(.has-big) { overflow: visible; }
+.cube-3d .fp-room-scroller,
+.cube-3d .fp-proj-grid { transform-style: preserve-3d; }
+/* Until the Blender frame arrives, a plain dark side stands in for it */
+html:not(.cube-live).cube-3d .fp-room { background: #0a0d12; box-shadow: 0 0 0 10px #0a0d12, 0 0 0 11px rgb(155 180 206 / .4); }
+
+.fp-app { transition: opacity 400ms; }
+[data-cube='out'] .fp-app,
+[data-cube='under'] .fp-app,
+[data-cube='puzzle'] .fp-app { pointer-events: none; }
+[data-cube] .fp-bar,
+[data-cube] .fp-keys { pointer-events: auto; }
+html[data-cube]:not([data-cube='page']) .fp-keys-normal > span:nth-of-type(n+2) { opacity: .34; }
+
+/* A pane that opens comes forward off the frame */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.cube-3d) .fp-pane.big.opening { animation: pane-open 440ms var(--fp-ease); transform-origin: 0 0; }
+  @keyframes pane-open {
+    from { transform: translate(var(--tx, 0), var(--ty, 0)) scale(var(--s, .4)); clip-path: inset(0 var(--cr, 0) var(--cb, 0) 0 round 6px); opacity: 0; }
+    16% { opacity: 1; }
+    to { transform: none; clip-path: inset(0 0 0 0 round 5px); opacity: 1; }
+  }
+  html:not(.cube-3d) .fp-pane.big.stepping { animation: pane-step 380ms var(--fp-ease); transform-origin: 50% 50%; }
+  @keyframes pane-step {
+    from { transform: perspective(1500px) translateX(calc(var(--dir) * 9%)) rotateY(calc(var(--dir) * 26deg)); opacity: .2; }
+    to { transform: perspective(1500px); opacity: 1; }
+  }
+}
+
+/* ---- Buttons and labels over the sky ---- */
+.cube-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: 1px solid rgb(155 180 206 / .34);
+  background: rgb(8 12 18 / .8);
+  backdrop-filter: blur(12px);
+  color: var(--pf-chalk);
+  font: 600 14px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cube-btn:hover { background: rgb(38 48 61 / .9); color: #fff; }
+.cube-btn.solid { background: var(--pf-scarlet-fill); border-color: var(--pf-scarlet); color: #fff; }
+.cube-btn.solid:hover { background: var(--pf-scarlet); }
+.cube-btn.icon { width: 44px; min-height: 44px; justify-content: center; padding: 0 0 3px; font-size: 22px; }
+.cube-btn kbd { margin: 0; }
+.cube-btn:focus-visible,
+.cube-zoom:focus-visible { outline: 2px solid var(--pf-cobalt); outline-offset: 2px; }
+
+.cube-hud,
+.cube-puzzle {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.cube-hud { opacity: 0; transform: translateY(14px); transition: opacity 300ms, transform 300ms; visibility: hidden; }
+[data-cube='out'] .cube-hud { opacity: 1; transform: none; visibility: visible; transition-delay: 350ms; }
+[data-cube='out'] .cube-hud button,
+.cube-puzzle button { pointer-events: auto; }
+.cube-hud-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#hud-in { min-width: 216px; min-height: 44px; justify-content: center; }
+.cube-hud-hint { font-size: 13.5px; color: #dfe6ee; text-align: center; padding: 5px 13px; border-radius: 6px; background: rgb(8 12 18 / .72); max-width: calc(100vw - 32px); }
+.cube-puzzle[hidden], .cube-tip[hidden], .cube-machine[hidden] { display: none; }
+.cube-puzzle-top { display: flex; gap: 14px; align-items: baseline; padding: 8px 16px; border-radius: 7px; background: rgb(8 12 18 / .8); font-size: 14px; }
+.cube-puzzle-top b { font: 600 16px var(--font-display); }
+.cube-puzzle-top span { color: var(--pf-ash); font-variant-numeric: tabular-nums; }
+.cube-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 13;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgb(8 12 18 / .9);
+  border: 1px solid rgb(155 180 206 / .4);
+  color: var(--pf-chalk);
+  font: 600 13px var(--font-sans);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+  white-space: nowrap;
+}
+.cube-label.on { opacity: 1; }
+
+.cube-tip {
+  position: fixed;
+  z-index: 40;
+  top: 66px;
+  right: 16px;
+  width: min(312px, calc(100vw - 32px));
+  display: grid;
+  gap: 5px;
+  padding: 15px 17px;
+  border-radius: 9px;
+  background: #18202a;
+  border: 1px solid rgb(155 180 206 / .55);
+  color: #dfe6ee;
+  font: 500 14px/1.45 var(--font-sans);
+  box-shadow: 0 14px 50px rgb(0 0 0 / .75);
+  animation: tip-in 380ms var(--fp-ease);
+}
+.cube-tip::before { content: ''; position: absolute; top: -7px; right: 52px; width: 12px; height: 12px; background: inherit; border: solid rgb(155 180 206 / .55); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.cube-tip b { color: #fff; font: 600 15.5px/1.3 var(--font-display); letter-spacing: -.01em; }
+.cube-tip button { justify-self: start; margin-top: 5px; padding: 6px 13px; border-radius: 6px; border: 0; background: #dfe6ee; color: #12161c; font: 600 13px var(--font-sans); cursor: pointer; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ---- The opening ---- */
+.cube-film-wrap { display: none; position: fixed; inset: 0; z-index: 60; transition: opacity 200ms linear; }
+.cube-film .cube-film-wrap { display: block; }
+#arriving { position: fixed; inset: 0; z-index: 59; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
+.cube-film-out .cube-film-wrap { opacity: 0; pointer-events: none; }
+.cube-film .fp-app, .cube-film .cube-hud, .cube-arriving :is(.fp-app, .cube-hud, .cube-canvas) { opacity: 0; }
+/* The film's buttons are gone before the site's own appear in the same corner */
+.cube-film-top, .cube-film-sound { transition: opacity 140ms; }
+.cube-film-out :is(.cube-film-top, .cube-film-sound) { opacity: 0; }
+.cube-film-out .fp-app { opacity: 1; transition: opacity 280ms 400ms; }
+.cube-film-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cube-film-top { position: absolute; top: 16px; right: 18px; display: flex; gap: 8px; }
+.cube-film-sound { position: absolute; left: 18px; bottom: 18px; }
+
+.cube-entering :is(.cube-hud, .cube-label) { opacity: 0 !important; visibility: hidden; }
+/* The site's own buttons come once the cube has brought you to the page */
+.fp-bar { opacity: 1; }
+.cube-entering .fp-bar { opacity: 0; }
+/* Skipping the film: the live cube opens over it */
+.cube-waving .cube-canvas { z-index: 61; opacity: 1; }
+.cube-wave { position: fixed; left: 50%; top: 50%; z-index: 62; width: 1000px; height: 1000px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, transparent 88%, rgb(134 177 255 / .5) 95%, rgb(255 255 255 / .85) 96%, transparent 100%); }
+/* Going back to the plain page: the buttons slide away and only the cube is left */
+.fp-bar { transition: transform 380ms var(--fp-ease), opacity 300ms; }
+.cube-leaving .fp-bar { transform: translateY(-130%); }
+.cube-leaving :is(.cube-hud, .cube-label, .cube-tip, .fp-keys) { opacity: 0 !important; visibility: hidden; transform: translateY(40px); }
+
+/* ---- Under the cube ---- */
+.cube-machine { position: fixed; inset: 0; z-index: 14; opacity: 0; transition: opacity 300ms; pointer-events: none; }
+.cube-machine.on { opacity: 1; }
+/* Only a source: the film is drawn in the doorway of the cube */
+.cube-machine video { position: absolute; width: 2px; height: 2px; opacity: 0; }
+.cube-machine > .cube-btn { pointer-events: auto; }
+.cube-machine > .cube-btn { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); }
+/* The same box as the covering 16:10 film, so notes stay on what they point at */
+.cube-machine-notes {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 160vh);
+  height: max(100vh, 62.5vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms;
+}
+.cube-machine.open .cube-machine-notes { opacity: 1; }
+.cube-machine-notes > * {
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: rgb(8 12 18 / .84);
+  border: 1px solid rgb(155 180 206 / .36);
+  color: var(--pf-chalk);
+  font: 500 13px/1.35 var(--font-sans);
+}
+.cube-machine.open .cube-machine-notes > * { pointer-events: auto; }
+.cube-machine-notes > :hover { border-color: rgb(155 180 206 / .8); }
+.cube-machine-notes b { font: 600 14px var(--font-display); }
+.cube-machine-notes span { color: var(--pf-ash); }
+
+/* ---- Phones ---- */
+@media (max-width: 860px) {
+  .fp-html { overflow-x: clip; }
+  .cube-sky { background-position: 62% 50%; }
+  .fp-bar { display: grid; grid-template-columns: 1fr auto; position: sticky; background: rgb(4 7 12 / .9); }
+  .fp-nav-cluster { grid-column: 1 / -1; grid-row: 2; }
+  .cube-zoom kbd, .cube-btn kbd { display: none; }
+  .cube-flat span { display: none; }
+  .fp-room { visibility: visible; }
+  .cube-3d body { overflow: hidden; }
+  .cube-3d .fp-room { display: flex; overflow: hidden; margin: 0; }
+  .cube-3d .fp-room > * { flex-shrink: 0; }
+  /* An open project fills the window, and keeps doing so while its side turns */
+  .cube-3d .fp-room:has(.fp-pane.big) { overflow: visible; }
+  .cube-3d .fp-pane.big { inset: calc(var(--room-s, 0px) - var(--room-y)) auto auto calc(var(--room-x) * -1) !important; width: 100vw !important; }
+  .cube-hud, .cube-puzzle { bottom: max(22px, env(safe-area-inset-bottom)); }
+  .cube-tip { top: 118px; right: 12px; }
+  .cube-machine > .cube-btn { bottom: 24px; }
+  .cube-machine-notes { inset: auto 12px 84px; width: auto; height: auto; transform: none; display: flex; justify-content: center; gap: 8px; }
+  .cube-machine-notes > * { position: static; transform: none; }
+  .cube-film-top { right: 12px; top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube-film-wrap { display: none !important; }
+  /* Even 1ms transitions add up down the tree and leave the last side showing */
+  .fp-room, .fp-room * { transition-property: none !important; }
+}
+
+/* The sky behind these never stops moving, so a blur would be worked out again for every frame. Solid glass instead. */
+.cube-live :is(.fp-bar, .fp-keys, .cube-btn, .fp-proj-bar, .fp-comp-bar, .fp-hud-back, .fp-vim-popup, .fp-vim-guide, .fp-mob-back) { backdrop-filter: none !important; }
+.cube-live .cube-btn:not(.solid, :hover) { background: rgb(8 12 18 / .9); }
+.cube-live .fp-hud-back { background: rgb(5 7 11 / .86); }
+.cube-live .fp-proj-bar { background: rgb(11 13 16 / .97); }

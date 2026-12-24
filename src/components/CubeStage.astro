@@ -1,0 +1,64 @@
+---
+// Everything around the pages: the Blender scene, the opening film, the zoomed-out
+// controls and the hidden extras. src/cube/site.ts runs it.
+---
+
+<div class="cube-sky" aria-hidden="true"></div>
+<canvas class="cube-canvas" id="cube-canvas" aria-hidden="true"></canvas>
+<!-- A page that has just folded up: its last picture stays until the cube or the film is there to take over -->
+<script is:inline>
+  (function () {
+    try {
+      var src = sessionStorage.getItem('arriving'), on = document.documentElement.classList;
+      sessionStorage.removeItem('arriving');
+      if (!src || !(on.contains('cube-arriving') || on.contains('cube-film'))) return;
+      var photo = document.createElement('img');
+      photo.id = 'arriving'; photo.alt = ''; photo.decoding = 'sync'; photo.src = src;
+      document.currentScript.after(photo);
+      setTimeout(function () { photo.remove(); }, 7000);
+    } catch (e) {}
+  })();
+</script>
+
+<div class="cube-film-wrap" id="cube-film" aria-label="Opening: a kitchen bursts apart and leaves this site floating in space">
+  <video id="cube-video" muted playsinline preload="none" poster="/cube/opening.jpg"></video>
+  <div class="cube-film-top">
+    <a class="cube-btn" href="/will-cook-resume.pdf" target="_blank" rel="noopener">Résumé</a>
+    <button class="cube-btn solid" type="button" id="film-skip">Skip to the site</button>
+  </div>
+  <button class="cube-btn cube-film-sound" type="button" data-music aria-pressed="false">Sound off</button>
+</div>
+
+<div class="cube-hud" id="cube-hud" inert>
+  <p class="cube-hud-hint" id="cube-hint">Drag to turn the cube. Click a side to zoom in.</p>
+  <div class="cube-hud-row">
+    <button class="cube-btn icon" type="button" id="hud-left" aria-label="Turn the cube left">‹</button>
+    <button class="cube-btn solid" type="button" id="hud-in"><span id="hud-in-label">Zoom in to Home</span><kbd>↵</kbd></button>
+    <button class="cube-btn icon" type="button" id="hud-right" aria-label="Turn the cube right">›</button>
+  </div>
+</div>
+<div class="cube-label" id="cube-label" aria-hidden="true"></div>
+
+<div class="cube-tip" id="cube-tip" role="status" hidden>
+  <span>Zoom out to see the whole cube.</span>
+  <button type="button" id="cube-tip-close">Got it</button>
+</div>
+
+<div class="cube-machine" id="cube-machine" hidden>
+  <video id="machine-video" muted playsinline preload="none"></video>
+  <div class="cube-machine-notes" id="machine-notes">
+    <button type="button" style="--mx:75%;--my:28.5%" data-project="xv6"><b>Network card</b><span>I wrote its driver</span></button>
+    <button type="button" style="--mx:30%;--my:81%" data-project="cookos"><b>CookOS</b><span>Runs my Mac</span></button>
+  </div>
+  <button class="cube-btn solid" type="button" id="machine-close">Close it up<kbd>Esc</kbd></button>
+</div>
+
+<div class="cube-puzzle" id="cube-puzzle" hidden>
+  <div class="cube-puzzle-top"><b id="puzzle-title">Projects, scrambled</b><span id="puzzle-count">0 moves</span></div>
+  <div class="cube-hud-row">
+    <button class="cube-btn" type="button" id="puzzle-shuffle">Scramble</button>
+    <button class="cube-btn" type="button" id="puzzle-undo">Undo</button>
+    <button class="cube-btn" type="button" id="puzzle-solve">Solve it for me</button>
+    <button class="cube-btn solid" type="button" id="puzzle-done">Done<kbd>Esc</kbd></button>
+  </div>
+</div>

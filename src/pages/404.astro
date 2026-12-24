@@ -1,19 +1,7 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import FlatLayout from '../layouts/FlatLayout.astro';
 ---
-
-<BaseLayout title="404 · Will Cook">
-  <section class="section">
-    <div class="wrap" style="padding: 40px 0;">
-      <span class="tag-badge tag-CookOS">404</span>
-      <h1 class="article-title">Nothing on this burner.</h1>
-      <p class="article-desc" style="margin-bottom: 24px;">
-        That page doesn’t exist or moved somewhere else.
-      </p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="/">Back home</a>
-        <a class="btn-ghost" href="/blog/">Browse blog</a>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+<FlatLayout title="404 · Will Cook">
+  <h1>Page not found</h1>
+  <p class="stand"><a href="/">Go home</a></p>
+</FlatLayout>
