@@ -58,7 +58,7 @@ When your Proxmox **Oven** VM/LXC is ready:
 
 ## 4. Deploy Option B: Cloudflare (in use until Oven is built)
 
-The site is served as static assets by a Cloudflare Worker. `cloudflare.config.ts` sets its name and the `hewillcook.com` and `www` custom domains, which Cloudflare creates DNS records for on deploy.
+The site is served as static files by a Cloudflare Worker, set up in `deploy/cloudflare/`. `cloudflare.config.ts` sets its name and the `hewillcook.com` and `www` custom domains, which Cloudflare creates DNS records for on deploy. The two videos go through `video.ts`, because Safari only plays a video it can ask for in parts and Cloudflare's file hosting always sends the whole file.
 
 1. Sign in once on your Mac:
    ```sh
