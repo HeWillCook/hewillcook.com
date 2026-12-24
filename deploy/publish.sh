@@ -132,12 +132,14 @@ case "$TARGET" in
     fi
     ;;
   cloudflare)
-    # Name, domains and 404 handling come from cloudflare.config.ts.
+    # Name, domains and 404 handling come from deploy/cloudflare/cloudflare.config.ts.
+    cd "$SITE_DIR/deploy/cloudflare"
+    [ -x node_modules/.bin/cf ] || npm install --silent
     if [ "$DRY_RUN" -eq 1 ]; then
-      npx --no-install cf deploy ./dist --dry-run
+      npx --no-install cf deploy --dry-run
     else
       echo "  Deploy     uploading dist/ to Cloudflare..."
-      npx --no-install cf deploy ./dist
+      npx --no-install cf deploy
       echo "  Live       https://hewillcook.com"
     fi
     ;;
