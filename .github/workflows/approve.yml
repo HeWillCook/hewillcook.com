@@ -1,0 +1,20 @@
+name: Approve
+
+# The rule on main needs a check called "approved". This job only runs once a
+# reviewer of the "approval" environment says so on the pull request.
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: approve-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  approved:
+    runs-on: ubuntu-latest
+    environment: approval
+    steps:
+      - run: echo "Approved"
