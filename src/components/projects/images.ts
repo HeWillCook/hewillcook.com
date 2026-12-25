@@ -9,6 +9,7 @@ import prentisPaperRaw from '../../assets/projects/prentis-paper.png';
 import prentisLibraryRaw from '../../assets/projects/prentis-library.png';
 import prentisSubjectsRaw from '../../assets/projects/prentis-subjects.png';
 import cookosRaw from '../../assets/projects/cookos-control-center.png';
+import grillRaw from '../../assets/projects/grill-frames.jpg';
 import cookosArchRaw from '../../assets/projects/cookos-architecture.svg';
 import spreadRaw from '../../assets/projects/spread-cookout.png';
 import spreadMobileRaw from '../../assets/projects/spread-mobile.png';
@@ -45,6 +46,7 @@ export const [
   rufImg,
   willImg,
   keyboardImg,
+  grillStrip,
 ] = await Promise.all([
   web(pixleRaw),
   web(pixlePartyRaw),
@@ -64,7 +66,8 @@ export const [
   web(rufRaw),
   web(willRaw, 640),
   web(keyboardRaw),
+  web(grillRaw, 2560),
 ]);
 export { cookosArchRaw, xv6ArchRaw, xv6RingRaw, agentArchRaw };
 /** The corner of the diagram, large enough to read in a list */
-export const agentCorner = { src: `data:image/svg+xml,${encodeURIComponent(agentArchCode.replace('viewBox="0 0 960 540" width="960" height="540"', 'viewBox="24 14 500 312" width="500" height="312"'))}` };
+export const agentCorner = { src: `data:image/svg+xml,${encodeURIComponent(agentArchCode.replace('viewBox="0 0 960 540" width="960" height="540"', 'viewBox="32 28 470 294" width="470" height="294"'))}` };

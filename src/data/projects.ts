@@ -8,17 +8,17 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   cookos: {
     title: 'CookOS',
     description:
-      'The Swift menu bar app, keyboard shortcuts and scripts that run my Mac, with nine workspaces drawn as floor plans.',
+      'What ties my computers together: a light MacBook to work on, a gaming PC that takes the heavy GPU jobs, and one set of shortcuts and commands for both.',
   },
   prentis: {
     title: 'Prentis',
     description:
-      'A Mac study app built with Tauri, Rust and React. An AI teacher writes interactive lessons that sit next to a searchable bank of formulas and practice exams.',
+      'A Mac study app where an AI teacher writes interactive lessons, next to a searchable bank of formulas and practice exams.',
   },
   pixle: {
     title: 'Pixle',
     description:
-      'A daily pixel-art game. Everyone gets the same prompt and five minutes, and Claude Haiku scores each painting without seeing who made it.',
+      'A daily pixel-art game. Everyone gets the same prompt and five minutes, then Claude Haiku guesses what you drew and scores it.',
   },
   spread: {
     title: 'Spread',
@@ -38,11 +38,11 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   campusfix: {
     title: 'CampusFix',
     description:
-      'A five-person Android app for reporting and fixing campus problems, built with Java and Firestore for CS 2340.',
+      'An Android app for reporting and fixing campus problems, built by a team of five.',
   },
   'ruf-house': {
     title: 'RUF.house',
     description:
-      'A live check-in app for a study space near campus, used by more than 20 students. Built with Next.js, TypeScript and Supabase.',
+      'A check-in app for our study spot on campus. More than 20 students have used it.',
   },
 };

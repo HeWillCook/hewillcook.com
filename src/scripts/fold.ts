@@ -4,7 +4,7 @@
 //   space    every time after that: the net folds up here and hands over to the live cube
 //   unfold   the same thing played backwards
 // Every step is a function of time (`place`), sampled once and played by the browser, so it stays smooth.
-import { axisAngle, compose, pitchYaw, qmul, slerp, type Quat, type Vec } from '../cube/math';
+import { axisAngle, compose, pitchYaw, push, qmul, slerp, type Quat, type Vec } from '../cube/math';
 import net from './net.json';
 
 export const COLORS = ['#e84438', '#9bb4ce', '#4f8dff', '#68c7e8', '#9b8aff'];
@@ -158,10 +158,20 @@ async function build(stage: Stage, from: Spot[] | null, at: { q: Quat; eye: Vec 
   const clean = () => {
     running.forEach((a) => a.cancel());
     tray.remove(); under.remove();
+    sheet.style.visibility = '';
     for (const p of pieces) if (p.el) p.el.style.transformOrigin = p.el.style.clipPath = '';
   };
   const N = Math.ceil(END * 40), times = Array.from({ length: N + 1 }, (_, i) => (i / N) * END);
   const play = (el: Element, frames: Keyframe[]) => { const a = el.animate(frames, { duration: END * 1000, fill: 'both', easing: 'linear' }); a.pause(); running.push(a); };
+  /** On show from `a` to `b` only. Animating `visibility`, or anything that starts out unseen, has Firefox repaint the whole
+   *  page for every frame; this it can play by itself, as long as there is always a trace of it to draw. */
+  const show = (el: Element, a: number, b = Infinity) => {
+    const at = (t: number) => clamp(t / END), off = 0.001, k: Keyframe[] = [];
+    if (a > 0) k.push({ opacity: off, offset: 0 }, { opacity: off, offset: at(a) });
+    k.push({ opacity: 1, offset: a > 0 ? at(a) : 0 }, { opacity: 1, offset: at(b) });
+    if (b < END) k.push({ opacity: off, offset: at(b) }, { opacity: off, offset: 1 });
+    play(el, k);
+  };
   const n2 = (v: number) => v.toFixed(2), n4 = (v: number) => v.toFixed(5);
   for (const p of pieces) {
     const path = times.map((t) => place(p, t)), g = p.natural, ox = g.x + g.w / 2, oy = g.y + g.h / 2;
@@ -170,24 +180,30 @@ async function build(stage: Stage, from: Spot[] | null, at: { q: Quat; eye: Vec 
       p.el.style.transformOrigin = whole ? '50% 50%' : `${W / 2}px ${H / 2 - top}px`;
       play(p.el, path.map((f) => ({ transform: `translate3d(${n2(f.cx - ox)}px,${n2(f.cy - oy)}px,0) perspective(1100px) rotateZ(${n2(f.tilt!)}deg) rotateY(${n2(f.turn)}deg) scale(${n4(f.w / g.w)},${n4(f.h / g.h)})` })));
     }
-    const gone = stage === 'space' ? FOLD : Infinity;
-    play(p.back, path.map((f, i) => ({ visibility: times[i] >= gone || (!p.el && times[i] < p.start) ? 'hidden' : 'visible', transform: `translate3d(${n2(f.cx - p.T.w / 2)}px,${n2(f.cy - p.T.h / 2)}px,0) perspective(1100px) rotateZ(${n2(f.tilt!)}deg) rotateY(${n2(f.turn - 180)}deg) scale(${n4(f.w / p.T.w)},${n4(f.h / p.T.h)})` })));
+    // Halfway through its turn the back takes over from the front. Until then it waits where that will be, so it is never out of view
+    const half = p.el ? path.findIndex((f) => f.turn > 90) : Math.ceil((p.start / END) * N);
+    if (p.el) show(p.el, 0, times[half]);
+    show(p.back, times[half], stage === 'space' ? FOLD : Infinity);
+    play(p.back, path.map((_, i) => path[Math.max(i, half)]).map((f) => ({ transform: `translate3d(${n2(f.cx - p.T.w / 2)}px,${n2(f.cy - p.T.h / 2)}px,0) perspective(1100px) rotateZ(${n2(f.tilt!)}deg) rotateY(${n2(f.turn - 180)}deg) scale(${n4(f.w / p.T.w)},${n4(f.h / p.T.h)})` })));
     if (p.shade) play(p.shade, path.map((f) => ({ opacity: n2(0.75 * Math.min(1, f.lift * 1.6)), transform: `translate3d(${n2(f.cx - 50 + 16 * f.lift)}px,${n2(f.cy - 50 + 34 * f.lift)}px,0) scale(${n4((f.w / 100) * 1.25 * Math.max(0.1, Math.abs(Math.cos((f.turn * Math.PI) / 180))))},${n4((f.h / 100) * 1.25)})` })));
   }
   // What the sheet was lying on. The camera pulls back from it with the page.
   const ground = add('folding-ground', under, 'img') as HTMLImageElement;
   ground.src = stage === 'counter' ? '/cube/counter.jpg' : '/cube/plate.jpg';
-  const zoom = stage === 'counter' ? 1 : 1.15;
-  ground.style.cssText = `width:${cover.w * zoom}px;height:${cover.h * zoom}px;left:${(W - cover.w * zoom) / 2}px;top:${(H - cover.h * zoom) / 2}px;`;
+  const zoom = stage === 'counter' ? 1 : 1.15; // no larger than the window itself, and scaled up from there
+  ground.style.cssText = `width:${cover.w}px;height:${cover.h}px;left:${cover.x}px;top:${cover.y}px;`;
   play(ground, times.map((t) => {
-    const c = camera(t), z = stage === 'counter' ? c.z / fit : 1 + 0.35 * (1 - inOut(t / PULL)); // the sky is far away, so it hardly moves
+    const c = camera(t), z = stage === 'counter' ? c.z / fit : zoom * (1 + 0.35 * (1 - inOut(t / PULL))); // the sky is far away, so it hardly moves
     const y = stage === 'counter' ? c.a - (a1 * c.z) / fit : (H / 2) * (1 - z);
-    return { transform: `translate(${n2((W / 2) * (1 - z) - (1 - z) * ((W - cover.w * zoom) / 2))}px,${n2(y - (1 - z) * ((H - cover.h * zoom) / 2))}px) scale(${n4(z)})` };
+    return { transform: `translate(${n2((W / 2) * (1 - z) - (1 - z) * cover.x)}px,${n2(y - (1 - z) * cover.y)}px) scale(${n4(z)})` };
   }));
+  // Where the header was, there is a strip of it on show at once. It fades in there, and out again on the way back
+  play(under, [{ opacity: 0.001, offset: 0 }, { opacity: 1, offset: 0.3 / END }, { opacity: 1, offset: 1 }]);
   if (whole) for (let k = 0; k < 5; k++) {
     const line = add('folding-cut'), t0 = CUT + k * 0.05;
     line.style.cssText = `width:${edge * 2}px;background:${COLORS[k]};color:${COLORS[k]};left:${W / 2 - edge}px`;
-    play(line, times.map((t) => { const a = inOut((t - t0) / 0.42), b = inOut((t - t0 - 0.2) / 0.42); return { transform: `translate3d(${n2(b * edge * 2)}px,${n2(cutY(k, t))}px,0) scaleX(${n4(Math.max(0, a - b))})` }; }));
+    show(line, t0, t0 + 0.62);
+    play(line, times.map((now) => { const t = Math.max(now, t0), a = inOut((t - t0) / 0.42), b = inOut((t - t0 - 0.2) / 0.42); return { transform: `translate3d(${n2(b * edge * 2)}px,${n2(cutY(k, t))}px,0) scaleX(${n4(Math.max(0.002, a - b))})` }; }));
   }
   let photo: HTMLImageElement | null = null;
   if (stage === 'counter') {
@@ -216,21 +232,22 @@ async function build(stage: Stage, from: Spot[] | null, at: { q: Quat; eye: Vec 
       const pop = 1 + 0.05 * Math.sin(Math.PI * clamp((t - SNAP + 0.12) / 0.3));
       return { transform: `translate3d(${n2(x)}px,${n2(y)}px,0) matrix3d(${m.map(n4)}) scale3d(${n4(g * pop)},${n4(g * pop)},${n4(g * pop)}) translateZ(${n2(z)}px)` };
     }));
-    play(box, times.map((t) => ({ visibility: t < FOLD ? 'hidden' : 'visible' })));
+    show(box, FOLD);
     // A wave of light leaves the cube as it shuts, and what it passes over is the live scene
     photo = add('folding-photo', tray, 'img') as HTMLImageElement;
     photo.src = at ? sessionStorage.getItem('cube-photo')! : arrival(mine);
     const reachAll = Math.hypot(W, H) / 2 + 80;
     const wave = add('folding-wave');
     const spread = (t: number) => inOut((t - SNAP + 0.02) / 0.72) * reachAll;
-    play(photo, times.map((t) => ({ clipPath: `circle(${n2(spread(t))}px at 50% 50%)`, visibility: t < SNAP - 0.02 ? 'hidden' : 'visible' })));
-    play(wave, times.map((t) => ({ visibility: t < SNAP - 0.02 ? 'hidden' : 'visible', transform: `translate(${W / 2 - 500}px,${H / 2 - 500}px) scale(${n4(spread(t) / 480)})` })));
+    show(photo, SNAP - 0.02); show(wave, SNAP - 0.02);
+    play(photo, times.map((t) => ({ clipPath: `circle(${n2(spread(t))}px at 50% 50%)` })));
+    play(wave, times.map((t) => ({ transform: `translate(${W / 2 - 500}px,${H / 2 - 500}px) scale(${n4(spread(t) / 480)})` })));
   }
   COLORS.forEach((c, k) => {
     const el = add('folding-dot');
     el.style.setProperty('--c', c);
-    const hide = stage === 'space' ? SNAP - 0.14 + k * 0.05 : Infinity;
-    play(el, times.map((t) => { const d = dot(k, t); return { visibility: t > hide ? 'hidden' : 'visible', transform: `translate3d(${n2(d.x - 20)}px,${n2(d.y - 20)}px,0) scale(${n4(d.r / 20)})` }; }));
+    show(el, 0, stage === 'space' ? SNAP - 0.14 + k * 0.05 : Infinity);
+    play(el, times.map((t) => { const d = dot(k, t); return { transform: `translate3d(${n2(d.x - 20)}px,${n2(d.y - 20)}px,0) scale(${n4(d.r / 20)})` }; }));
   });
   if (stage === 'counter' && photo) tray.append(photo);
   document.body.prepend(under);
@@ -239,7 +256,7 @@ async function build(stage: Stage, from: Spot[] | null, at: { q: Quat; eye: Vec 
   if (!(await Promise.race([ready, wait(2500)]))) { clean(); throw new Error('its pictures are taking too long'); }
 
   return {
-    running, end: END * 1000, tray, under, clean,
+    running, end: END * 1000, snap: SNAP * 1000, gone: (FOLD + 0.1) * 1000, photo, tray, under, clean,
   };
 }
 const hold = (e: Event) => e.preventDefault();
@@ -253,6 +270,7 @@ let made: Awaited<ReturnType<typeof build>> | null = null, busy = false;
 export async function fold(dots: (() => Spot[]) | null = null) {
   if (busy) return;
   busy = true;
+  dispatchEvent(new Event('fold-away')); // the song fades out (Player.astro)
   const first = !seen(), to = first && !still() ? '/cube/' : '/cube' + location.pathname;
   if (still()) return void (location.href = to);
   await Promise.race([prepare(), wait(1500)]);
@@ -264,9 +282,16 @@ export async function fold(dots: (() => Spot[]) | null = null) {
   try {
     made = await build(first ? 'counter' : 'space', from, null);
     await wait(30);
-    const rate = first ? 1 : 1.18;
+    const rate = first ? 1 : 1.18, moves = [...made.running];
     made.running.forEach((a) => { a.playbackRate = rate; a.play(); });
-    await Promise.race([Promise.all(made.running.map((a) => a.finished)), wait(made.end / rate + 900)]);
+    if (!first && made.photo) {
+      setTimeout(() => { if (made) document.getElementById('sheet')!.style.visibility = 'hidden'; }, made.gone / rate); // all of it is on the cube by now
+      // The camera is moving in before the next page is there, and that page picks it up from here (CubeStage.astro, then cube/site.ts)
+      const delay = made.snap / rate, ms = 6000, sizes = Array.from({ length: 61 }, (_, i) => `scale(${push(i / 10).toFixed(5)})`);
+      made.running.push(made.photo.animate({ transform: sizes }, { delay, duration: ms, fill: 'both' }));
+      try { sessionStorage.setItem('arriving-push', JSON.stringify({ at: Date.now() + delay, ms, sizes })); } catch {}
+    }
+    await Promise.race([Promise.all(moves.map((a) => a.finished)), wait(made.end / rate + 900)]);
   } catch (e) { console.warn('The fold did not run', e); }
   const end = await Promise.race([last(), wait(300).then(() => null)]);
   try { if (end) sessionStorage.setItem('arriving', end); if (!first) sessionStorage.setItem('folding', '1'); } catch {}
@@ -286,13 +311,14 @@ export async function unfold() {
     // On Home the lights end up hanging over the page, ready to go again
     const W = innerWidth, H = innerHeight, rest = document.querySelector('.home') ? [[0.9, 0.24], [0.07, 0.42], [0.8, 0.7], [0.96, 0.52], [0.14, 0.86]].map(([x, y]) => ({ x: x * W, y: y * H, r: 11 })) : null;
     made = await build('space', rest, at);
-    dispatchEvent(new CustomEvent('lights-at', { detail: rest }));
+    if (rest) dispatchEvent(new CustomEvent('lights-at', { detail: rest }));
     const rate = 1.18;
     made.running.forEach((a) => { a.currentTime = made!.end; a.playbackRate = -rate; });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     document.documentElement.classList.remove('unfolding');
     cover.remove();
     made.running.forEach((a) => a.play());
+    setTimeout(() => document.documentElement.classList.add('landing'), made.end / rate - 380); // the header comes back as the page arrives
     await Promise.race([Promise.all(made.running.map((a) => a.finished)), wait(made.end / rate + 900)]);
   } catch (e) { console.warn('The cube did not unfold', e); }
   sessionStorage.removeItem('cube-photo'); sessionStorage.removeItem('cube-pose');
@@ -300,6 +326,7 @@ export async function unfold() {
   cover.remove();
   made?.clean(); made = null;
   lock(false);
+  document.documentElement.classList.remove('landing');
   busy = false;
   dispatchEvent(new Event('unfolded'));
 }

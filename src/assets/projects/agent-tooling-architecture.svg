@@ -1,89 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#101215"/>
-      <stop offset="100%" stop-color="#151b24"/>
-    </linearGradient>
-    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#E84438"/>
-      <stop offset="28%" stop-color="#E84438"/>
-      <stop offset="28%" stop-color="#9BB4CE"/>
-      <stop offset="60%" stop-color="#9BB4CE"/>
-      <stop offset="60%" stop-color="#4F8DFF"/>
-      <stop offset="78%" stop-color="#4F8DFF"/>
-      <stop offset="78%" stop-color="#68C7E8"/>
-      <stop offset="90%" stop-color="#68C7E8"/>
-      <stop offset="90%" stop-color="#9B8AFF"/>
-      <stop offset="100%" stop-color="#9B8AFF"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="960" height="540" fill="url(#bg)"/>
-  <rect width="960" height="3" fill="url(#stripe)"/>
-
-  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">apply and usage-dash</text>
-  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">From raw input to a published result</text>
-
-  <!-- Pipeline 1: apply -->
-  <rect x="42" y="96" width="876" height="190" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
-  <text x="64" y="124" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">APPLY · RUNS EVERY MORNING</text>
-
-  <rect x="64" y="142" width="186" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Job boards</text>
-  <text x="80" y="190" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Greenhouse · Lever</text>
-  <text x="80" y="208" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Ashby · Workday</text>
-  <text x="80" y="238" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Untrusted input zone</text>
-
-  <line x1="250" y1="202" x2="278" y2="202" stroke="#9BB4CE" stroke-width="2"/>
-
-  <rect x="278" y="142" width="186" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="294" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Filter and rank</text>
-  <text x="294" y="190" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Injection isolation</text>
-  <text x="294" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Fuzzy deduping</text>
-  <text x="294" y="238" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Weighted fit scoring</text>
-
-  <line x1="464" y1="202" x2="492" y2="202" stroke="#4F8DFF" stroke-width="2"/>
-
-  <rect x="492" y="142" width="194" height="120" rx="8" fill="#12151A" stroke="#4F8DFF"/>
-  <text x="508" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Validation</text>
-  <text x="508" y="190" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Test suite</text>
-  <text x="508" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Up to 3 auto-repairs</text>
-  <text x="508" y="238" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Fail → revert, never ship</text>
-
-  <line x1="686" y1="202" x2="714" y2="202" stroke="#68C7E8" stroke-width="2"/>
-
-  <rect x="714" y="142" width="182" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="730" y="168" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Private feed</text>
-  <text x="730" y="190" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">Cloudflare Access</text>
-  <text x="730" y="208" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">JWT-verified API</text>
-  <text x="730" y="238" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Git-backed state sync</text>
-
-  <!-- Pipeline 2: usage-dash -->
-  <rect x="42" y="308" width="876" height="190" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.2"/>
-  <text x="64" y="336" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">USAGE-DASH · RUNS ON MY MAC</text>
-
-  <rect x="64" y="354" width="246" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Read the logs</text>
-  <text x="80" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Claude Code JSONL logs</text>
-  <text x="80" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Codex session JSONL</text>
-  <text x="80" y="442" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• OpenCode SQLite DB</text>
-  <text x="80" y="462" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">No proxy · 127.0.0.1 only</text>
-
-  <line x1="310" y1="414" x2="346" y2="414" stroke="#68C7E8" stroke-width="2"/>
-
-  <rect x="346" y="354" width="256" height="120" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="362" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Work out limits</text>
-  <text x="362" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Incremental 45s scanner</text>
-  <text x="362" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Learns cap from hit events</text>
-  <text x="362" y="442" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Exact vs estimated labels</text>
-  <text x="362" y="462" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">Bun · TypeScript · LaunchAgent</text>
-
-  <line x1="602" y1="414" x2="638" y2="414" stroke="#9B8AFF" stroke-width="2"/>
-
-  <rect x="638" y="354" width="258" height="120" rx="8" fill="#12151A" stroke="#9B8AFF"/>
-  <text x="654" y="380" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="700">Suggest a model</text>
-  <text x="654" y="402" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Typed JSON routing contract</text>
-  <text x="654" y="422" fill="#D9E0E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Timeout, repair &amp; fallback</text>
-  <text x="654" y="442" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">• Cross-family model review</text>
-  <text x="654" y="462" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">github.com/HeWillCook</text>
+<rect width="960" height="540" fill="#101215"/>
+<rect x="32" y="28" width="896" height="232" rx="12" fill="#171b21" stroke="#2d343e" stroke-width="1.5" />
+<circle cx="62" cy="61" r="6" fill="#e84438"/>
+<text x="78" y="68" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="21" font-weight="700" >apply</text>
+<text x="151.5" y="68" fill="#9aa5b4" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14.5" font-weight="400" >runs every morning</text>
+<rect x="52" y="92" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="72" y="127" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Job boards</text>
+<text x="72" y="158" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Treated as</text>
+<text x="72" y="182" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >untrusted text</text>
+<rect x="270" y="92" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="290" y="127" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Rank</text>
+<text x="290" y="158" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Drops repeats, scores</text>
+<text x="290" y="182" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >how well each one fits</text>
+<path d="M255 153H261" stroke="#e84438" stroke-width="2.5" fill="none"/><path d="M259 147L269 153L259 159z" fill="#e84438"/>
+<rect x="488" y="92" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="508" y="127" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Check</text>
+<text x="508" y="158" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >A script tests the result</text>
+<text x="508" y="182" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Up to three fixes</text>
+<path d="M473 153H479" stroke="#e84438" stroke-width="2.5" fill="none"/><path d="M477 147L487 153L477 159z" fill="#e84438"/>
+<rect x="706" y="92" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="726" y="127" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >My list</text>
+<text x="726" y="158" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Behind a private login</text>
+<text x="726" y="182" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >I apply myself</text>
+<path d="M691 153H697" stroke="#e84438" stroke-width="2.5" fill="none"/><path d="M695 147L705 153L695 159z" fill="#e84438"/>
+<text x="56" y="240" fill="#d9e0e8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >If the check still fails, the run is rolled back and nothing is published.</text>
+<rect x="32" y="280" width="896" height="232" rx="12" fill="#171b21" stroke="#2d343e" stroke-width="1.5" />
+<circle cx="62" cy="313" r="6" fill="#4f8dff"/>
+<text x="78" y="320" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="21" font-weight="700" >usage-dash</text>
+<text x="209.0" y="320" fill="#9aa5b4" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14.5" font-weight="400" >runs on my Mac</text>
+<rect x="52" y="344" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="72" y="379" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Local logs</text>
+<text x="72" y="410" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Claude Code, Codex,</text>
+<text x="72" y="434" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Antigravity, OpenCode</text>
+<rect x="270" y="344" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="290" y="379" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Add it up</text>
+<text x="290" y="410" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >By tool, model</text>
+<text x="290" y="434" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >and week</text>
+<path d="M255 405H261" stroke="#4f8dff" stroke-width="2.5" fill="none"/><path d="M259 399L269 405L259 411z" fill="#4f8dff"/>
+<rect x="488" y="344" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="508" y="379" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >Limits</text>
+<text x="508" y="410" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >How close I am, marked</text>
+<text x="508" y="434" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >exact or estimated</text>
+<path d="M473 405H479" stroke="#4f8dff" stroke-width="2.5" fill="none"/><path d="M477 399L487 405L477 411z" fill="#4f8dff"/>
+<rect x="706" y="344" width="202" height="122" rx="12" fill="#1c2129" stroke="#2d343e" stroke-width="1.5" />
+<text x="726" y="379" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="600" >This site</text>
+<text x="726" y="410" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Totals and model</text>
+<text x="726" y="434" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >names only</text>
+<path d="M691 405H697" stroke="#4f8dff" stroke-width="2.5" fill="none"/><path d="M695 399L705 405L695 411z" fill="#4f8dff"/>
+<text x="56" y="492" fill="#d9e0e8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14" font-weight="400" >Prompts are never published.</text>
 </svg>

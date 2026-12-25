@@ -1,42 +1,31 @@
 ---
-// CampusFix's page. The flat site and the cube both draw it from here.
+// CampusFix. The flat site and the cube both draw it from here.
 import { campusfixImg } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      For CS 2340, five of us built an Android app for campus repairs. Students report a problem, staff assign and resolve it, and everyone can see its history. I contributed 27 pull requests.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['Java', 'Android', 'MVVM', 'Firestore', 'JUnit', 'SonarQube']} />
-  </div>
-</div>
+<Hero when="Spring 2026, a team of five, for CS 2340" tools={['Java', 'Android', 'MVVM', 'Firestore', 'JUnit', 'SonarQube']} links={[]}>
+  <p>CampusFix is an Android app for campus repairs. Students report a problem, staff assign and resolve it, and everyone can see its history.</p>
+  <p>The class is about building software as a team, with Jira, pull requests and a demo every sprint. I put up 27 pull requests.</p>
+</Hero>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={campusfixImg.src} alt="CampusFix Android app screens" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>The app</b></span>
-    </div>
-  </div>
-</div>
+<Gallery of={[
+  { src: campusfixImg.src, title: 'The app', alt: 'CampusFix screens on Android' },
+]} />
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>What I worked on</h4>
-    <ul>
-      <li>Saving issues and their history in Firestore.</li>
-      <li>Separate permissions for students, staff and admins.</li>
-      <li>JUnit tests.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>Code quality</h4>
-    <ul>
-      <li>I set up SonarQube and fixed more than 30 of its findings, including API credentials that had been left in the code.</li>
-    </ul>
-  </div>
-</div>
+<Learned of={[
+  ['Keys don’t belong in code.', 'I found API credentials sitting in our repository. I took them out, moved them into secrets, and got everyone set up with environment variables.'],
+  ['Check every merge automatically.', 'I set up SonarQube to run on GitHub, then fixed more than 30 of the problems it found.'],
+  ['Explaining it is part of building it.', 'I presented at every sprint demo and walked through our code. It has to make sense to people who didn’t write it.'],
+]} />
+
+<Works of={[
+  ['What I worked on', [
+    'Saving issues and their history in Firestore.',
+    'Separate permissions for students, staff and admins.',
+    'JUnit tests.',
+  ]],
+]} />

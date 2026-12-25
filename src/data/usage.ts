@@ -33,12 +33,12 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
   cookos: {
     name: 'CookOS',
     blurb:
-      'The menu bar app, shortcuts and scripts that run my Mac.',
+      'Ties my MacBook and my GPU machine together.',
     href: '/projects/cookos/',
   },
   pixle: {
     name: 'Pixle',
-    blurb: 'A daily pixel-art game. Claude Haiku scores the paintings without seeing who made them.',
+    blurb: 'A daily pixel-art game, scored by Claude Haiku.',
     href: '/projects/pixle/',
   },
   spread: {

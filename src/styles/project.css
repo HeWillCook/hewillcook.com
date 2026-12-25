@@ -44,6 +44,18 @@
   font-size: 14px;
 }
 
+.fp-proj-lead p + p { margin-top: .7em; }
+.fp-proj-when { font: 500 14.5px/1.4 var(--font-sans); color: var(--pf-ash); }
+
+/* What I learned: the claim on the left, what happened on the right */
+.fp-learned h2 { font: 600 27px/1.15 var(--font-display); letter-spacing: -.03em; color: var(--pf-chalk); }
+.fp-learned dl { margin: 18px 0 0; }
+.fp-learned dl > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 6px 36px; padding: 18px 0; border-top: 1px solid rgb(155 180 206 / .17); }
+.fp-learned dl > div:last-child { padding-bottom: 0; }
+.fp-learned dt { font: 600 20px/1.3 var(--font-display); letter-spacing: -.02em; color: var(--pf-chalk); text-wrap: balance; }
+.fp-learned dd { margin: 0; font: 400 18px/1.55 var(--font-serif); color: var(--pf-prose); text-wrap: pretty; }
+.fp-learned code { font: .85em var(--font-mono); }
+
 /* Multi-Screenshot Gallery */
 .fp-gallery {
   display: flex;
@@ -339,6 +351,22 @@
   white-space: pre-wrap;
 }
 
+/* A job for the Grill */
+.fp-grill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; }
+.fp-grill-cmd { font: 500 13px/1.5 var(--font-mono); color: var(--pf-chalk); }
+.fp-grill-cmd i { font-style: normal; color: var(--pf-scarlet); }
+.fp-grill ol { display: grid; gap: 9px; margin: 16px 0 20px; padding: 0; list-style: none; font-size: 15px; color: var(--pf-prose); }
+.fp-grill li { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.fp-grill li span { margin-left: -5px; }
+.fp-grill li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--pf-ash); }
+.fp-grill .doing { color: #fff; } .fp-grill .doing::before { background: var(--pf-scarlet); box-shadow: 0 0 0 3px rgb(232 68 56 / .3); }
+.fp-grill .done::before { background: var(--pf-cyan); box-shadow: none; }
+.fp-grill .fp-btn:disabled { opacity: .5; cursor: default; }
+.fp-grill figure { margin: 0; }
+.fp-grill-screen { aspect-ratio: 1.6; border-radius: 8px; background: #05070a 0 0 / 400% 300%; transition: opacity .3s; }
+.fp-grill-screen.off { opacity: .12; }
+.fp-grill figcaption { margin-top: 10px; font-size: 13.5px; color: var(--pf-ash); }
+
 /* ---- Interactive Lab 3: Prentis Standard Error Workbench ---- */
 .fp-pr-lab {
   display: grid;
@@ -551,6 +579,8 @@
   .fp-xv6-dual,
   .fp-cook-lab,
   .fp-pr-lab,
+  .fp-grill,
+  .fp-learned dl > div,
   .fp-pix-lab,
   .fp-spr-lab,
   .fp-more-grid {

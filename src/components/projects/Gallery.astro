@@ -1,0 +1,24 @@
+---
+// Pictures of a project. More than one gets thumbnails (scripts/labs.ts).
+interface Picture { src: string; title: string; alt: string; /** Which part the thumbnail shows */ at?: string }
+interface Props { of: Picture[]; short?: boolean }
+const { of, short = false } = Astro.props;
+---
+<div class:list={['fp-gallery', { 'fp-gallery-short': short }]} data-gallery>
+  <div class="fp-gal-stage">
+    <img src={of[0].src} alt={of[0].alt} data-gal-main loading="lazy" />
+    <div class="fp-gal-bar">
+      <span class="fp-gal-cap" data-gal-cap><b>{of[0].title}</b></span>
+      {of.length > 1 && <span class="fp-gal-count" data-gal-count>1 / {of.length}</span>}
+    </div>
+  </div>
+  {of.length > 1 && (
+    <div class="fp-gal-thumbs">
+      {of.map((p, i) => (
+        <button type="button" class="fp-gal-thumb" aria-pressed={i ? 'false' : 'true'} data-src={p.src} data-title={p.title} style={p.at && `--tat:${p.at}`}>
+          <img src={p.src} alt="" loading="lazy" /><span>{p.title}</span>
+        </button>
+      ))}
+    </div>
+  )}
+</div>

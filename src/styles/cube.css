@@ -13,6 +13,7 @@
 .cube-sky { z-index: 0; background: #02050a url('/cube/plate.jpg') 50% 50% / cover; opacity: .9; }
 .cube-canvas { z-index: 0; display: block; opacity: 0; transition: opacity 600ms; touch-action: none; }
 .cube-live .cube-canvas { opacity: 1; }
+.cube-live .cube-sky { visibility: hidden; transition: visibility 0s 700ms; } /* covered by then */
 [data-cube='out'] .cube-canvas,
 [data-cube='puzzle'] .cube-canvas { cursor: grab; }
 .fp-app { z-index: 1; }

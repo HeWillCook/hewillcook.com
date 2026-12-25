@@ -1,26 +1,4 @@
 ---
-import FlatLayout from '../layouts/FlatLayout.astro';
-import Bio from '../components/me/Bio.astro';
-import Outside from '../components/me/Outside.astro';
-import Songs from '../components/flat/Songs.astro';
-import Symbol from '../components/Symbol.astro';
-import { SKILLS } from '../data/skills';
-import { willImg } from '../components/projects/images';
+// About is the top of Home.
+return Astro.redirect('/#about');
 ---
-<FlatLayout here={4} title="About · Will Cook" description="Will Cook studies computer science at Georgia Tech and is looking for a Summer 2027 internship in systems, security or AI engineering.">
-  <h1>About</h1>
-  <section class="bio">
-    <img src={willImg.src} alt="Will Cook" width="200" height="250" decoding="async" />
-    <div><Bio /></div>
-  </section>
-  <section>
-    <h2>School</h2>
-    <p class="school"><Symbol name="school" /><span><b>Georgia Tech</b>B.S. in Computer Science, May 2028<br />4.00 GPA, Faculty Honors</span></p>
-  </section>
-  <section>
-    <h2>What I work with</h2>
-    <dl class="skills">{SKILLS.map((group) => <div><dt>{group.name}</dt><dd>{group.skills.map((name) => <span><Symbol name={name} />{name}</span>)}</dd></div>)}</dl>
-  </section>
-  <section class="outside"><h2>Outside of class</h2><Outside /></section>
-  <section><h2>Songs I keep coming back to</h2><Songs /></section>
-</FlatLayout>

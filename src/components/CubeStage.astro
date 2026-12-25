@@ -15,6 +15,8 @@
       var photo = document.createElement('img');
       photo.id = 'arriving'; photo.alt = ''; photo.decoding = 'sync'; photo.src = src;
       document.currentScript.after(photo);
+      var push = JSON.parse(sessionStorage.getItem('arriving-push'));
+      if (push) photo.animate({ transform: push.sizes }, { duration: push.ms, fill: 'both' }).currentTime = Date.now() - push.at;
       setTimeout(function () { photo.remove(); }, 7000);
     } catch (e) {}
   })();
@@ -48,7 +50,7 @@
   <video id="machine-video" muted playsinline preload="none"></video>
   <div class="cube-machine-notes" id="machine-notes">
     <button type="button" style="--mx:75%;--my:28.5%" data-project="xv6"><b>Network card</b><span>I wrote its driver</span></button>
-    <button type="button" style="--mx:30%;--my:81%" data-project="cookos"><b>CookOS</b><span>Runs my Mac</span></button>
+    <button type="button" style="--mx:30%;--my:81%" data-project="cookos"><b>CookOS</b><span>Ties my computers together</span></button>
   </div>
   <button class="cube-btn solid" type="button" id="machine-close">Close it up<kbd>Esc</kbd></button>
 </div>

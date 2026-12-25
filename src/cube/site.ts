@@ -4,6 +4,7 @@ import { createCube, SIDE_NAMES, type Cube, type Mode } from './cube';
 import type { CubeScene } from './scene';
 import type { Puzzle } from './puzzle';
 import { FIRST_PROJECT } from './panes';
+import { push as pushIn } from './math';
 
 export interface AppBridge {
   viewport: HTMLElement;
@@ -83,7 +84,7 @@ export function startCube(app: AppBridge) {
     }
   })();
 
-  // ---- Music (generated in the browser, off until asked for) ----
+  // ---- Music (generated in the browser, and on unless this visitor turned it off) ----
   let music: any = null, musicOn = false;
   // Bug Hunt brings its own score. The button works whichever one is playing.
   let game: { readonly on: boolean; set(on: boolean): void } | null = null;
@@ -94,11 +95,16 @@ export function startCube(app: AppBridge) {
       b.textContent = on ? 'Sound on' : 'Sound off';
     });
   }
-  async function setMusic(on: boolean) {
-    musicOn = on;
-    paintMusic();
+  let rising = 0;
+  /** The film's sound comes up instead of jumping in */
+  function swell(film: HTMLVideoElement) {
+    clearInterval(rising);
+    film.volume = 0;
+    rising = window.setInterval(() => { film.volume = Math.min(1, film.volume + 0.04); if (film.volume === 1) clearInterval(rising); }, 50);
+  }
+  /** Some browsers keep a page silent until something on it is clicked. Then this answers false, and nothing has changed. */
+  async function setMusic(on: boolean): Promise<boolean> {
     const film = $<HTMLVideoElement>('cube-video');
-    film.muted = !on;
     if (!music && on) {
       const { score } = await import('./music');
       music = score(new AudioContext());
@@ -106,12 +112,32 @@ export function startCube(app: AppBridge) {
       music.inside(cube.mode === 'page');
       setInterval(() => { if (music.live) music.at(music.ctx.currentTime + 0.05, music.ctx.currentTime + 1.8); }, 300);
     }
-    if (!music) return;
-    if (on) await music.ctx.resume();
+    if (on) {
+      await Promise.race([music.ctx.resume(), pause(400)]);
+      if (music.ctx.state !== 'running') return false;
+    }
+    musicOn = on;
+    paintMusic();
+    if (on && filming && film.muted) swell(film);
+    film.muted = !on;
+    if (!music) return true;
     music.live = on && !game && (!filming || film.currentTime > LEAD + 5.4);
     music.on(music.live, filming ? 0.5 : 0.6);
+    return true;
   }
-  document.querySelectorAll('[data-music]').forEach((b) => b.addEventListener('click', () => (game ? game.set(!game.on) : setMusic(!musicOn))));
+  const choose = (on: boolean) => { remember('cube-sound', on ? 'on' : 'off'); return setMusic(on); };
+  document.querySelectorAll('[data-music]').forEach((b) => b.addEventListener('click', () => (game ? game.set(!game.on) : choose(!musicOn))));
+  /** Start with sound: right away, or else with the first click or key. */
+  async function soundUp() {
+    const wants = () => remember('cube-sound') !== 'off' && !musicOn;
+    if (!wants() || await setMusic(true)) return;
+    const kinds = ['pointerup', 'keydown', 'click'] as const;
+    const first = async (e: Event) => {
+      if (wants() && (e.target as Element)?.closest?.('[data-music]')) return; // the button itself does it
+      if (!wants() || await setMusic(true)) kinds.forEach((k) => removeEventListener(k, first, true));
+    };
+    kinds.forEach((k) => addEventListener(k, first, true));
+  }
 
   /** The live cube opens over the film from the middle, behind a ring of light. */
   async function wave() {
@@ -152,7 +178,10 @@ export function startCube(app: AppBridge) {
     } catch { try { sessionStorage.removeItem('cube-photo'); } catch {} }
     location.href = href;
   }
-  addEventListener('pageshow', (e) => { if (e.persisted && leaving) { leaving = false; root.classList.remove('cube-leaving'); cube.hold(false); cube.wake(); } });
+  // The browser keeps this page for its Back button, and with it everything on the graphics card. Folding and laying flat a few
+  // times would pile those up and slow each one down, so it is handed back here, and Back loads the cube afresh.
+  addEventListener('pagehide', () => { if (leaving) canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); });
+  addEventListener('pageshow', (e) => { if (e.persisted && leaving) location.reload(); });
 
   // ---- The opening ----
   async function playOpening() {
@@ -200,6 +229,7 @@ export function startCube(app: AppBridge) {
         setTimeout(() => { if (cube.mode === 'out' && !touched) { cube.slowly(2); app.go(0); } else root.classList.remove('cube-entering'); }, 120);
       }
       if (musicOn && music) { music.live = true; setTimeout(() => music.on(musicOn), 700); }
+      clearInterval(rising);
       const quiet = setInterval(() => { film.volume = Math.max(0, film.volume - 0.06); if (!film.volume) { clearInterval(quiet); film.pause(); } }, 60);
       await pause(skipped && s ? 0 : 640);
       root.classList.remove('cube-film', 'cube-film-out');
@@ -567,13 +597,30 @@ export function startCube(app: AppBridge) {
     }
     // The live cube is standing exactly where it is in the picture, so the picture can go
     const photo = document.getElementById('arriving');
+    const push = moved();
+    const along = s && photo && push ? canvas.animate({ transform: push.sizes }, { duration: push.ms, fill: 'both' }) : null;
+    if (along) along.currentTime = Date.now() - push!.at;
     if (s && photo) { canvas.style.transition = 'none'; await pause(60); }
     root.classList.remove('cube-arriving');
-    photo?.animate({ opacity: [1, 0] }, { duration: 260, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => { photo.remove(); canvas.style.transition = ''; });
+    photo?.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => { photo.remove(); canvas.style.transition = ''; });
     if (!s) return app.arrive(); // no cube, but still the page that was asked for
-    await pause(280);
-    if (cube.mode === 'out' && !touched) app.arrive();
+    await pause(210);
+    if (along) {
+      // Hand that move over to the cube's own camera: one eases off while the other sets out
+      const u = (Date.now() - push!.at) / 1000, ease = (x: number) => 1 - x * x * (3 - 2 * x);
+      canvas.animate({ transform: Array.from({ length: 31 }, (_, i) => `scale(${1 + (pushIn(u + (i / 30) * 0.8) - 1) * ease(i / 30)})`) }, 800);
+      along.cancel();
+    }
+    if (cube.mode === 'out' && !touched) { if (along) cube.slowly(1.25); app.arrive(); }
     showTip();
+  }
+  /** How far the camera had moved in when this page took over from the last one */
+  function moved(): { at: number; ms: number; sizes: string[] } | null {
+    try {
+      const was = sessionStorage.getItem('arriving-push');
+      sessionStorage.removeItem('arriving-push');
+      return JSON.parse(was!);
+    } catch { return null; }
   }
 
   // ---- Start ----
@@ -581,6 +628,7 @@ export function startCube(app: AppBridge) {
   if (wanted && !still()) playOpening();
   else if (root.classList.contains('cube-arriving')) arrive();
   else { root.classList.remove('cube-film'); if (location.pathname === '/cube/') showTip(); }
+  if (filming) soundUp(); else ready.then(soundUp);
 
   return {
     cube, layFlat,
@@ -630,7 +678,7 @@ export function startCube(app: AppBridge) {
       dive,
       puzzle: () => openPuzzle(),
       under: () => openUnder(),
-      music: (on?: boolean) => { setMusic(on ?? !musicOn); return musicOn; },
+      music: (on?: boolean) => { const want = on ?? !musicOn; choose(want); return want; },
       game(player: typeof game) {
         const changed = !game !== !player;
         game = player;

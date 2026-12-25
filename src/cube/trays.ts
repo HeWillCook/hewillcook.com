@@ -123,10 +123,10 @@ export function createTrays(T: typeof THREE, o: {
     const uv = [x + rim, PAGE - y - h + rim, w - rim * 2, h - rim * 2].map((v) => v / PAGE);
     const glass = new T.Mesh(sheet, windowed(new T.ShaderMaterial({
       transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-      uniforms: { t: { value: o.texts[p.side] }, uv0: { value: new T.Vector4(...uv) }, ink: { value: 1 }, shine: { value: 1 }, hole: { value: new T.Vector4(2, 2, 2, 2) } },
+      uniforms: { t: { value: o.texts[p.side] }, uv0: { value: new T.Vector4(...uv) }, ink: { value: 1 }, near: { value: 0 }, shine: { value: 1 }, hole: { value: new T.Vector4(2, 2, 2, 2) } },
       vertexShader: 'varying vec2 v;varying vec3 vN,vE;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));vE=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: ungrade + `varying vec2 v;varying vec3 vN,vE;uniform sampler2D t;uniform vec4 uv0;uniform float ink,shine;uniform vec4 hole;
-        void main(){vec4 c=texture2D(t,uv0.xy+v*uv0.zw);c.rgb=c.a>.004?ungrade(min(c.rgb/c.a,vec3(1.)))*c.a:vec3(0.);c*=ink;if(all(greaterThan(v,hole.xy))&&all(lessThan(v,hole.zw)))c=vec4(0.);
+      fragmentShader: ungrade + `varying vec2 v;varying vec3 vN,vE;uniform sampler2D t;uniform vec4 uv0;uniform float ink,near,shine;uniform vec4 hole;
+        void main(){vec4 c=texture2D(t,uv0.xy+v*uv0.zw);c.rgb=c.a>.004?ungrade(min(c.rgb/c.a,vec3(1.)))*c.a:vec3(0.);c.rgb*=mix(1.,min(1.,.84/max(dot(c.rgb,vec3(.2126,.7152,.0722)),.001)),near);c*=ink;if(all(greaterThan(v,hole.xy))&&all(lessThan(v,hole.zw)))c=vec4(0.);
         vec3 e=normalize(vE),r=reflect(-e,normalize(vN));float f=min(.03+.97*pow(1.-clamp(dot(e,normalize(vN)),0.,1.),5.),.3);
         float s=r.x*.8-r.y*1.15;float band=smoothstep(.16,.24,s)*smoothstep(.44,.34,s)+.6*smoothstep(.5,.53,s)*smoothstep(.62,.59,s);
         c.rgb+=vec3(.55,.68,.9)*(band*.9+.1)*f*shine;gl_FragColor=c;}`,
@@ -266,10 +266,11 @@ export function createTrays(T: typeof THREE, o: {
       u.open.value = open;
       t.glass.scale.set(w - 0.055, h - 0.055, 1);
       const g = (t.glass.material as THREE.ShaderMaterial).uniforms;
+      g.near.value = smooth(pose.page, 0.6, 1); // up close it does not glow, like the live text that takes over from it
       const pic = pictures.get(i);
       // A pane with a picture has something to show all the way across. The others trade places with their page directly.
       const fade = 1 - (i === X ? smooth(open, 0.01, 0.14) : pic ? smooth(open, 0.08, 0.4) : smooth(open, 0.3, 0.5));
-      g.ink.value = covered[t.side] && !(t.id === 'post' && panes[i].classList.contains('big')) ? fade : 1 - pose.dom;
+      g.ink.value = covered[t.side] && !(t.id === 'post' && panes[i].classList.contains('big')) ? fade : pose.live === undefined || pose.live === t.side ? 1 - pose.dom : 1;
       const s = w / t.spot.w;
       t.inner.scale.set(s, s, 1);
       t.inner.position.y = (h - t.spot.h * s) / 2;

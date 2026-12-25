@@ -1,54 +1,33 @@
 ---
-// Prentis's page. The flat site and the cube both draw it from here.
+// Prentis. The flat site and the cube both draw it from here.
 import { prentisImg, prentisLibraryImg, prentisPaperImg, prentisSubjectsImg } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      I built Prentis so I could study without scrolling through a long AI chat. An AI teacher writes interactive lessons that sit in tiles next to a searchable bank of formulas, practice exams and timed interview questions.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['Tauri', 'Rust', 'React 19', 'TypeScript', 'KaTeX', 'Vitest']} />
-    <div class="fp-proj-links">
-      <a class="fp-text-link" href="https://github.com/HeWillCook/prentis" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-  </div>
-</div>
+<Hero when="Since December 2026" tools={['Tauri', 'Rust', 'React 19', 'TypeScript', 'KaTeX', 'Vitest']} links={[['GitHub', 'https://github.com/HeWillCook/prentis']]}>
+  <p>Prentis is a Mac app for studying. An AI teacher writes interactive lessons, and they sit in tiles next to a searchable bank of formulas, practice exams and timed interview questions.</p>
+  <p>I built it so I could study without scrolling through a long AI chat, and I’ve used it for my statistics and differential equations classes.</p>
+</Hero>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={prentisImg.src} alt="Prentis Blueprint tiled desk" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>The desk</b></span>
-      <span class="fp-gal-count" data-gal-count>1 / 4</span>
-    </div>
-  </div>
-  <div class="fp-gal-thumbs">
-    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={prentisImg.src} data-title="The desk">
-      <img src={prentisImg.src} alt="Blueprint desk thumbnail" loading="lazy" />
-      <span>Desk</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisPaperImg.src} data-title="Light theme">
-      <img src={prentisPaperImg.src} alt="Paper theme thumbnail" loading="lazy" />
-      <span>Light theme</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisLibraryImg.src} data-title="Library">
-      <img src={prentisLibraryImg.src} alt="Searchable Library thumbnail" loading="lazy" />
-      <span>Library</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={prentisSubjectsImg.src} data-title="Subjects">
-      <img src={prentisSubjectsImg.src} alt="Subjects shelf thumbnail" loading="lazy" />
-      <span>Subjects</span>
-    </button>
-  </div>
-</div>
+<Gallery of={[
+  { src: prentisImg.src, title: 'The desk', alt: 'A Prentis desk with a lesson next to notes and formulas' },
+  { src: prentisPaperImg.src, title: 'Light theme', alt: 'The same desk in the light theme' },
+  { src: prentisLibraryImg.src, title: 'Library', alt: 'The searchable library' },
+  { src: prentisSubjectsImg.src, title: 'Subjects', alt: 'The shelf of subjects' },
+]} />
+
+<Learned of={[
+  ['The app should remember, not the AI.', 'Prentis keeps the record of what I did and how much help it took. The AI reads that record, but it doesn’t get to write it.'],
+  ['If code can check an answer, let code check it.', 'A number is right or wrong, and the app can tell. The AI only grades the open questions.'],
+  ['Use what you build.', 'When I studied with it for my own classes, six places and several top bars turned out to be too many. So I cut them down.'],
+]} />
 
 <div class="fp-widget" style="--accent:#68c7e8">
   <div class="fp-widget-head">
-    <h4><span class="fp-ldot" style="--lc:#68c7e8"></span>A lesson from Prentis: sample size</h4>
+    <h4><span class="fp-ldot" style="--lc:#68c7e8"></span>Try a lesson</h4>
   </div>
   <div class="fp-pr-lab">
     <div>
@@ -76,20 +55,14 @@ import Pills from '../Pills.astro';
   </div>
 </div>
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>How it works</h4>
-    <ul>
-      <li>Each subject is a folder of plain files on your Mac, and it exports to Markdown.</li>
-      <li>You can switch between Claude Code, Codex and Antigravity partway through a lesson.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>Ways to study</h4>
-    <ul>
-      <li>Lessons have sliders, graphs and questions you answer before seeing the result.</li>
-      <li>Upload an old exam as a PDF and take it timed, with the answers hidden until you finish.</li>
-      <li>An interview pack runs mock rounds and keeps a log of your attempts.</li>
-    </ul>
-  </div>
-</div>
+<Works of={[
+  ['How it works', [
+    'Each subject is a folder of plain files on your Mac, and it exports to Markdown.',
+    'You can switch between Claude Code, Codex and Antigravity partway through a lesson.',
+  ]],
+  ['Ways to study', [
+    'Lessons have sliders, graphs and questions you answer before you see the result.',
+    'Upload an old exam as a PDF and take it timed, with the answers hidden until you finish.',
+    'An interview pack runs mock rounds and logs your attempts.',
+  ]],
+]} />

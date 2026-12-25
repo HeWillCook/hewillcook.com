@@ -1,79 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#101215"/>
-      <stop offset="100%" stop-color="#151b24"/>
-    </linearGradient>
-    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#E84438"/>
-      <stop offset="28%" stop-color="#E84438"/>
-      <stop offset="28%" stop-color="#9BB4CE"/>
-      <stop offset="60%" stop-color="#9BB4CE"/>
-      <stop offset="60%" stop-color="#4F8DFF"/>
-      <stop offset="78%" stop-color="#4F8DFF"/>
-      <stop offset="78%" stop-color="#68C7E8"/>
-      <stop offset="90%" stop-color="#68C7E8"/>
-      <stop offset="90%" stop-color="#9B8AFF"/>
-      <stop offset="100%" stop-color="#9B8AFF"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="960" height="540" fill="url(#bg)"/>
-  <rect width="960" height="3" fill="url(#stripe)"/>
-
-  <text x="42" y="48" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">CookOS · The Counter &amp; The Kitchen</text>
-  <text x="42" y="70" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">The Counter runs today · The Kitchen is planned</text>
-
-  <!-- Left: The Counter -->
-  <rect x="42" y="96" width="388" height="402" rx="12" fill="#181B20" stroke="#2D343E" stroke-width="1.3"/>
-  <rect x="42" y="96" width="388" height="4" rx="2" fill="#E84438"/>
-  <text x="64" y="128" fill="#E84438" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE COUNTER · MACBOOK AIR</text>
-  <text x="64" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">What I use every day</text>
-
-  <rect x="64" y="172" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="196" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Swift menu bar tools</text>
-  <text x="80" y="218" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">WorkspaceBar · Control Center · HUD · Hyper+V Voice</text>
-
-  <rect x="64" y="252" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="276" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Windows and terminal</text>
-  <text x="80" y="298" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">AeroSpace · Ghostty · tmux · Neovim · Yazi · Lazygit</text>
-
-  <rect x="64" y="332" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="356" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">The cook command</text>
-  <text x="80" y="378" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">cook setup · cook status · cook new-post · publish</text>
-
-  <rect x="64" y="412" width="344" height="66" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <text x="80" y="436" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="14" font-weight="600">Obsidian notes</text>
-  <text x="80" y="458" fill="#9B8AFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">Markdown and images become this site</text>
-
-  <!-- Center Bridge -->
-  <line x1="430" y1="296" x2="530" y2="296" stroke="#4F8DFF" stroke-width="2.5" stroke-dasharray="5 5"/>
-  <rect x="440" y="268" width="80" height="56" rx="8" fill="#181B20" stroke="#4F8DFF"/>
-  <text x="480" y="291" text-anchor="middle" fill="#F1F3F5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="600">Tailscale</text>
-  <text x="480" y="310" text-anchor="middle" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">SSH · rsync</text>
-
-  <!-- Right: The Kitchen -->
-  <rect x="530" y="96" width="388" height="402" rx="12" fill="#14171C" stroke="#4A5464" stroke-width="1.3" stroke-dasharray="6 5"/>
-  <rect x="530" y="96" width="388" height="4" rx="2" fill="#4F8DFF"/>
-  <text x="552" y="128" fill="#4F8DFF" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">THE KITCHEN · PLANNED PROXMOX HOST</text>
-  <text x="552" y="152" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="18" font-weight="700">For long jobs and hosting</text>
-
-  <rect x="552" y="172" width="344" height="86" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <rect x="552" y="172" width="4" height="86" rx="2" fill="#E84438"/>
-  <text x="570" y="198" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Stove · Ubuntu Dev VM</text>
-  <text x="570" y="220" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Heavy builds, QEMU/kernel labs, long-running</text>
-  <text x="570" y="240" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">tmux sessions &amp; background compute</text>
-
-  <rect x="552" y="274" width="344" height="96" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <rect x="552" y="274" width="4" height="96" rx="2" fill="#68C7E8"/>
-  <text x="570" y="300" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Oven · Public Web Guest</text>
-  <text x="570" y="322" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Caddy static server behind Cloudflare Tunnel</text>
-  <text x="570" y="344" fill="#68C7E8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">hewillcook.com · zero open router ports</text>
-  <text x="570" y="360" fill="#8D97A6" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">Atomic rsync deploy from Counter via cook publish</text>
-
-  <rect x="552" y="386" width="344" height="92" rx="8" fill="#12151A" stroke="#2D343E"/>
-  <rect x="552" y="386" width="4" height="92" rx="2" fill="#9B8AFF"/>
-  <text x="570" y="412" fill="#F1F3F5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="15" font-weight="700">Pantry &amp; The Pass</text>
-  <text x="570" y="434" fill="#D9E0E8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5">Centralized media, backups &amp; archives</text>
-  <text x="570" y="456" fill="#9BB4CE" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">cook status telemetry across hosts &amp; disks</text>
+<rect width="960" height="540" fill="#101215"/>
+<rect x="32" y="76" width="256" height="404" rx="14" fill="#171b21" stroke="#2d343e" stroke-width="1.5"/>
+<circle cx="63" cy="113" r="6" fill="#e84438" stroke="#e84438" stroke-width="2"/>
+<text x="80" y="120" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-.4">The Counter</text>
+<text x="56" y="150" fill="#9aa5b4" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14.5" font-weight="400" >MacBook Air</text>
+<rect x="48" y="178" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="64" y="211" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >The cook command</text>
+<text x="64" y="236" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Sends jobs, sets up machines</text>
+<rect x="48" y="273" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="64" y="306" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >The Pass</text>
+<text x="64" y="331" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Every job and machine</text>
+<rect x="48" y="368" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="64" y="401" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >Workspaces</text>
+<text x="64" y="426" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >AeroSpace, tmux, Neovim</text>
+<rect x="352" y="76" width="256" height="404" rx="14" fill="#171b21" stroke="#2d343e" stroke-width="1.5"/>
+<circle cx="383" cy="113" r="6" fill="#4f8dff" stroke="#4f8dff" stroke-width="2"/>
+<text x="400" y="120" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-.4">The Grill</text>
+<text x="376" y="150" fill="#9aa5b4" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14.5" font-weight="400" >Windows PC, RTX 3060</text>
+<rect x="368" y="178" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="384" y="211" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >GPU jobs</text>
+<text x="384" y="236" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Blender, video, training</text>
+<rect x="368" y="273" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="384" y="306" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >The same desk</text>
+<text x="384" y="331" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Same shortcuts and bar</text>
+<rect x="368" y="368" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="384" y="401" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >On when needed</text>
+<text x="384" y="426" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Closes itself for games</text>
+<rect x="672" y="76" width="256" height="404" rx="14" fill="#171b21" stroke="#4a5464" stroke-width="1.5" stroke-dasharray='7 6'/>
+<circle cx="703" cy="113" r="6" fill="none" stroke="#68c7e8" stroke-width="2"/>
+<text x="720" y="120" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-.4">The Kitchen</text>
+<text x="696" y="150" fill="#9aa5b4" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="14.5" font-weight="400" >Home server, planned</text>
+<rect x="688" y="178" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="704" y="211" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >Stove</text>
+<text x="704" y="236" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Linux for long jobs</text>
+<rect x="688" y="273" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="704" y="306" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >Oven</text>
+<text x="704" y="331" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Hosts this site</text>
+<rect x="688" y="368" width="224" height="84" rx="9" fill="#101419" stroke="#262d37"/>
+<text x="704" y="401" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="16" font-weight="600" >Pantry</text>
+<text x="704" y="426" fill="#b4becb" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="13.5" font-weight="400" >Files and backups</text>
+<path d="M292 206H339" stroke="#e84438" stroke-width="2.5" fill="none"/><path d="M337 200L348 206L337 212z" fill="#e84438"/>
+<text x="320.0" y="195" fill="#d9e0e8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">job</text>
+<path d="M348 250H301" stroke="#4f8dff" stroke-width="2.5" fill="none"/><path d="M303 244L292 250L303 256z" fill="#4f8dff"/>
+<text x="320.0" y="239" fill="#d9e0e8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">results</text>
+<path d="M612 228H659" stroke="#68c7e8" stroke-width="2.5" fill="none" stroke-dasharray='5 5'/><path d="M657 222L668 228L657 234z" fill="#68c7e8"/>
+<text x="640.0" y="217" fill="#d9e0e8" font-family="Plus Jakarta Sans, -apple-system, sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">later</text>
+<text x="32" y="46" fill="#f1f3f5" font-family="Space Grotesk, -apple-system, sans-serif" font-size="19" font-weight="600" letter-spacing="-.3">Three machines, joined by a private network</text>
 </svg>

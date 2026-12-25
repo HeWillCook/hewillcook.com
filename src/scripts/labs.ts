@@ -109,12 +109,12 @@ export function startLabs() {
     ws: {
       cmd: 'Caps + 1..9',
       desc: 'Go to a workspace.',
-      detail: '1 Development · 2 Web · 3 Terminal · 4 Knowledge · 5 School · 6 Communication · 7 Research · 8 Media · 9 Misc',
+      detail: '1 Development, 2 Web, 3 Terminal, 4 Knowledge, 5 School, 6 Communication, 7 Research, 8 Media, 9 Misc',
     },
     hjkl: {
       cmd: 'Caps + H J K L',
       desc: 'Move between windows. Add Shift to move the window itself.',
-      detail: 'H left · J down · K up · L right',
+      detail: 'H left, J down, K up, L right',
     },
     hud: {
       cmd: 'Caps + /',
@@ -129,14 +129,32 @@ export function startLabs() {
     status: {
       cmd: '$ cook status',
       desc: 'Check on this machine and the others on my network.',
-      detail: 'uptime · load · disk · memory · Tailscale machines · tmux sessions',
+      detail: 'Uptime, load, disk, memory, other machines and tmux sessions',
     },
     pub: {
       cmd: '$ cook publish',
       desc: 'Build this site from my notes and put it online.',
-      detail: 'Obsidian → Astro → Cloudflare',
+      detail: 'From Obsidian, through Astro, to Cloudflare',
     },
   };
+  // ---- Interactive Lab: a job for the Grill ----
+  const grill = $('grill-lab');
+  if (grill) {
+    const steps = [...grill.querySelectorAll('li')], count = grill.querySelector<HTMLElement>('[data-count]')!, screen = grill.querySelector<HTMLElement>('.fp-grill-screen')!, run = grill.querySelector<HTMLButtonElement>('[data-run]')!;
+    const FRAMES = 412, STILLS = 12, wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const show = (frame: number) => { const i = Math.min(STILLS - 1, Math.floor((frame / FRAMES) * STILLS)); screen.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${(Math.floor(i / 4) / 2) * 100}%`; count.textContent = `${frame} of ${FRAMES} frames`; };
+    const at = (n: number) => steps.forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'doing' : ''; });
+    run.addEventListener('click', async () => {
+      run.disabled = true; screen.classList.add('off');
+      at(0); await wait(650); at(1); await wait(850); at(2);
+      screen.classList.remove('off');
+      for (let f = 1; f <= FRAMES; f += 6) { show(f); await wait(70); }
+      show(FRAMES); at(3); await wait(800); at(4); await wait(600); at(5);
+      count.textContent = `${FRAMES} frames`;
+      run.disabled = false; run.textContent = 'Send it again';
+    });
+  }
+
   $('cook-keys')?.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-ck]');
     if (!b) return;

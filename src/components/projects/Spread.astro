@@ -1,43 +1,27 @@
 ---
-// Spread's page. The flat site and the cube both draw it from here.
+// Spread. The flat site and the cube both draw it from here.
 import { spreadImg, spreadMobileImg } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      You send one link to the group chat. Guests reply without an account, and Spread turns the replies into a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['Next.js', 'Postgres', 'Drizzle ORM', 'Better Auth', 'Playwright']} />
-    <div class="fp-proj-links">
-      <a class="fp-text-link" href="https://spreadparty.vercel.app" target="_blank" rel="noopener noreferrer">spreadparty.vercel.app</a>
-      <a class="fp-text-link" href="https://github.com/HeWillCook/spread" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-  </div>
-</div>
+<Hero when="November 2026, on my own" tools={['Next.js', 'Postgres', 'Drizzle ORM', 'Better Auth', 'Playwright']} links={[['Try it', 'https://spreadparty.vercel.app'], ['GitHub', 'https://github.com/HeWillCook/spread']]}>
+  <p>Spread plans a cookout. You send one link to the group chat and guests reply without an account. The replies turn into a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.</p>
+  <p>It’s for whoever ends up hosting.</p>
+</Hero>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={spreadImg.src} alt="Spread desktop view" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>On a laptop</b></span>
-      <span class="fp-gal-count" data-gal-count>1 / 2</span>
-    </div>
-  </div>
-  <div class="fp-gal-thumbs">
-    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={spreadImg.src} data-title="On a laptop">
-      <img src={spreadImg.src} alt="Spread desktop thumbnail" loading="lazy" />
-      <span>On a laptop</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={spreadMobileImg.src} data-title="On a phone">
-      <img src={spreadMobileImg.src} alt="Spread mobile thumbnail" style="object-fit:contain;background:#f4ece1" loading="lazy" />
-      <span>On a phone</span>
-    </button>
-  </div>
-</div>
+<Gallery of={[
+  { src: spreadImg.src, title: 'On a laptop', alt: 'Spread on a laptop' },
+  { src: spreadMobileImg.src, title: 'On a phone', alt: 'Spread on a phone' },
+]} />
+
+<Learned of={[
+  ['Real people don’t follow the happy path.', 'Someone says no and shows up anyway. Someone brings a friend. The host changes the split after a Venmo link is already out. The app has to handle all of it.'],
+  ['Round up to what the store sells.', 'The math says eleven buns, but the store sells packs of eight. So the list rounds up to packs you can actually buy.'],
+  ['Test on the real thing.', 'The app runs the same kind of database on my laptop as it does online, with nothing to install first.'],
+]} />
 
 <div class="fp-widget" style="--accent:#e84438">
   <div class="fp-widget-head">
@@ -74,19 +58,13 @@ import Pills from '../Pills.astro';
   </div>
 </div>
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>Planning</h4>
-    <ul>
-      <li>A recipe box with portions per guest, grouped by grocery aisle.</li>
-      <li>Amounts round up to what stores sell, like 8 buns or 12 cans.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>Guests and hosts</h4>
-    <ul>
-      <li>Hosts sign in through Better Auth.</li>
-      <li>The host can edit the split before anyone gets a Venmo link.</li>
-    </ul>
-  </div>
-</div>
+<Works of={[
+  ['Planning', [
+    'A recipe box of 29 dishes, with portions per guest, grouped by grocery aisle.',
+    'A maybe counts as half a guest.',
+  ]],
+  ['Guests and hosts', [
+    'Guests only need the link. Hosts sign in.',
+    'The host can edit the split before anyone gets a Venmo link.',
+  ]],
+]} />
