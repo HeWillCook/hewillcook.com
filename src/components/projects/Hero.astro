@@ -1,0 +1,18 @@
+---
+// The top of a project's page: what it is, what it is for, and the facts. The text goes in the slot.
+import Pills from '../Pills.astro';
+interface Props { when: string; tools: string[]; links?: [text: string, href: string][] }
+const { when, tools, links = [] } = Astro.props;
+---
+<div class="fp-proj-hero">
+  <div class="fp-proj-lead"><slot /></div>
+  <div class="fp-proj-meta-box">
+    <p class="fp-proj-when">{when}</p>
+    <Pills of={tools} />
+    {links.length > 0 && (
+      <div class="fp-proj-links">
+        {links.map(([text, href]) => <a class="fp-text-link" href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{text}</a>)}
+      </div>
+    )}
+  </div>
+</div>

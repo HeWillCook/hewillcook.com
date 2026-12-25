@@ -1,0 +1,8 @@
+---
+// What I took away from a project: a claim, and what happened that taught me it.
+interface Props { of: [claim: string, story: string][] }
+---
+<section class="fp-learned">
+  <h2>What I learned</h2>
+  <dl>{Astro.props.of.map(([claim, story]) => <div><dt>{claim}</dt><dd set:html={story} /></div>)}</dl>
+</section>

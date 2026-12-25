@@ -2,18 +2,18 @@
 // shows lies at height 0, so pictures and headings here are real blocks whose tops line up with the page itself.
 // Two canvases. The one behind the page is the floor. The one in front is the dark: it is black wherever no light
 // has been yet, so the lights uncover the real page, text and all.
-export interface Light { x: number; y: number; z: number; power: number; under?: boolean }
+export interface Light { x: number; y: number; z: number; power: number; /** How much of it is under the page, from 0 to 1, and how big it is */ under: number; size: number }
 /** A section of the page */
 export interface Room { top: number; bottom: number; /** How much daylight there is on the floor once it is lit */ bright: number; /** Which of the five colors its keys have */ hue: number }
-/** `y` leaves out the time the page stands still (`held`), so the floor stands still too. Daylight has come down as far as `front`. `heads` is how lit each heading is. */
-export interface View { y: number; base: number; front: number; dawn: number; lights: Light[]; rooms: Room[]; heads: number[]; time: number; mouse: [number, number]; close: number; fall: number; open: number }
+/** Daylight has come down as far as `front`. `heads` is how lit each heading is. */
+export interface View { y: number; front: number; dawn: number; lights: Light[]; rooms: Room[]; heads: number[]; time: number; mouse: [number, number]; close: number; fall: number; /** The song that is playing, in five parts */ beat: Float32Array }
 
 const EYE = 1150, MARGIN = 150, LAYERS = 18, MARKS = 8;
-const hex = (c: string) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2);
+export const hex = (c: string) => [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2);
 
 const SHARED = `#version 300 es
 precision highp float; precision highp int;
-uniform vec4 uL[5]; uniform vec3 uC[5]; uniform vec4 uB[8]; uniform vec2 uDoc; uniform float uT, uClose, uDawn, uFront;
+uniform vec4 uL[5]; uniform vec3 uC[5]; uniform vec4 uB[8]; uniform vec2 uDoc; uniform float uT, uClose, uDawn, uFront, uBeat[5];
 // Daylight follows you down the page. It has a soft edge, and it never comes in a burst
 float lit(vec2 p) { return max(1. - smoothstep(uFront - 260., uFront + 170., p.y + 26. * sin(p.x * .004 + uT * .2)), uClose); }
 float day(vec2 p) { float m = 0.; for (int i = 0; i < 8; i++) m += uB[i].z * smoothstep(uB[i].x - 170., uB[i].x + 170., p.y) * (1. - smoothstep(uB[i].y - 170., uB[i].y + 170., p.y)); return max(m * lit(p), uClose); }
@@ -93,7 +93,7 @@ void main() {
       n = normalize(n + vec3(mx, my, 0.) * .8); paint = mix(paint, vec3(.16, .19, .25), m);
     } else if (pick > .97) { // or a little lamp of the section's color, once there is light here
       vec3 c = own;
-      float d = distance(vU, vec2(.5)); float on = min(1., sunny * 2.4) * (.6 + .2 * sin(uT * 1.7 + a * 90.));
+      float d = distance(vU, vec2(.5)); float on = min(1., sunny * 2.4) * (.6 + .2 * sin(uT * 1.7 + a * 90.) + .75 * uBeat[int(b * 4.99)]);
       glow = c * (smoothstep(.1, .06, d) * 1.5 + exp(-d * d * 26.) * .16) * on; paint *= 1. - .5 * smoothstep(.17, .13, d);
     }
     vec2 g = abs(vU - .5) * 2.; paint *= 1. - .22 * smoothstep(.4, 1., max(g.x, g.y));
@@ -127,10 +127,10 @@ void main() {
 // Glass. The floor, the lights and their ribbons are drawn first; each plate then looks through at that picture. The
 // middle is frosted, so words are easy to read. The rim is thick and clear, and bends whatever passes under it.
 const GLASS_V = SHARED + PLACE + `
-layout(location = 0) in vec3 aP; uniform vec4 uSlab[48]; out vec2 vP, vU; flat out vec2 vH; flat out int vI;
-void main() { vI = gl_InstanceID; vec4 s = uSlab[vI]; vH = s.zw * .5; vU = sign(aP.xy) * (vH + 2.); vP = s.xy + vH + vU; gl_Position = place(vec3(vP, 0.)); }`;
+layout(location = 0) in vec3 aP; uniform vec4 uSlab[48]; out vec2 vP, vU; flat out vec2 vH;
+void main() { vec4 s = uSlab[gl_InstanceID]; vH = s.zw * .5; vU = sign(aP.xy) * (vH + 2.); vP = s.xy + vH + vU; gl_Position = place(vec3(vP, 0.)); }`;
 const GLASS_F = SHARED + PLACE + `
-in vec2 vP, vU; flat in vec2 vH; flat in int vI; uniform int uPane; uniform float uOpen; uniform sampler2D uScene; uniform vec3 uMouse; uniform float uRound; out vec4 o;
+in vec2 vP, vU; flat in vec2 vH; uniform sampler2D uScene; uniform vec3 uMouse; uniform float uRound; out vec4 o;
 vec3 see(vec2 p, float lod) { return textureLod(uScene, vec2((p.x - uFrom.x) / uSize.x, 1. - (p.y - uFrom.y) / uSize.y), lod).rgb; }
 void main() {
   float R = min(uRound, vH.y), rim = min(36., vH.y * .62);
@@ -158,7 +158,6 @@ void main() {
   c += e * glow * .62;
   c = mix(c, vec3(.0353, .0549, .0824), uClose * uClose);
   float a = smoothstep(.7, -.7, d);
-  if (vI == uPane) a *= 1. - smoothstep(-.3, 0., vU.x / vH.x * .5 + .5 - uOpen * 1.3); // the timeline's glass is poured by the first light to cross it
   o = vec4(c, 1.) * a;
 }`;
 // Pictures: grey until the light reaches them, and color runs in from where it came
@@ -182,10 +181,10 @@ void main() {
   vec2 t = b.xy - a.xy; float l = length(t); vec2 n = l > .01 ? vec2(-t.y, t.x) / l : vec2(0.); float f = float(i) / ${TRAIL - 1}.;
   vS = side; vA = (1. - f) * (1. - f) * smoothstep(1., 9., l); gl_Position = place(vec3(p.xy + n * side * uWide * (1. - f), p.z - 2.)) + aP.x * 0.;
 }`, TAIL_F = SHARED + `in float vS, vA; uniform vec3 uTint; out vec4 o; void main() { float a = vA * (.5 * pow(1. - abs(vS), 2.) + .7 * smoothstep(.3, 0., abs(vS))); o = vec4(pow(mix(uTint, vec3(1.), .3 * a), vec3(1. / 2.2)) * a, 0.) * (1. - uClose); }`;
-// A light that has gone under the page is drawn here, so that the plates hide it. Above the page it is part of the page.
+// The lights themselves. They are drawn before the glass, so they always pass behind it.
 const UNDER_V = SHARED + PLACE + `
-layout(location = 0) in vec3 aP; uniform vec3 uAt; out vec2 vU; void main() { vU = sign(aP.xy); gl_Position = place(uAt + vec3(vU * 66., 0.)); }`, UNDER_F = SHARED + `
-in vec2 vU; uniform vec3 uTint; out vec4 o; void main() { float d = length(vU) * 66.; float core = smoothstep(11.5, 6., d); vec3 c = mix(uTint * 1.1, vec3(1.), .85 * smoothstep(8., 2., d)) * core + uTint * (.5 * exp(-d * d / 420.) + .1 * exp(-d * d / 1900.)) * smoothstep(66., 40., d); o = vec4(pow(c, vec3(1. / 2.2)) * smoothstep(66., 30., d), core); }`;
+layout(location = 0) in vec3 aP; uniform vec3 uAt; uniform float uBig; out vec2 vU; void main() { vU = sign(aP.xy); gl_Position = place(uAt + vec3(vU * 66. * uBig, 0.)); }`, UNDER_F = SHARED + `
+in vec2 vU; uniform vec3 uTint; uniform float uShow; out vec4 o; void main() { float d = length(vU) * 66.; float core = smoothstep(11.5, 6., d); vec3 c = mix(uTint * 1.1, vec3(1.), .85 * smoothstep(8., 2., d)) * core + uTint * (.5 * exp(-d * d / 420.) + .1 * exp(-d * d / 1900.)) * smoothstep(66., 40., d); o = vec4(pow(c, vec3(1. / 2.2)) * smoothstep(66., 30., d), core) * uShow; }`;
 // Dust that hangs in the air and only shows, and only moves, where there is light
 const DUST = 150, DUST_V = SHARED + PLACE + `
 layout(location = 0) in vec3 aP; uniform float uScale; out float vA; out vec3 vC;
@@ -279,7 +278,7 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     return t;
   };
   picture(1, marks());
-  let KEY = 46, pane = -1;
+  let KEY = 46;
   const C = new Float32Array(colors.flatMap(hex)), G = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16) / 255);
   let map: WebGLTexture | null = null, W = 1, H = 1, D = 1, scale = Math.min(1.25, devicePixelRatio), slabs = new Float32Array(0), seen = new Float32Array(PLATE * 4), many = 0, words: { x: number; y: number; w: number; h: number; deep: number; tex: WebGLTexture | null; px: number[] }[] = [];
 
@@ -309,9 +308,9 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
     g.scale(k, k); g.globalCompositeOperation = 'lighter';
     g.fillStyle = '#900'; // glass lets some light through
-    many = 0; pane = -1;
+    many = 0;
     if (slabs.length < plates.length * 4) slabs = new Float32Array(plates.length * 4);
-    for (const b of plates) { const r = at(b); if (!r.w) continue; if (b.matches('.pane')) pane = many; slabs.set([r.x, r.y, r.w, r.h], many++ * 4); g.beginPath(); g.roundRect(r.x, r.y, r.w, r.h, Math.min(ROUND, r.h / 2)); g.fill(); }
+    for (const b of plates) { const r = at(b); if (!r.w) continue; slabs.set([r.x, r.y, r.w, r.h], many++ * 4); g.beginPath(); g.roundRect(r.x, r.y, r.w, r.h, Math.min(ROUND, r.h / 2)); g.fill(); }
     g.fillStyle = '#f00';
     shown = [];
     for (const b of pictures) if (b instanceof HTMLImageElement) {
@@ -345,14 +344,14 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
   function common(g: WebGL2RenderingContext, p: ReturnType<typeof build>, v: View, from: number) {
     g.useProgram(p.p);
     g.uniform4fv(p.at('uL'), L); g.uniform3fv(p.at('uC'), C); g.uniform1f(p.at('uFront'), v.front); g.uniform4fv(p.at('uB'), B);
-    g.uniform2f(p.at('uDoc'), W, D); g.uniform1f(p.at('uT'), v.time); g.uniform1f(p.at('uClose'), v.close); g.uniform1f(p.at('uDawn'), v.dawn);
+    g.uniform2f(p.at('uDoc'), W, D); g.uniform1f(p.at('uT'), v.time); g.uniform1f(p.at('uClose'), v.close); g.uniform1f(p.at('uDawn'), v.dawn); g.uniform1fv(p.at('uBeat'), v.beat);
     g.uniform2f(p.at('uFrom'), 0, from); g.uniform2f(p.at('uSize'), W, H + MARGIN * 2);
   }
   function draw(v: View) {
     const from = Math.max(0, Math.min(D - H - MARGIN * 2, v.y - MARGIN)), eye = v.y + H / 2;
     v.lights.forEach((l, i) => L.set([l.x, l.y, l.z, l.power], i * 4));
     B.fill(0); for (let i = 0; i < 8; i++) B.set(v.rooms[i] ? [v.rooms[i].top, v.rooms[i].bottom, v.rooms[i].bright, v.rooms[i].hue] : [-1e6, -1e6, 0, 0], i * 4);
-    back.style.transform = front.style.transform = `translate3d(0,${from - v.base}px,0)`;
+    back.style.transform = front.style.transform = `translate3d(0,${from}px,0)`;
     const g = gl!, tall = H + MARGIN * 2, use = (p: ReturnType<typeof build>) => { common(g, p, v, from); g.uniform2f(p.at('uEye'), W / 2, eye); g.uniform1i(p.at('uMap'), 0); g.uniform1i(p.at('uText'), 2); };
     const mouse = (p: ReturnType<typeof build>) => g.uniform3f(p.at('uMouse'), v.mouse[0], v.mouse[1], v.mouse[0] < -999 ? 0 : 1);
     g.bindFramebuffer(g.FRAMEBUFFER, rough);
@@ -372,7 +371,7 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
       words.forEach((w, i) => { const on = v.heads[i] ?? 1; if (!near(w) || on < 0.01) return; g.uniform1f(text.at('uOn'), on); g.bindTexture(g.TEXTURE_2D, w.tex); g.uniform4f(text.at('uRect'), w.x, w.y, w.w, w.h); g.uniform1f(text.at('uDeep'), w.deep); g.uniform2f(text.at('uPx'), w.px[0], w.px[1]); g.drawArraysInstanced(g.TRIANGLES, 0, 6, LAYERS); });
     }
     use(under);
-    v.lights.forEach((l, i) => { if (l.under) { g.uniform3f(under.at('uAt'), l.x, l.y, l.z); g.uniform3fv(under.at('uTint'), hues[i]); g.drawArrays(g.TRIANGLES, 0, 6); } });
+    v.lights.forEach((l, i) => { if (l.under > 0.01) { g.uniform3f(under.at('uAt'), l.x, l.y, l.z); g.uniform1f(under.at('uShow'), l.under); g.uniform1f(under.at('uBig'), l.size); g.uniform3fv(under.at('uTint'), hues[i]); g.drawArrays(g.TRIANGLES, 0, 6); } });
     g.blendFunc(g.ONE, g.ONE);
     use(tail); g.uniform1f(tail.at('uWide'), 9);
     v.lights.forEach((l, i) => {
@@ -390,13 +389,12 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, scene); g.generateMipmap(g.TEXTURE_2D);
     g.bindFramebuffer(g.READ_FRAMEBUFFER, flat); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null); g.blitFramebuffer(0, 0, w, h, 0, 0, w, h, g.COLOR_BUFFER_BIT, g.NEAREST);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    let first = 0, mine = -1;
-    for (let k = 0; k < many && first < PLATE; k++) if (near({ y: slabs[k * 4 + 1], h: slabs[k * 4 + 3] }) && (k !== pane || v.open > 0.02)) {
+    let first = 0;
+    for (let k = 0; k < many && first < PLATE; k++) if (near({ y: slabs[k * 4 + 1], h: slabs[k * 4 + 3] })) {
       seen.set(slabs.subarray(k * 4, k * 4 + 4), first * 4);
-      if (k === pane) mine = first;
       first++;
     }
-    if (first) { use(glass); mouse(glass); g.uniform1i(glass.at('uPane'), mine); g.uniform1f(glass.at('uOpen'), v.open); g.uniform1i(glass.at('uScene'), 4); g.uniform1f(glass.at('uRound'), ROUND); g.uniform4fv(glass.at('uSlab'), seen); g.drawArraysInstanced(g.TRIANGLES, 0, 6, first); }
+    if (first) { use(glass); mouse(glass); g.uniform1i(glass.at('uScene'), 4); g.uniform1f(glass.at('uRound'), ROUND); g.uniform4fv(glass.at('uSlab'), seen); g.drawArraysInstanced(g.TRIANGLES, 0, 6, first); }
     g.activeTexture(g.TEXTURE2);
     if (v.close < 0.6) { use(pic); for (const w of shown) if (near(w)) { g.bindTexture(g.TEXTURE_2D, w.tex); g.uniform4f(pic.at('uRect'), w.x, w.y, w.w, w.h); g.uniform4fv(pic.at('uCrop'), w.crop); g.drawArrays(g.TRIANGLES, 0, 6); } }
     common(dk!, dark, v, from);

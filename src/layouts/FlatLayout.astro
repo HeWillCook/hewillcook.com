@@ -13,7 +13,7 @@ import type { ComponentProps } from 'astro/types';
 /** `here` is the side of the cube this page belongs to. `bands`: the page is made of one band per side. `back`: the list this page is in. */
 type Props = ComponentProps<typeof Head> & { here?: number; wide?: boolean; bands?: boolean; back?: [name: string, href: string] };
 const { here = -1, wide = false, bands = false, back, ...head } = Astro.props;
-const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', '/building/', 3], ['About', '/about/', 4]] as const;
+const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', '/building/', 3]] as const;
 ---
 
 <!doctype html>
@@ -29,8 +29,8 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
       } catch (e) {}
       // Pages lie next to each other the way the squares of the net do, so going to one slides that way
       (function () {
-        var spot = [[0, 0], [1, 0], [2, 0], [-1, 0], [0, -1]];
-        var where = function (path) { var i = ['projects', 'blog', 'building', 'about'].indexOf(path.split('/')[1]) + 1; return { at: spot[i], deep: path.split('/').filter(Boolean).length > 1, i: i }; };
+        var spot = [[0, 0], [1, 0], [2, 0], [-1, 0]];
+        var where = function (path) { var i = ['projects', 'blog', 'building'].indexOf(path.split('/')[1]) + 1; return { at: spot[i], deep: path.split('/').filter(Boolean).length > 1, i: i }; };
         // The one thing that was pressed flies over to its own page, and back
         var fly = function (link) { if (!link) return; var pic = link.querySelector('img'), name = link.querySelector('b'); if (pic) pic.style.viewTransitionName = 'pic'; if (name) name.style.viewTransitionName = 'title'; return function () { if (pic) pic.style.viewTransitionName = ''; if (name) name.style.viewTransitionName = ''; }; };
         var pressed = null;
@@ -78,7 +78,7 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
         {back && <a class="back" href={back[1]} data-plate><Symbol name="back" />{back[0]}</a>}
         <slot />
       </main>
-      <footer class:list={['foot', { 'band last-band': bands }]} data-side={bands ? 5 : undefined} data-room={bands ? '' : undefined}>
+      <footer class:list={['foot', { 'band last-band': bands }]} data-room={bands ? '' : undefined}>
         {bands && <div class="in"><Net /></div>}
         <p class="last" data-plate>
           <a href="/#comments"><Symbol name="comment" />Comments</a>

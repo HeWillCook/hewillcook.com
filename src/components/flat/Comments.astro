@@ -1,33 +1,43 @@
 ---
 // One comment section for the whole site. New comments wait until I approve them.
 ---
-<section class="comments" id="comments">
-  <h2>Comments</h2>
-  <p class="quiet">I read each one before it shows up.</p>
+<section class="comments" id="comments" aria-label="Comments">
+  <form id="comment-form" hidden>
+    <div class="write">
+      <textarea name="text" rows="3" maxlength="1000" required aria-label="Comment" placeholder="Leave a comment"></textarea>
+      <div class="sign">
+        <input name="name" maxlength="40" required autocomplete="nickname" aria-label="Your name" placeholder="Your name" />
+        <button class="btn" type="submit">Post comment</button>
+      </div>
+      <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <p id="comment-note" role="status">I read each one before it shows up.</p>
+  </form>
   <ol id="comment-list" aria-live="polite"></ol>
   <noscript><p>Comments need JavaScript. You can always <a href="mailto:will@hewillcook.com">email me</a>.</p></noscript>
-  <form id="comment-form" hidden>
-    <label>Name<input name="name" maxlength="40" required autocomplete="nickname" /></label>
-    <label>Comment<textarea name="text" rows="3" maxlength="1000" required></textarea></label>
-    <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
-    <div class="send"><button class="btn" type="submit">Post comment</button><p id="comment-note" role="status"></p></div>
-  </form>
 </section>
 <script>
   import { API } from '../../data/api';
   interface Comment { name: string; text: string; at: string; reply?: string }
   const list = document.getElementById('comment-list')!, form = document.getElementById('comment-form') as HTMLFormElement, note = document.getElementById('comment-note')!;
-  const make = (tag: string, text: string, cls = '') => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; };
+  const make = (tag: string, text = '', cls = '') => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; };
   const day = (at: string) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  /** A name always gets the same one of the site's five colors */
+  const hue = (name: string) => [...name].reduce((n, c) => n + c.codePointAt(0)!, 0) % 5;
+  function said(name: string, text: string, at?: string) {
+    const el = make('div', '', 'said'), initial = make('span', [...name.trim()][0]?.toUpperCase() ?? '?', 'initial'), words = make('div'), by = make('p', '', 'by');
+    initial.dataset.hue = String(hue(name)); initial.setAttribute('aria-hidden', 'true');
+    by.append(make('b', name)); if (at) by.append(make('time', day(at)));
+    words.append(by, make('p', text)); el.append(initial, words);
+    return el;
+  }
   fetch(`${API}/comments`).then((r) => (r.ok ? r.json() : Promise.reject())).then((all: Comment[]) => {
     list.replaceChildren(...all.map((c) => {
-      const li = document.createElement('li'), head = make('p', '', 'by');
-      head.append(make('b', c.name), make('time', day(c.at)));
-      li.append(head, make('p', c.text));
-      if (c.reply) { const back = make('p', '', 'reply'); back.append(make('b', 'Will'), ' ' + c.reply); li.append(back); }
+      const li = document.createElement('li');
+      li.append(said(c.name, c.text, c.at));
+      if (c.reply) { const back = said('Will', c.reply); back.classList.add('reply'); li.append(back); }
       return li;
     }));
-    if (!all.length) list.replaceChildren(make('li', 'No comments yet. You’d be the first.', 'quiet'));
   }).catch(() => list.replaceChildren(make('li', 'Comments didn’t load. Try again in a bit.', 'quiet')));
   form.hidden = false;
   form.addEventListener('submit', async (e) => {

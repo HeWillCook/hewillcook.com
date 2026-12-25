@@ -67,3 +67,6 @@ export function view(eye: Vec, at: Vec): Mat {
   const y = cr(z, x);
   return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dt(x, eye), -dt(y, eye), -dt(z, eye), 1];
 }
+
+/** The camera's slow push towards a cube that has just folded, as a size, `u` seconds in. It runs on through the change of page. */
+export const push = (u: number) => 1 + (0.045 * u * u) / (u + 0.7);

@@ -13,7 +13,7 @@ What the flat pages stand on: a field of keys, drawn live. It starts dark and gr
 _Avoid_: Background, grid
 
 **Lights**:
-The five glowing dots, one color per side of the cube. They bring the floor to life, tell the timeline, and end up in the net.
+The five glowing dots, one color per side of the cube. They bring the floor to life, one rests on the timeline, and they end up in the net.
 _Avoid_: Orbs, dots, particles
 
 **Glass**:
@@ -24,7 +24,7 @@ _Avoid_: Card, panel
 How far down Home has been lit so far. It follows you down the page and stays, also after going Back.
 
 **Timeline**:
-Will's story on Home in five points. The page stands still while a light brings in one point at a time.
+Will's story on Home, as marks on a line across the page. Pointing at a mark, or tapping it, shows what happened. The text is in `src/data/life.ts`.
 _Avoid_: Story section, about
 
 **Net**:

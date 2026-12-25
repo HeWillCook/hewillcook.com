@@ -60,7 +60,9 @@ export type Water = import('./water').Water;
 
 export async function createScene(canvas: HTMLCanvasElement, base: string, still: () => boolean) {
   const phone = innerWidth <= 860;
-  const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // The picture is solid, and saying so spares the browser from blending the whole window with what is behind it
+  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, stencil: false, powerPreference: 'high-performance' })!;
+  const r = new T.WebGLRenderer({ canvas, context, antialias: false });
   r.toneMapping = T.NeutralToneMapping;
   r.shadowMap.enabled = true;
   r.shadowMap.type = T.PCFSoftShadowMap;
@@ -542,6 +544,11 @@ export async function createScene(canvas: HTMLCanvasElement, base: string, still
   scene.remove(early); // the materials stay, so what was built for them does too
   cam.position.set(9, 5, 14);
   cam.lookAt(0, 0, 0);
+  // An empty picture first, to set aside everything it is drawn on. Together with the first full one it would hold up the browser
+  scene.visible = false;
+  finish.render(scene, cam, null);
+  await settled();
+  scene.visible = true;
   r.shadowMap.needsUpdate = true;
   finish.render(scene, cam, null);
   await settled();

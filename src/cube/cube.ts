@@ -17,6 +17,7 @@ export interface Pose {
   lift: number; // how far the panes stand off the surface
   page: number; // 1 when a page fills the window
   ring?: number; // 1 when the ring has moved out of view
+  live?: number; // the side whose live page is showing
 }
 /** What the Blender scene has to provide. */
 export interface Scene {
@@ -77,6 +78,10 @@ export function createCube(o: CubeOptions) {
   let filmed = false; // standing where the film's camera stands, also in a tall window
   let sink = 0; // the puzzle sits a little higher, clear of its buttons
   const panes = SPOTS.map((s) => document.getElementById(s.id)!);
+  let inked = false; // the text is drawn on the glass as well
+  // With the scene running the live page never travels: redrawing its text in 3D on every frame is what makes a move
+  // stutter. The cube has the same text on its glass, so that does the moving and the page is there when it stops.
+  const live = { side: o.start, a: 1 };
   const tiles: TileState = { raise: SPOTS.map(() => 0), open: SPOTS.map(() => 0), focus: TILE[SPOTS.find((s) => s.side === o.start)!.id], tilt: [0, 0] };
   const opening = SPOTS.map(() => ({ t: 0, to: 0, wait: 0, done: [] as (() => void)[] }));
   let over = -1, pressed = -1, aim: [number, number] = [0, 0], stirred = 0, skipped = 0, painted = '';
@@ -156,50 +161,59 @@ export function createCube(o: CubeOptions) {
 
   // ---- Drawing ----
   const flat: Mat = scale(1, 1, 1);
+  /** How much of a pane shows: an open one fades in on its way forward. */
+  const seen = (i: number) => String(+(live.a * (panes[i].classList.contains('big') && SPOTS[i].id !== 'post' ? smooth(tiles.open[i], 0.36, 0.86) : 1)).toFixed(3));
+  const put = (el: HTMLElement, k: 'visibility' | 'opacity' | 'clipPath', v: string) => { if (el.style[k] !== v) el.style[k] = v; };
   function paintPages(p: Pose) {
+    const flying = deep();
+    if (flying && (mode !== 'page' || moving)) {
+      // It stays where it was for the moment it takes to go. The cube has hardly moved by then
+      o.rooms.forEach((el, i) => put(el, 'visibility', live.a > 0 && i === live.side ? 'visible' : 'hidden'));
+      if (live.a > 0) SPOTS.forEach((s, i) => { if (s.side === live.side) put(panes[i], 'opacity', seen(i)); });
+      return;
+    }
     const show = p.dom > 0.004;
-    const live = deep();
-    const rest = live && mode === 'page' && !moving;
     const persp = flat.slice();
     persp[11] = -1 / P;
     const cam = mul(mul(persp, mul(move(0, 0, P), scale(k, -k, k))), view(p.eye, p.at));
     const body = mul(cam, compose([0, 0, 0], p.q));
     o.rooms.forEach((el, i) => {
-      if (!show || (rest && i !== side)) { el.style.visibility = 'hidden'; return; }
+      if ((!show && !flying) || (flying && (i !== side || inked))) { el.style.visibility = 'hidden'; return; }
       const n = i >= 4 ? p.size[1] : i % 2 ? p.size[0] : p.size[2];
       const w = i >= 4 ? p.size[0] : i % 2 ? p.size[2] : p.size[0];
       const h = i >= 4 ? p.size[2] : p.size[1];
       const turned = qmul(p.q, SIDES[i]);
       // Is this side turned towards the camera?
-      const m = mul(body, mul(compose([0, 0, 0], SIDES[i]), move(0, 0, n / 2 + (live ? GLASS : 0))));
+      const m = mul(body, mul(compose([0, 0, 0], SIDES[i]), move(0, 0, n / 2 + (flying ? GLASS : 0))));
       const normal: Vec = [2 * (turned[0] * turned[2] + turned[1] * turned[3]), 2 * (turned[1] * turned[2] - turned[0] * turned[3]), 1 - 2 * (turned[0] ** 2 + turned[1] ** 2)];
       const c: Vec = normal.map((v) => (v * n) / 2) as Vec;
-      const seen = normal[0] * (p.eye[0] - c[0]) + normal[1] * (p.eye[1] - c[1]) + normal[2] * (p.eye[2] - c[2]);
-      if (seen <= 0.02) { el.style.visibility = 'hidden'; return; }
+      const towards = normal[0] * (p.eye[0] - c[0]) + normal[1] * (p.eye[1] - c[1]) + normal[2] * (p.eye[2] - c[2]);
+      if (towards <= 0.02) { el.style.visibility = 'hidden'; return; }
       const pw = phone() ? box.width : PAGE, ph = phone() ? box.height : PAGE;
       const sx = (w * GRID) / pw, sy = (h * GRID) / ph;
       const full = mul(mul(move(W / 2 - box.left, H / 2 - box.top, 0), m), mul(scale(sx, -sy, 1 / k), move(-pw / 2, -ph / 2, 0)));
       el.style.visibility = 'visible';
-      el.style.opacity = String(p.dom);
-      el.style.zIndex = String(Math.round(seen * 10));
+      el.style.opacity = flying ? '' : String(p.dom);
+      el.style.zIndex = String(Math.round(towards * 10));
       el.style.transform = `matrix3d(${full.map((v) => +v.toFixed(7)).join(',')})`;
     });
-    if (!live) return void root.style.setProperty('--lift', `${(p.lift * k).toFixed(2)}px`);
+    if (!flying) return void root.style.setProperty('--lift', `${(p.lift * k).toFixed(2)}px`);
     SPOTS.forEach((s, i) => {
-      if (rest && s.side !== side) return;
+      if (s.side !== side) return;
       const e = tiles.open[i], z = (p.lift + tiles.raise[i] + e * OPEN + Math.sin(PI * e) * 0.42) * k;
       const el = panes[i];
       if (!el.classList.contains('big')) {
         el.style.transform = `translateZ(${z.toFixed(2)}px)`;
-        el.style.opacity = el.style.clipPath = '';
+        put(el, 'opacity', live.a < 1 ? seen(i) : '');
+        put(el, 'clipPath', '');
         if (s.id === 'post' && el.style.width) grow(el, 0);
         return;
       }
       if (s.id === 'post') {
         // The article never goes away: its pane widens and its words get bigger.
         el.style.transform = `translateZ(${z.toFixed(2)}px)`;
-        el.style.opacity = '1';
-        el.style.clipPath = '';
+        put(el, 'opacity', seen(i));
+        put(el, 'clipPath', '');
         grow(el, e);
         return;
       }
@@ -207,13 +221,14 @@ export function createCube(o: CubeOptions) {
       const [x, y, w, h] = s.rect;
       const g = mix(w, PAGE, e) / PAGE;
       el.style.transform = `translate3d(${(x * (1 - e)).toFixed(2)}px, ${(y * (1 - e)).toFixed(2)}px, ${z.toFixed(2)}px) scale(${g.toFixed(5)})`;
-      el.style.opacity = String(smooth(e, 0.36, 0.86));
+      put(el, 'opacity', seen(i));
       // The 3D picture makes the trip, and the page's own one takes over once it has stopped.
       // On another picture of the gallery there is nothing to match, so that one fades.
       const first = !/^\s*([2-9]|\d\d)/.test(el.querySelector('.fp-gal-count')?.textContent ?? '');
       el.style.setProperty('--pic', first ? (e > 0.9995 ? '1' : '0') : smooth(e, 0.8, 0.98).toFixed(3));
       const cut = PAGE - mix(h, PAGE, e) / g;
-      el.style.clipPath = cut > 0.5 ? `inset(0 0 ${cut.toFixed(1)}px 0)` : '';
+      const clip = cut > 0.5 ? `inset(0 0 ${cut.toFixed(1)}px 0)` : '';
+      put(el, 'clipPath', clip);
     });
   }
 
@@ -255,21 +270,21 @@ export function createCube(o: CubeOptions) {
     const resting = mode === 'page' && !moving;
     // With nobody touching anything, space still drifts by, at half the frame rate and then not at all.
     const quiet = now - stirred;
-    if (resting && !live && !inked && quiet > 1500 && (skipped = 1 - skipped)) return void wake();
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    if (resting && !stirring && !inked && quiet > 1500 && (skipped = 1 - skipped)) return void wake();
+    // A frame can carry a time from just before the move began. Going backwards would break the easing, and everything placed by it
+    const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05);
     last = now;
     step(dt);
-    if (moving || mode !== 'page' || live || inked || (deep() && !still() && quiet < 45000)) wake();
+    if (moving || mode !== 'page' || stirring || inked || (deep() && !still() && quiet < 45000)) wake();
   }
-  let inked = false;
-  let live = false; // something on the page is still moving
+  let stirring = false; // something on the page is still moving
   function springs(dt: number) {
     const snap = still() || dt === 0;
-    live = false;
+    stirring = false;
     const ease = (now: number, want: number, rate: number) => {
       const d = want - now;
       if (snap || Math.abs(d) < 0.00004) return want;
-      live = true;
+      stirring = true;
       return now + d * (1 - Math.exp(-dt * rate));
     };
     const reading = opening.some((v) => v.to) || side === 2 ? 0.45 : 1;
@@ -282,7 +297,7 @@ export function createCube(o: CubeOptions) {
       tiles.raise[i] = ease(tiles.raise[i], want, 13);
       const v = opening[i];
       if (v.t !== v.to) {
-        live = true;
+        stirring = true;
         if (v.wait > 0 && !snap) { v.wait -= dt; return; }
         v.t = snap ? v.to : clamp(v.t + (Math.sign(v.to - v.t) * dt) / 0.64);
         if (Math.abs(v.t - v.to) < 0.001) v.t = v.to;
@@ -291,6 +306,18 @@ export function createCube(o: CubeOptions) {
       }
     });
   }
+  /** The live page goes as soon as the camera sets out, and comes back once it has arrived. */
+  function handOver(dt: number) {
+    const here = mode === 'page' && !moving && !inked;
+    if (here && live.side !== side) { live.side = side; live.a = 0; }
+    const step = dt === 0 || still() ? 1 : dt / (here ? 0.14 : 0.09);
+    live.a = clamp(live.a + (here ? step : -step));
+    if (live.a > 0 && live.a < 1) stirring = true;
+    pose.dom = live.a;
+    pose.live = live.side;
+  }
+  /** Put each tray where its pane already is. On a phone the page itself fills the window, so its tray stays shut. */
+  const seat = () => opening.forEach((v, i) => { if (v.t === v.to) tiles.open[i] = deep() ? v.t : 0; });
   function step(dt: number) {
     clock += dt;
     if (deep()) springs(dt);
@@ -306,6 +333,7 @@ export function createCube(o: CubeOptions) {
       pose = t < 1 ? blend(from, goal(), t) : goal();
       if (t >= 1) { moving = gliding = filmed = false; settle(); }
     } else pose = goal();
+    if (deep()) handOver(dt);
     if (mode !== 'page' || moving) { painted = ''; paintPages(pose); }
     else if (deep()) rest();
     paintGizmo(pose);
@@ -313,7 +341,7 @@ export function createCube(o: CubeOptions) {
   }
   /** At rest on a page: only touch the document when something has moved. */
   function rest() {
-    const now = `${side}|${tiles.tilt.map((v) => v.toFixed(5))}|${tiles.raise.map((v) => v.toFixed(4))}|${tiles.open.map((v) => v.toFixed(4))}|${box.width}|${W}|${H}`;
+    const now = `${side}|${live.a}|${tiles.tilt.map((v) => v.toFixed(5))}|${tiles.raise.map((v) => v.toFixed(4))}|${tiles.open.map((v) => v.toFixed(4))}|${box.width}|${W}|${H}`;
     if (now === painted) return;
     painted = now;
     paintPages(pose);
@@ -336,7 +364,7 @@ export function createCube(o: CubeOptions) {
   let scrolled = 0;
   function lift3d() {
     // Leave normal page flow: every side takes the window's size and joins the cube.
-    if (root.classList.contains('cube-3d')) return;
+    if (deep() || root.classList.contains('cube-3d')) return void measure();
     measure();
     scrolled = window.scrollY;
     root.style.setProperty('--room-w', `${phone() ? box.width : PAGE}px`);
@@ -349,11 +377,13 @@ export function createCube(o: CubeOptions) {
   }
   function settle() {
     if (mode !== 'page') return;
-    root.classList.remove('cube-3d');
-    o.rooms.forEach((el) => {
-      el.style.transform = el.style.opacity = el.style.visibility = el.style.zIndex = '';
-      el.scrollTop = 0;
-    });
+    if (root.classList.contains('cube-3d')) {
+      root.classList.remove('cube-3d');
+      o.rooms.forEach((el) => {
+        el.style.transform = el.style.opacity = el.style.visibility = el.style.zIndex = '';
+        el.scrollTop = 0;
+      });
+    }
     painted = '';
     if (deep()) rest();
     else panes.forEach((el) => { el.style.transform = el.style.opacity = el.style.clipPath = el.style.width = ''; el.style.removeProperty('--by'); });
@@ -382,6 +412,9 @@ export function createCube(o: CubeOptions) {
       pose = facePose(to);
       moving = false;
       t = 1;
+      live.side = to;
+      live.a = 1;
+      pose.live = to;
       settle();
       scene?.frame(pose, 0, false, tiles);
       paintGizmo(pose);
@@ -477,11 +510,13 @@ export function createCube(o: CubeOptions) {
       clock = 0;
       moving = false;
       t = 1;
+      live.a = 0;
       pose = farPose();
       o.onMode?.(mode, side);
     },
     attach(s: Scene) {
       scene = s;
+      seat(); // a project opened by its own address was open before there was a scene
       if (mode !== 'page' || moving) { from = { ...pose }; begin(0.8, 0); }
       else { pose = facePose(side); s.frame(pose, 0, false, tiles); if (deep()) rest(); stir(); }
     },
@@ -512,7 +547,11 @@ export function createCube(o: CubeOptions) {
     /** The page's layout changed under us: place its panes again. */
     repaint() { painted = ''; stir(); },
     resize() {
+      const was = deep();
       measure();
+      // The solid parts were last measured on the phone's layout
+      if (deep() && !was) for (let i = 0; i < 5; i++) scene!.trays.refresh(i);
+      if (mode !== 'page' || moving) { if (deep()) root.classList.remove('cube-3d'); else lift3d(); }
       if (root.classList.contains('cube-3d')) {
         root.style.setProperty('--room-w', `${phone() ? box.width : PAGE}px`);
         root.style.setProperty('--room-h', `${phone() ? box.height : PAGE}px`);
@@ -520,7 +559,7 @@ export function createCube(o: CubeOptions) {
         root.style.setProperty('--room-y', `${box.top}px`);
       }
       scene?.resize();
-      opening.forEach((v, i) => { if (v.t === v.to) tiles.open[i] = deep() ? v.t : 0; }); // on a phone the page itself fills the window, so its tray stays shut
+      seat();
       if (mode === 'page' && !moving) {
         pose = facePose(side);
         painted = '';

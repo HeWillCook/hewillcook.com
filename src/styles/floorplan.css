@@ -579,15 +579,6 @@
   line-height: 1.1;
   white-space: nowrap;
 }
-.fp-proj-layer {
-  padding: 2px 8px;
-  border-radius: 5px;
-  font: 500 11.5px var(--font-mono);
-  background: color-mix(in srgb, var(--accent, #4f8dff) 15%, var(--pf-carbon));
-  border: 1px solid color-mix(in srgb, var(--accent, #4f8dff) 36%, var(--pf-line));
-  color: var(--pf-chalk);
-  white-space: nowrap;
-}
 .fp-proj-bar-r {
   display: flex;
   align-items: center;

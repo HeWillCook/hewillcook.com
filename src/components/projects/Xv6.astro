@@ -1,19 +1,16 @@
 ---
-// Xv6's page. The flat site and the cube both draw it from here.
+// xv6. The flat site and the cube both draw it from here.
 import { xv6ArchRaw } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      xv6 is MIT’s small teaching version of Unix. For CS 3210 I added about 20 system calls, copy-on-write fork, threads, a priority scheduler and a driver for Intel’s e1000 network card. I did it solo, in a little over 2,000 lines of C.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['C', 'x86', 'QEMU', 'GDB', 'PCI / MMIO / DMA', 'tcpdump']} />
-  </div>
-</div>
+<Hero when="Fall 2026, on my own, for CS 3210" tools={['C', 'x86', 'QEMU', 'GDB', 'PCI / MMIO / DMA', 'tcpdump']} links={[]}>
+  <p>xv6 is a small version of Unix that MIT made for teaching. I added about 20 system calls, copy-on-write fork, threads, a priority scheduler and a driver for Intel’s e1000 network card, in a little over 2,000 lines of C.</p>
+  <p>It’s for learning how an operating system works by building the parts yourself. Copy-on-write fork is the project that has shaped me most.</p>
+</Hero>
 
 <div class="fp-xv6-dual">
   <div class="fp-widget" data-ring-box style="--accent:#4f8dff">
@@ -50,31 +47,26 @@ import Pills from '../Pills.astro';
   </div>
 </div>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={xv6ArchRaw.src} alt="xv6 kernel and e1000 driver architecture diagram" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>Architecture</b></span>
-    </div>
-  </div>
-</div>
+<Learned of={[
+  ['Design first, then code.', 'My first try at copy-on-write fork got way too complicated, so I stopped for the day. The next morning I started over with a simpler design and finished in a few hours.'],
+  ['One keyword can be the whole bug.', 'The network card changes memory on its own. Without <code>volatile</code>, the compiler assumes nothing else touches that memory and keeps using an old value. I learned that one the hard way.'],
+  ['The manual is most of the work.', 'Before I could send a packet, I had to read Intel’s manual and write an <code>lspci</code> system call just to find the card. From there I built up until two xv6 machines were exchanging packets.'],
+]} />
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>Kernel</h4>
-    <ul>
-      <li>Copy-on-write <code>fork()</code> with a reference count on every page.</li>
-      <li>Lazy allocation, backed by one shared page of zeros.</li>
-      <li>A preemptive priority scheduler with FIFO and round-robin policies you can change while a process runs.</li>
-      <li>A <code>clone</code> system call for threads, with spinlocks and mutexes built on top.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>Network driver</h4>
-    <ul>
-      <li>Device registers, DMA rings and interrupts, written from Intel’s manual.</li>
-      <li>An <code>lspci</code> system call that lists what is on the PCI bus.</li>
-      <li>Tested by sending packets between two xv6 machines and reading them in tcpdump.</li>
-    </ul>
-  </div>
-</div>
+<Gallery of={[
+  { src: xv6ArchRaw.src, title: 'How the parts fit together', alt: 'Diagram of the xv6 kernel and the e1000 driver' },
+]} />
+
+<Works of={[
+  ['Kernel', [
+    'Copy-on-write <code>fork()</code> with a reference count on every page.',
+    'Memory is only handed out when a program first touches it, starting from one shared page of zeros.',
+    'A preemptive priority scheduler with FIFO and round-robin policies you can change while a process runs.',
+    'A <code>clone</code> system call for threads, with spinlocks and mutexes built on top.',
+  ]],
+  ['Network driver', [
+    'Device registers, DMA rings and interrupts, written from Intel’s manual.',
+    'Tested in QEMU by sending packets between two xv6 machines and reading them in tcpdump.',
+    'I tracked down kernel panics and race conditions with GDB.',
+  ]],
+]} />

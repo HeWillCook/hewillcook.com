@@ -1,51 +1,29 @@
 ---
-// Pixle's page. The flat site and the cube both draw it from here.
+// Pixle. The flat site and the cube both draw it from here.
 import { pixleGalleryImg, pixleImg, pixlePartyImg, pixleScoresImg } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      Everyone gets the same secret prompt and a 32×32 canvas. When the five minutes are up, Claude Haiku scores each painting out of 1,000 without seeing who made it.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['TypeScript', 'HTML5 Canvas', 'Claude Haiku', 'WebSockets']} />
-    <div class="fp-proj-links">
-      <a class="fp-text-link" href="https://pixle.app.space" target="_blank" rel="noopener noreferrer">pixle.app.space</a>
-      <a class="fp-text-link" href="https://github.com/HeWillCook/pixle" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
-  </div>
-</div>
+<Hero when="Started November 2026" tools={['TypeScript', 'React', 'HTML5 Canvas', 'Cloudflare', 'WebSockets', 'Claude Haiku']} links={[['Play it', 'https://pixle.app.space'], ['GitHub', 'https://github.com/HeWillCook/pixle']]}>
+  <p>Pixle is a daily pixel-art game. Everyone gets the same prompt, five minutes and a 32×32 canvas. Claude Haiku guesses what you drew, then scores it out of 1,000.</p>
+  <p>It’s for playing with friends. You can paint one canvas together while Haiku guesses, or all paint the same theme and rate each other. Coding agents wrote most of the code. I designed it, directed them and checked the work.</p>
+</Hero>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={pixleImg.src} alt="Pixle sunset porch" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>The porch</b></span>
-      <span class="fp-gal-count" data-gal-count>1 / 4</span>
-    </div>
-  </div>
-  <div class="fp-gal-thumbs">
-    <button type="button" class="fp-gal-thumb" aria-pressed="true" data-src={pixleImg.src} data-title="The porch">
-      <img src={pixleImg.src} alt="Porch thumbnail" loading="lazy" />
-      <span>The porch</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixlePartyImg.src} data-title="Party mode">
-      <img src={pixlePartyImg.src} alt="Party thumbnail" loading="lazy" />
-      <span>Party mode</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixleScoresImg.src} data-title="Scores">
-      <img src={pixleScoresImg.src} alt="Scores thumbnail" loading="lazy" />
-      <span>Scores</span>
-    </button>
-    <button type="button" class="fp-gal-thumb" aria-pressed="false" data-src={pixleGalleryImg.src} data-title="Gallery">
-      <img src={pixleGalleryImg.src} alt="Gallery thumbnail" loading="lazy" />
-      <span>Gallery</span>
-    </button>
-  </div>
-</div>
+<Gallery of={[
+  { src: pixleImg.src, title: 'The porch', alt: 'Pixle’s home screen, a porch at sunset' },
+  { src: pixlePartyImg.src, title: 'Party mode', alt: 'A party room' },
+  { src: pixleScoresImg.src, title: 'Scores', alt: 'Scores from Claude Haiku' },
+  { src: pixleGalleryImg.src, title: 'Gallery', alt: 'The gallery of finished paintings' },
+]} />
+
+<Learned of={[
+  ['Ask for a guess before giving the answer.', 'A judge that already knows the prompt can find it in almost any drawing. So Haiku has to say what it sees first, and only then does it learn what you were asked to paint.'],
+  ['Don’t trust the browser.', 'The server checks every pixel, runs the clock and keeps everyone else’s canvas hidden until the round is over.'],
+  ['Cap anything that costs money.', 'Every score is a paid AI call. The whole game shares a budget of 2,000 a day.'],
+]} />
 
 <div class="fp-widget" style="--accent:#e84438">
   <div class="fp-widget-head">
@@ -76,20 +54,15 @@ import Pills from '../Pills.astro';
   </div>
 </div>
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>The daily game</h4>
-    <ul>
-      <li>The canvas has undo, redo and a fill bucket.</li>
-      <li>Writing the answer out in letters costs you points.</li>
-      <li>Finished paintings hang in a public gallery with their scores.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>Party mode</h4>
-    <ul>
-      <li>Friends join with a four-character room code and paint one canvas together.</li>
-      <li>Haiku guesses what it is while you paint.</li>
-    </ul>
-  </div>
-</div>
+<Works of={[
+  ['Every day', [
+    'The canvas has undo, redo and a fill bucket.',
+    'Writing the answer out in letters costs you points.',
+    'Finished paintings hang in a public gallery with their scores.',
+  ]],
+  ['With friends', [
+    'A four-character code gets you into a room.',
+    'In Co-op you paint one canvas together, and Haiku guesses as you go.',
+    'In Build Battle everyone paints the same theme, then rates the others from 1 to 5.',
+  ]],
+]} />

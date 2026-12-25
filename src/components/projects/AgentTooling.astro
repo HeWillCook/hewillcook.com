@@ -1,48 +1,34 @@
 ---
-// AgentTooling's page. The flat site and the cube both draw it from here.
+// Agent Tooling. The flat site and the cube both draw it from here.
 import { agentArchRaw } from './images';
-import Pills from '../Pills.astro';
+import Hero from './Hero.astro';
+import Gallery from './Gallery.astro';
+import Learned from './Learned.astro';
+import Works from './Works.astro';
 ---
 
-<div class="fp-proj-hero">
-  <div>
-    <p class="fp-proj-lead">
-      <strong>apply</strong> checks job boards each morning and ranks the internships that fit me. I still apply to them myself. <strong>usage-dash</strong> tracks how much I use each AI coding tool, and it supplies the numbers on this site’s Building page.
-    </p>
-  </div>
-  <div class="fp-proj-meta-box">
-    <Pills of={['TypeScript', 'Bun', 'SQLite', 'MCP', 'Cloudflare Access']} />
-    <div class="fp-proj-links">
-      <a class="fp-text-link" href="https://github.com/HeWillCook/ai-usage-dashboard" target="_blank" rel="noopener noreferrer">
-        usage-dash on GitHub
-      </a>
-    </div>
-  </div>
-</div>
+<Hero when="Since November 2026" tools={['TypeScript', 'Bun', 'SQLite', 'MCP', 'Cloudflare Access']} links={[['usage-dash on GitHub', 'https://github.com/HeWillCook/ai-usage-dashboard']]}>
+  <p>Two tools I use every day. <strong>apply</strong> checks job boards each morning and ranks the internships that fit me. I still apply to them myself. <strong>usage-dash</strong> tracks how much I use each AI coding tool, and it supplies the numbers on this site’s Building page.</p>
+  <p>Coding agents wrote most of the code. I designed them, directed the agents and checked the work.</p>
+</Hero>
 
-<div class="fp-gallery" data-gallery>
-  <div class="fp-gal-stage">
-    <img src={agentArchRaw.src} alt="AI agent tooling architecture diagram" data-gal-main loading="lazy" />
-    <div class="fp-gal-bar">
-      <span class="fp-gal-cap" data-gal-cap><b>Architecture</b></span>
-    </div>
-  </div>
-</div>
+<Gallery of={[
+  { src: agentArchRaw.src, title: 'How they work', alt: 'Diagram of apply and usage-dash' },
+]} />
 
-<div class="fp-spec-grid">
-  <div class="fp-spec-card">
-    <h4>apply</h4>
-    <ul>
-      <li>Job posts are treated as untrusted input.</li>
-      <li>If a run fails validation, it is rolled back and never published.</li>
-      <li>The results sit behind a private login.</li>
-    </ul>
-  </div>
-  <div class="fp-spec-card">
-    <h4>usage-dash</h4>
-    <ul>
-      <li>Reads the local logs from Claude Code, Codex, Antigravity and OpenCode.</li>
-      <li>Publishes totals and model names only, never prompts.</li>
-    </ul>
-  </div>
-</div>
+<Learned of={[
+  ['Treat anything from the web as untrusted.', 'A job post is text a stranger wrote, and an agent is going to read it. The post is something to rank, never something to obey.'],
+  ['Let a script have the last word.', 'A validator checks what the agents hand in, and they get up to three tries to fix it. If it still fails, the run is rolled back and nothing is published.'],
+  ['Say when a number is a guess.', 'usage-dash can’t see Claude’s exact limit, so it labels that number as an estimate.'],
+]} />
+
+<Works of={[
+  ['apply', [
+    'Runs by itself every morning.',
+    'The results sit behind a private login.',
+  ]],
+  ['usage-dash', [
+    'Reads the local logs from Claude Code, Codex, Antigravity and OpenCode.',
+    'Publishes totals and model names only, never prompts.',
+  ]],
+]} />

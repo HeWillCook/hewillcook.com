@@ -1,0 +1,101 @@
+---
+// A small block with one of my favorite songs, picked at random. Thirty-second previews, streamed from Apple; the title links to the full song.
+import { SONGS, LOOKUP, type Track } from '../../data/songs';
+import Symbol from '../Symbol.astro';
+// The same five colors as the lights, which move to the same five parts of the song
+const COLORS = ['#e84438', '#9bb4ce', '#4f8dff', '#68c7e8', '#9b8aff'];
+let found: Track[] = [];
+try { found = (await (await fetch(LOOKUP, { signal: AbortSignal.timeout(6000) })).json()).results; } catch {}
+const songs = SONGS.map((song) => {
+  const t = found.find((f) => f.trackId === song.id);
+  return { ...song, preview: t?.previewUrl, cover: t?.artworkUrl100?.replace('100x100', '200x200'), href: t?.trackViewUrl ?? `https://music.apple.com/us/song/${song.id}` };
+});
+const first = songs[0];
+---
+<div class="player" id="player" role="group" aria-labelledby="player-name" data-plate>
+  <div class="cover"><img src={first.cover} alt="" width="58" height="58" decoding="async" referrerpolicy="no-referrer" /><span class="bars" aria-hidden="true">{COLORS.map((c) => <i style={`background:${c}`} />)}</span></div>
+  <div class="song">
+    <p class="what-it-is" id="player-name" role="status">Some of my favorite songs</p>
+    <p class="name"><a href={first.href} target="_blank" rel="noopener noreferrer"><b>{first.title}</b></a><span>{first.artist}</span></p>
+  </div>
+  <button class="go" type="button" data-play aria-label="Play"><Symbol name="play" /><Symbol name="pause" /></button>
+  <button class="skip-song" type="button" data-skip aria-label="Next song"><Symbol name="next" /></button>
+</div>
+<script type="application/json" id="songs" set:html={JSON.stringify(songs).replace(/</g, '\\u003c')}></script>
+<script is:inline>
+  // Pick the song before anything is painted
+  (function () {
+    var box = document.getElementById('player'), all = JSON.parse(document.getElementById('songs').textContent), last = null;
+    try { last = sessionStorage.getItem('song'); } catch (e) {}
+    var order = all.map(function (_, i) { return i; });
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+    if (String(all[order[0]].id) === last) order.push(order.shift());
+    var s = all[order[0]];
+    box.dataset.order = order.join();
+    if (s.cover) box.querySelector('img').src = s.cover;
+    box.querySelector('b').textContent = s.title; box.querySelector('.name span').textContent = s.artist; box.querySelector('a').href = s.href;
+  })();
+</script>
+<script>
+  import { LOOKUP, type Track } from '../../data/songs';
+  import { beat, hear } from '../../scripts/sound';
+  interface Song { id: number; title: string; artist: string; preview?: string; cover?: string; href: string }
+  const box = document.getElementById('player')!, songs: Song[] = JSON.parse(document.getElementById('songs')!.textContent!), order = box.dataset.order!.split(',').map(Number);
+  const button = box.querySelector<HTMLButtonElement>('[data-play]')!, img = box.querySelector('img')!, title = box.querySelector('b')!, artist = box.querySelector('.name span')!, link = box.querySelector('a')!, note = box.querySelector('.what-it-is')!, NAME = note.textContent!;
+  const audio = new Audio(), VOLUME = 0.7, bars = [...box.querySelectorAll<HTMLElement>('.bars i')], moves = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  audio.preload = 'none';
+  audio.crossOrigin = 'anonymous'; // so that the lights can listen along (scripts/sound.ts)
+  let at = 0, playing = false, looked = false, quiet = 0, out: ReturnType<typeof hear> | null = null;
+  const song = () => songs[order[at]];
+  function dance() {
+    bars.forEach((b, i) => (b.style.transform = `scaleY(${(0.16 + 0.84 * beat[i]).toFixed(3)})`));
+    if (playing) requestAnimationFrame(dance);
+  }
+  const paint = () => { box.classList.toggle('on', playing); button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${song().title} by ${song().artist}`); };
+  // Preview addresses change now and then, so look them up again if one fails
+  async function look() {
+    looked = true;
+    const found: Track[] = (await (await fetch(LOOKUP)).json()).results;
+    for (const s of songs) { const t = found.find((f) => f.trackId === s.id); if (t?.previewUrl) s.preview = t.previewUrl; }
+  }
+  async function play() {
+    const mine = song();
+    clearTimeout(quiet);
+    if (moves && !playing) requestAnimationFrame(dance);
+    playing = true; note.textContent = NAME; paint();
+    out ??= hear(audio);
+    out.wake();
+    try {
+      if (!mine.preview && !looked) await look();
+      if (audio.dataset.id !== String(mine.id)) { audio.src = mine.preview!; audio.dataset.id = String(mine.id); }
+      await audio.play();
+      out.fade(VOLUME, 0.35);
+    } catch (e) {
+      if ((e as Error).name === 'AbortError' || song() !== mine || !playing) return;
+      audio.dataset.id = '';
+      if (!looked) { try { await look(); return play(); } catch {} }
+      playing = false; paint();
+      note.textContent = 'That preview didn’t load';
+    }
+  }
+  const stop = (seconds = 0.35) => { playing = false; paint(); out?.fade(0, seconds); clearTimeout(quiet); quiet = window.setTimeout(() => audio.pause(), seconds * 1000 + 50); };
+  function next() {
+    at = (at + 1) % order.length;
+    const s = song(), then = songs[order[(at + 1) % order.length]];
+    audio.pause(); clearTimeout(quiet);
+    box.style.setProperty('--done', '0');
+    title.textContent = s.title; artist.textContent = s.artist; link.href = s.href;
+    note.textContent = NAME;
+    if (s.cover) img.src = s.cover;
+    if (then.cover) new Image().src = then.cover;
+    try { sessionStorage.setItem('song', String(s.id)); } catch {}
+    if (playing) play(); else paint();
+  }
+  try { sessionStorage.setItem('song', String(song().id)); } catch {}
+  button.addEventListener('click', () => (playing ? stop() : play()));
+  box.querySelector('[data-skip]')!.addEventListener('click', next);
+  audio.addEventListener('timeupdate', () => box.style.setProperty('--done', String(audio.currentTime / (audio.duration || 30))));
+  audio.addEventListener('ended', next);
+  addEventListener('fold-away', () => playing && stop(4.2)); // the cube brings its own music
+  paint();
+</script>

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/floorplan.css';
-import '../styles/project.css';
+import '../styles/project.css?cube'; // its own copy: shared with the flat site, Astro would load it last and undo cube.css
 import '../styles/vim-hunt.css';
 import '../styles/cube.css';
 import Head from '../components/Head.astro';

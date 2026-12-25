@@ -1,0 +1,62 @@
+---
+// A timeline across the page. Point at a mark, or tap it, to read about it.
+import { getImage } from 'astro:assets';
+import { LIFE, START } from '../../data/life';
+const found = import.meta.glob<{ default: ImageMetadata }>('../../assets/life/*.jpg', { eager: true });
+const pictures = await Promise.all(LIFE.map((m) => getImage({ src: found[`../../assets/life/${m.id}.jpg`].default, width: 760, format: 'webp' })));
+const n = LIFE.length;
+// A year starts halfway between its first mark and the one before it
+const years = LIFE.flatMap((m, i) => (!i || m.year !== LIFE[i - 1].year ? [{ year: m.year, at: i / n }] : []));
+const today = (START + 1) / n;
+---
+<div class="life" id="life" style={`--n:${n};--today:${today}`} data-plate>
+  <h2 id="life-name">How I got here</h2>
+  <div class="reel">
+    <div class="line" role="tablist" aria-labelledby="life-name">
+      <i class="rule" aria-hidden="true"></i>
+      {years.map((y) => <span class="year" style={`--x:${y.at}`} aria-hidden="true">{y.year}</span>)}
+      {LIFE.map((m, i) => (
+        <button type="button" role="tab" id={`t-${m.id}`} aria-controls={`p-${m.id}`} aria-selected={i === START ? 'true' : 'false'} tabindex={i === START ? 0 : -1} class:list={['mark', { ahead: m.ahead, low: i % 2 }]}><span>{m.label}</span><i></i></button>
+      ))}
+    </div>
+  </div>
+  <div class="tell">
+    {LIFE.map((m, i) => (
+      <div role="tabpanel" id={`p-${m.id}`} aria-labelledby={`t-${m.id}`} class:list={['more-of', { on: i === START }]}>
+        <img src={pictures[i].src} alt="" width="380" height="285" loading="lazy" decoding="async" />
+        <div>
+        <p class="when">{m.when}</p><h3>{m.title}</h3><p>{m.text}</p>
+        {m.link && <p class="go-to"><a href={m.link[1]} {...(m.link[1].startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{m.link[0]}</a></p>}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+<noscript><style>.life .reel { display: none; } .life .tell { display: block; } .life .more-of { visibility: visible; opacity: 1; transform: none; margin: 0 0 26px; }</style></noscript>
+<script>
+  const life = document.getElementById('life')!, reel = life.querySelector<HTMLElement>('.reel')!;
+  const tabs = [...life.querySelectorAll<HTMLButtonElement>('.mark')], panels = [...life.querySelectorAll<HTMLElement>('.more-of')];
+  let at = tabs.findIndex((t) => t.ariaSelected === 'true'), soon = 0;
+  const middle = (smooth: boolean) => { const t = tabs[at]; if (reel.scrollWidth > reel.clientWidth) reel.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - reel.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' }); };
+  function show(i: number) {
+    clearTimeout(soon);
+    if (i === at) return;
+    tabs[at].ariaSelected = 'false'; tabs[at].tabIndex = -1; panels[at].classList.remove('on');
+    at = i;
+    tabs[at].ariaSelected = 'true'; tabs[at].tabIndex = 0; panels[at].classList.add('on');
+    dispatchEvent(new Event('life-at')); // a light goes along (scripts/lights.ts)
+  }
+  tabs.forEach((t, i) => {
+    // A short wait, so passing over the others on the way down to a link changes nothing
+    t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(soon); soon = window.setTimeout(() => show(i), 70); } });
+    t.addEventListener('pointerleave', () => clearTimeout(soon));
+    t.addEventListener('click', () => { show(i); middle(true); });
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined || !tabs[to]) return;
+      e.preventDefault(); show(to); tabs[to].focus({ preventScroll: true }); middle(true);
+    });
+  });
+  reel.addEventListener('scroll', () => dispatchEvent(new Event('life-at')), { passive: true });
+  middle(false);
+</script>
