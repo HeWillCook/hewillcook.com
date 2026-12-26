@@ -622,7 +622,7 @@ const bootData = {
             <ol class="mlist" id="mlist"></ol>
             <p class="mnote">
               Most tokens are the same context being read again, which is why the totals look
-              so big. My laptop updates these numbers with <code>usage-dash</code>.
+              so big. <span id="usage-machines"></span> My laptop updates these numbers with <code>usage-dash</code>.
             </p>
           </div>
         </section>
@@ -1146,6 +1146,9 @@ const bootData = {
     const rest = data.models.reduce((s, m) => s + m.tokens, 0) - shown.reduce((s, m) => s + m.tokens, 0);
     const rows = rest > 0 ? [...shown, { name: 'Other', tokens: rest }] : shown;
     const widest = Math.max(1, ...rows.map((m) => m.tokens));
+    // Worth saying only once there is more than one computer.
+    const machines = data.machines ?? [];
+    $('usage-machines').textContent = machines.length < 2 ? '' : `By computer: ${machines.map((m) => `${m.name} ${shortNum(m.tokens)}`).join(', ')}.`;
     $('mlist').innerHTML = rows
       .map(
         (m) =>
@@ -1197,6 +1200,7 @@ const bootData = {
     ['kpi-tokens', 'kpi-days', 'kpi-sessions', 'kpi-cache'].forEach((id) => ($(id).textContent = '–'));
     usagePlots.forEach((p) => (p.innerHTML = '<p class="fp-empty">The numbers haven’t loaded. Try again in a bit.</p>'));
     $('mlist').innerHTML = '';
+    $('usage-machines').textContent = '';
     const metas = Object.entries(boot.projectsMeta);
     $('recent-list').innerHTML = metas
       .slice(0, 6)
