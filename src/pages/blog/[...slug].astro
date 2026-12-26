@@ -1,4 +1,5 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import FlatLayout from '../../layouts/FlatLayout.astro';
 import { formatDate, getPublishedPosts, postSlug, readingTime } from '../../utils/posts';
@@ -10,11 +11,47 @@ export async function getStaticPaths() {
 
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+const ogImage = post.data.heroImage
+  ? post.data.heroImage.format === 'svg'
+    ? post.data.heroImage.src
+    : (await getImage({ src: post.data.heroImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })).src
+  : undefined;
+const ogImageAlt = post.data.heroImage ? (post.data.heroCaption ?? post.data.title) : undefined;
 ---
-<FlatLayout here={2} back={['Blog', '/blog/']} title={`${post.data.title} · Will Cook`} description={post.data.description} ogType="article" publishedTime={post.data.pubDate.toISOString()}>
+<FlatLayout
+  here={2}
+  back={['Blog', '/blog/']}
+  title={`${post.data.title} · Will Cook`}
+  description={post.data.description}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  ogType="article"
+  publishedTime={post.data.pubDate.toISOString()}
+>
   <article class="post" data-plate>
     <h1 class="flies">{post.data.title}</h1>
-    <p class="quiet when"><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>, {readingTime(post.body)}</p>
+    <p class="quiet when">
+      {post.data.draft && <small class="draft-pill">DRAFT</small>}
+      <span class={`post-tag t-${post.data.tag}`}>{post.data.tag}</span>
+      <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+      {post.data.updatedDate && (
+        <span class="updated">Updated <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time></span>
+      )}
+      <span>{readingTime(post.body)}</span>
+    </p>
+    {post.data.heroImage && (
+      <figure class="post-hero">
+        <Image
+          src={post.data.heroImage}
+          alt={post.data.heroCaption ?? post.data.title}
+          widths={[760, 1280]}
+          sizes="(max-width: 860px) 100vw, 800px"
+          loading="eager"
+          decoding="async"
+        />
+        {post.data.heroCaption && <figcaption>{post.data.heroCaption}</figcaption>}
+      </figure>
+    )}
     <div class="txt"><Content /></div>
   </article>
   <p class="after"><a href="/#comments">Leave a comment</a></p>

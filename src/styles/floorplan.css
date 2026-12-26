@@ -740,7 +740,8 @@
   border: 1px solid var(--pf-line);
 }
 .fp-post .fp-prose pre code { background: transparent; border: 0; padding: 0; color: inherit; }
-.fp-post .fp-prose img {
+.fp-post .fp-prose img,
+.fp-post .fp-prose video {
   display: block;
   max-width: 100%;
   height: auto;
@@ -748,7 +749,12 @@
   border-radius: 8px;
   border: 1px solid var(--pf-line);
 }
-.fp-post .fp-prose img + em {
+.fp-post .fp-prose video { width: 100%; background: #000; }
+.fp-post .fp-prose .post-video { margin: 1.3em 0; }
+.fp-post .fp-prose .post-video video { margin: 0 auto .45em; }
+.fp-post .fp-prose img + em,
+.fp-post .fp-prose video + em,
+.fp-post .fp-prose .post-video figcaption {
   display: block;
   text-align: center;
   font: 400 12px var(--font-mono);
