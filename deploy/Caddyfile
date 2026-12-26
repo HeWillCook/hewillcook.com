@@ -7,6 +7,10 @@
 	encode zstd gzip
 	file_server
 
+	# About is the top of Home (same as public/_redirects, which Cloudflare reads)
+	redir /about /#about permanent
+	redir /about/ /#about permanent
+
 	# Long-term immutable cache for Astro hashed assets
 	@immutable path /_astro/*
 	header @immutable Cache-Control "public, max-age=31536000, immutable"

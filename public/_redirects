@@ -1,0 +1,3 @@
+# About is the top of Home. src/pages/about.astro does the same where this file is not read
+/about /#about 301
+/about/ /#about 301
