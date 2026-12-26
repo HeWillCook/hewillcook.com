@@ -8,22 +8,42 @@ import Works from './Works.astro';
 ---
 
 <Hero when="April and May 2026, with two friends" tools={['Next.js', 'TypeScript', 'Supabase', 'Cloudflare']} links={[['ruf.house', 'https://ruf.house']]}>
-  <p>RUF.house is a check-in app for the study spot on campus we call the RUF House. You can see who’s there and how long they’ve been studying.</p>
-  <p>Two friends and I built it for our own group, and more than 20 students have used it.</p>
+  <p>There’s a study spot on campus we call the RUF House. Is anyone there right now? Two friends and I built an app that answers that. You check in when you arrive, and everyone can see who’s around and how long they’ve been studying.</p>
+  <p>More than 20 students have used it. The login screen says “Identify thyself.”</p>
 </Hero>
 
-<Gallery short of={[
-  { src: rufImg.src, title: 'Login', alt: 'The RUF.house login screen, which says Identify thyself' },
-]} />
+<div class="fp-widget" id="ruf-lab" style="--accent:#e84438">
+  <div class="fp-widget-head">
+    <h3><span class="fp-ldot" style="--lc:#e84438"></span>Try to remember to check out</h3>
+  </div>
+  <div class="fp-ruf">
+    <div>
+      <p class="fp-lab-say">Time runs a lot faster here than in the app.</p>
+      <div class="fp-lab-row">
+        <button type="button" class="fp-btn" data-in>Check in</button>
+        <button type="button" class="fp-btn quiet" data-renew disabled>I’m still here</button>
+      </div>
+      <p class="fp-lab-out" data-say aria-live="polite">Nobody’s here. The house is all yours.</p>
+    </div>
+    <div class="fp-ruf-board">
+      <p><b>At the RUF House</b><span data-count>0 people</span></p>
+      <div class="fp-ruf-you" data-you><b>You</b><span data-time></span><i><i data-left></i></i></div>
+    </div>
+  </div>
+</div>
 
 <Learned of={[
-  ['Tie things to the person, not the name.', 'People change their names in the app. A check-in belongs to a user’s ID, and the history has its own table, so a new name doesn’t break anything.'],
   ['People forget to check out.', 'So a check-in runs out unless you renew it, and your browser reminds you first.'],
+  ['Tie things to the person, not the name.', 'People change their names in the app. A check-in belongs to a user’s ID, and the history has its own table, so a new name doesn’t break anything.'],
+]} />
+
+<Gallery short of={[
+  { src: rufImg.src, title: 'The front door', alt: 'The RUF.house login screen, which says Identify thyself' },
 ]} />
 
 <Works of={[
   ['How it works', [
     'Check-ins show up for everyone right away.',
-    'If you don’t renew, it checks you out.',
+    'You sign in with your own account, and the pages behind it are protected.',
   ]],
 ]} />

@@ -7,9 +7,9 @@ import Learned from './Learned.astro';
 import Works from './Works.astro';
 ---
 
-<Hero when="Since December 2026" tools={['Tauri', 'Rust', 'React 19', 'TypeScript', 'KaTeX', 'Vitest']} links={[['GitHub', 'https://github.com/HeWillCook/prentis']]}>
-  <p>Prentis is a Mac app for studying. An AI teacher writes interactive lessons, and they sit in tiles next to a searchable bank of formulas, practice exams and timed interview questions.</p>
-  <p>I built it so I could study without scrolling through a long AI chat, and I’ve used it for my statistics and differential equations classes.</p>
+<Hero when="Since December 2026, built with coding agents" tools={['Tauri', 'Rust', 'React 19', 'TypeScript', 'KaTeX', 'Vitest']} links={[['GitHub', 'https://github.com/HeWillCook/prentis']]}>
+  <p>Studying with an AI chat means a lot of scrolling, and it’s far too happy to hand you the answer. Prentis is a Mac app where an AI teacher writes interactive lessons instead, and they sit on a desk next to your formulas, practice exams and interview questions.</p>
+  <p>I’ve used it for my statistics and differential equations classes.</p>
 </Hero>
 
 <Gallery of={[
@@ -19,15 +19,9 @@ import Works from './Works.astro';
   { src: prentisSubjectsImg.src, title: 'Subjects', alt: 'The shelf of subjects' },
 ]} />
 
-<Learned of={[
-  ['The app should remember, not the AI.', 'Prentis keeps the record of what I did and how much help it took. The AI reads that record, but it doesn’t get to write it.'],
-  ['If code can check an answer, let code check it.', 'A number is right or wrong, and the app can tell. The AI only grades the open questions.'],
-  ['Use what you build.', 'When I studied with it for my own classes, six places and several top bars turned out to be too many. So I cut them down.'],
-]} />
-
 <div class="fp-widget" style="--accent:#68c7e8">
   <div class="fp-widget-head">
-    <h3><span class="fp-ldot" style="--lc:#68c7e8"></span>Try a lesson</h3>
+    <h3><span class="fp-ldot" style="--lc:#68c7e8"></span>Take a one-minute lesson</h3>
   </div>
   <div class="fp-pr-lab">
     <div>
@@ -50,19 +44,28 @@ import Works from './Works.astro';
         <button type="button" class="fp-pr-opt" data-times="0.5">Halve n</button>
         <button type="button" class="fp-pr-opt" data-times="8">Multiply by 8</button>
       </div>
-      <p class="fp-pr-fb" id="pr-fb" aria-live="polite"></p>
+      <div class="fp-lab-row"><button type="button" class="fp-btn quiet" id="pr-hint">Hint</button></div>
+      <p class="fp-pr-fb" id="pr-fb" aria-live="polite">Not sure? Drag the slider and watch SE.</p>
+      <p class="fp-pr-log" id="pr-log" aria-live="polite" hidden></p>
     </div>
   </div>
 </div>
 
+<Learned of={[
+  ['The app should remember, not the AI.', 'Prentis keeps the record of what I got right and how much help it took, like the line under the question above. The AI reads that record, but it doesn’t get to write it.'],
+  ['If code can check an answer, let code check it.', 'A number is right or wrong, and the app can tell. The AI only grades the open questions.'],
+  ['Use what you build.', 'Once I studied with it myself, six places and several top bars turned out to be too many. I cut them down.'],
+]} />
+
 <Works of={[
+  ['Ways to study', [
+    'Lessons have sliders, graphs and questions you answer before you see the result.',
+    'Three hints at most: a nudge, the method, then the setup. Never the answer.',
+    'Upload an old exam as a PDF and take it timed, with the answers hidden until you finish.',
+    'An interview pack runs mock rounds and logs your attempts.',
+  ]],
   ['How it works', [
     'Each subject is a folder of plain files on your Mac, and it exports to Markdown.',
     'You can switch between Claude Code, Codex and Antigravity partway through a lesson.',
-  ]],
-  ['Ways to study', [
-    'Lessons have sliders, graphs and questions you answer before you see the result.',
-    'Upload an old exam as a PDF and take it timed, with the answers hidden until you finish.',
-    'An interview pack runs mock rounds and logs your attempts.',
   ]],
 ]} />

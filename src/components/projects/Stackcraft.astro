@@ -7,31 +7,36 @@ import Learned from './Learned.astro';
 import Works from './Works.astro';
 ---
 
-<Hero when="December 2026" tools={['TypeScript', 'React', 'Vite', 'CodeMirror', '32-bit x86']} links={[['GitHub', 'https://github.com/HeWillCook/stackcraft']]}>
-  <p>Stackcraft is a browser game with twelve missions about memory safety. You type input, watch the bytes land on the stack, take over the return address, and then repair the C code that let you do it.</p>
-  <p>It’s for anyone who would rather try an attack than read about one.</p>
+<Hero when="December 2026, built with coding agents" tools={['TypeScript', 'React', 'Vite', 'CodeMirror', '32-bit x86']} links={[['GitHub', 'https://github.com/HeWillCook/stackcraft']]}>
+  <p>Stackcraft is a browser game in twelve missions. You type into a small C program, watch your bytes land on the stack, take over the return address, and then fix the code that let you do it.</p>
+  <p>It’s for anyone who would rather try an attack than read about one. Here’s a taste.</p>
 </Hero>
 
 <div class="fp-widget" style="--accent:#9b8aff">
   <div class="fp-widget-head">
-    <h3><span class="fp-ldot" style="--lc:#9b8aff"></span>Overflow the buffer</h3>
+    <h3><span class="fp-ldot" style="--lc:#9b8aff"></span>Break into the vault</h3>
   </div>
   <div class="fp-sc-lab">
+    <p class="fp-lab-say">
+      This program copies your name into 16 bytes and never checks the length.
+      Somewhere else in it, at <code>0x44434241</code>, is a function called
+      <code>vault()</code> that nothing calls. Get the program to jump there.
+    </p>
     <div class="fp-sc-top">
-      <input class="fp-sc-input" id="sc-input" type="text" value="HELLO" maxlength="28" aria-label="Input payload for char name[16]" />
-      <button type="button" class="fp-btn quiet" data-sc-pay="HELLO">Safe input</button>
-      <button type="button" class="fp-btn quiet" data-sc-pay="AAAAAAAAAAAAAAAA">Fill the buffer</button>
-      <button type="button" class="fp-btn" data-sc-pay="AAAAAAAAAAAAAAAAAAAABBBB">Overwrite the return address</button>
-      <button type="button" class="fp-btn cobalt" id="sc-patch" aria-pressed="false">Fix it with strncpy()</button>
+      <input class="fp-sc-input" id="sc-input" type="text" value="HELLO" maxlength="28" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your name, copied into char name[16]" />
+      <button type="button" class="fp-btn" id="sc-hint">Hint</button>
+      <button type="button" class="fp-btn quiet" id="sc-patch" aria-pressed="false">Fix it with strncpy()</button>
+      <button type="button" class="fp-btn quiet" id="sc-reset">Start over</button>
     </div>
     <div class="fp-sc-rows" id="sc-rows"></div>
     <div class="fp-sc-status" id="sc-status" aria-live="polite"></div>
+    <p class="fp-lab-out" id="sc-tip" aria-live="polite" hidden></p>
   </div>
 </div>
 
 <Learned of={[
-  ['Attacking code changes how you write it.', 'Once you’ve taken over a return address yourself, every copy into a buffer looks different. Now I check the length first in my own C.'],
-  ['Each defense stops one thing.', 'A canary catches a straight overwrite. NX keeps the stack from running as code, so attackers reuse code that’s already there. That’s why you need more than one.'],
+  ['Attacking code changes how you write it.', 'Once you’ve taken over a return address yourself, every copy into a buffer looks different. In my own C, I check the length first now.'],
+  ['Each defense stops one thing.', 'A canary catches a straight overwrite. NX keeps the stack from running as code, so attackers reuse code that’s already there. You need more than one.'],
   ['A model should say what it leaves out.', 'The stack in the game is a model, not a real processor or compiler, and the game tells you so.'],
 ]} />
 
@@ -47,7 +52,7 @@ import Works from './Works.astro';
     'The browser models the stack in TypeScript, with 42 tests behind it.',
   ]],
   ['The class behind it', [
-    'In CS 3235 I built ROP chains against real x86 binaries, getting past DEP and ASLR.',
+    'In CS 3235 I did this for real: ROP chains against x86 binaries, getting past DEP and ASLR.',
     'I also broke weak cryptography (length extension, padding oracles, forged RSA signatures) and attacked a web app with SQL injection, XSS and CSRF.',
   ]],
 ]} />

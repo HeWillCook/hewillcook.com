@@ -5,15 +5,39 @@ import Hero from './Hero.astro';
 import Gallery from './Gallery.astro';
 import Learned from './Learned.astro';
 import Works from './Works.astro';
+const STATIONS = [
+  ['counter', 'The Counter', 'My MacBook'],
+  ['oven', 'The Oven', 'Coding agents'],
+  ['stove', 'The Stove', 'Classes and Docker'],
+  ['pantry', 'The Pantry', 'Files and backups'],
+  ['grill', 'The Grill', 'Gaming PC, RTX 3060'],
+];
 ---
 
-<Hero when="Since December 2026" tools={['Swift / SwiftUI', 'POSIX sh', 'Python', 'Tailscale', 'AeroSpace', 'tmux']} links={[['GitHub', 'https://github.com/HeWillCook/cookos'], ['Read Welcome to the Kitchen', '/blog/welcome-to-the-kitchen/']]}>
-  <p>CookOS ties my computers together. I work on a MacBook, the Counter. A Windows PC with an RTX 3060, the Grill, takes the heavy jobs: 3D renders, video and training models. A home server, the Kitchen, comes next.</p>
-  <p>Everything I do tends to end up on one laptop. This keeps the laptop light, and both machines share the same shortcuts, commands and look.</p>
+<Hero when="Since December 2026, built with coding agents" tools={['Swift / SwiftUI', 'Python', 'POSIX sh', 'Linux', 'Proxmox', 'Tailscale', 'tmux']} links={[['GitHub', 'https://github.com/HeWillCook/cookos'], ['Read the first post', '/blog/welcome-to-the-kitchen/']]}>
+  <p>Everything I do used to end up on one small laptop. Now it goes to a kitchen. I sit at the Counter, a MacBook, and send the heavy work back: to a server at home that never sleeps, and to a gaming PC with a proper graphics card.</p>
+  <p>I started on December 20. On Christmas Day the server went live, and coding agents and I merged 32 pull requests. This site is made on it.</p>
 </Hero>
 
-<div class="fp-widget" id="grill-lab" style="--accent:#e84438">
-  <div class="fp-widget-head"><h3><span class="fp-ldot" style="--lc:#e84438"></span>Send a job to the Grill</h3></div>
+<div class="fp-widget" id="orders-lab" style="--accent:#e84438">
+  <div class="fp-widget-head">
+    <h3><span class="fp-ldot" style="--lc:#e84438"></span>Orders are coming in</h3>
+    <span class="fp-orders-count" data-count>Order 1 of 6</span>
+  </div>
+  <div class="fp-orders">
+    <p class="fp-ticket" data-order aria-live="polite">Render 412 frames of a kitchen blowing up</p>
+    <div class="fp-stations" role="group" aria-label="Which station takes it?">
+      {STATIONS.map(([id, name, what]) => <button type="button" data-station={id}><b>{name}</b><span>{what}</span></button>)}
+    </div>
+    <div class="fp-orders-foot">
+      <p class="fp-lab-out" data-say aria-live="polite">Which station takes it?</p>
+      <button class="fp-btn" type="button" data-next hidden>Next order</button>
+    </div>
+  </div>
+</div>
+
+<div class="fp-widget" id="grill-lab" style="--accent:#ff9a4d">
+  <div class="fp-widget-head"><h3><span class="fp-ldot" style="--lc:#ff9a4d"></span>Follow one to the Grill</h3></div>
   <div class="fp-grill">
     <div>
       <p class="fp-grill-cmd"><i>$</i> cook grill run blender -b film.blend</p>
@@ -28,54 +52,37 @@ import Works from './Works.astro';
     </div>
     <figure>
       <div class="fp-grill-screen" role="img" aria-label="Frames of this site’s film, rendered on the Grill" style={`background-image:url(${grillStrip.src})`}></div>
-      <figcaption>The kitchen film on this site. The real job took about an hour and a half.</figcaption>
+      <figcaption>The film that opens this site’s cube. The real job took about an hour and a half.</figcaption>
     </figure>
   </div>
 </div>
 
 <Learned of={[
-  ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing can depend on it. <code>cook status</code> says “off until needed” instead of showing an error, and <code>cook wake</code> turns it on.'],
+  ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing may depend on it. <code>cook status</code> says “off until needed” and not “error”. When I start a game, everything of CookOS on it closes by itself.'],
   ['Reserve first, then send.', 'My first version checked that the graphics card was free, then sent the job. Two jobs could both see it free. Now a job holds the Grill from before the first file is sent until the results are back.'],
-  ['Give out as little access as possible.', 'The Mac gets in with one key, over a private network, to an account that isn’t an admin and can’t open my files.'],
+  ['Give agents a room, not the house.', 'On the Oven an agent can do anything it likes. Two firewalls keep it away from my files and my other machines. The one way out is a job for the Grill, and that runs in a sandbox.'],
+  ['Syncing is not a backup.', 'If I delete a file, syncing deletes it everywhere. So the Mac is copied to the Pantry every day, and the Pantry to a second drive and to somewhere outside the house every night.'],
 ]} />
 
 <Gallery of={[
   { src: cookosImg.src, title: 'Control Center', alt: 'The CookOS Control Center, with nine workspaces drawn as floor plans', at: '50% 18%' },
+  { src: cookosArchRaw.src, title: 'The machines', alt: 'Diagram of the Counter, the Kitchen with its three machines, and the Grill', at: '50% 50%' },
   { src: keyboardImg.src, title: 'Shortcut keyboard', alt: 'A keyboard with the available shortcuts lit up', at: '50% 50%' },
-  { src: cookosArchRaw.src, title: 'The machines', alt: 'Diagram of the Counter, the Grill and the Kitchen', at: '50% 50%' },
 ]} />
 
-<div class="fp-widget" style="--accent:#9b8aff">
-  <div class="fp-widget-head">
-    <h3><span class="fp-ldot" style="--lc:#9b8aff"></span>Try the shortcuts</h3>
-  </div>
-  <div class="fp-cook-lab">
-    <div class="fp-cook-keys" id="cook-keys">
-      <button type="button" class="fp-cook-key" aria-pressed="true" data-ck="ws">Caps + 1..9</button>
-      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="hjkl">Caps + H J K L</button>
-      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="hud">Caps + /</button>
-      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="setup">$ cook setup</button>
-      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="status">$ cook status</button>
-      <button type="button" class="fp-cook-key" aria-pressed="false" data-ck="pub">$ cook publish</button>
-    </div>
-    <div class="fp-cook-out">
-      <div class="fp-cook-cmd" id="cook-cmd"><i>›</i>Caps + 1..9</div>
-      <p class="fp-cook-desc" id="cook-desc">Go to a workspace.</p>
-      <div class="fp-cook-detail" id="cook-detail">1 Development, 2 Web, 3 Terminal, 4 Knowledge, 5 School, 6 Communication, 7 Research, 8 Media, 9 Misc</div>
-    </div>
-  </div>
-</div>
-
 <Works of={[
-  ['On the Counter', [
+  ['At the Counter', [
     'Nine workspaces, each with one job. A Swift app in the menu bar draws them as floor plans.',
-    'Caps Lock handles every shortcut.',
-    'The Pass, a Mac app, shows every job, coding agent and machine in one window.',
-    '<code>cook setup</code> links my settings on a new Mac, and <code>cook publish</code> puts this site online.',
+    'Caps Lock runs every shortcut, and Caps Lock + / shows a keyboard with the ones you can use.',
+    'The Pass is a Mac app with every agent, job, machine and pull request in one window. In a restaurant, the pass is where plates get checked before they go out.',
+  ]],
+  ['In the Kitchen', [
+    'One small server runs three Linux machines: the Oven, the Stove and the Pantry. Backups go to a separate drive, the Freezer.',
+    'Agents open pull requests. The ones for CookOS and this site only merge when I approve them.',
+    'Nothing at home is open to the internet. My sites run on Cloudflare, and <code>cook site up</code> puts a new one there.',
   ]],
   ['On the Grill', [
     '<code>cook grill run</code> sends a folder, runs a command there and brings the results back.',
     'It has the same workspaces, shortcuts and bar as the Mac.',
-    'When I start a game, all of that closes by itself.',
   ]],
 ]} />

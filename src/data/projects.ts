@@ -3,46 +3,46 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   xv6: {
     title: 'xv6 kernel',
     description:
-      'About 20 system calls, copy-on-write fork, threads, a priority scheduler and an Intel e1000 network driver, written in C for the xv6 teaching kernel.',
+      'A semester inside a small Unix kernel. I added threads, copy-on-write fork, a scheduler and a network card driver, in C.',
   },
   cookos: {
     title: 'CookOS',
     description:
-      'What ties my computers together: a light MacBook to work on, a gaming PC that takes the heavy GPU jobs, and one set of shortcuts and commands for both.',
+      'A MacBook, a home server and a gaming PC that work as one. Coding agents build on the server overnight, and the PC takes the GPU jobs.',
   },
   prentis: {
     title: 'Prentis',
     description:
-      'A Mac study app where an AI teacher writes interactive lessons, next to a searchable bank of formulas and practice exams.',
+      'A Mac study app. An AI teacher writes interactive lessons, and its hints never give the answer away.',
   },
   pixle: {
     title: 'Pixle',
     description:
-      'A daily pixel-art game. Everyone gets the same prompt and five minutes, then Claude Haiku guesses what you drew and scores it.',
+      'A daily pixel-art game. You have five minutes to paint the prompt, and Claude Haiku has to guess what it is.',
   },
   spread: {
     title: 'Spread',
     description:
-      'A cookout planner that turns replies from one link into a headcount, a shopping list and a cost split.',
+      'A cookout planner. Guests reply from one link, and Spread works out the headcount, the shopping and who owes what.',
   },
   stackcraft: {
     title: 'Stackcraft',
     description:
-      'A browser game with twelve missions about memory safety on 32-bit x86. Overflow the buffer, take over the return address, then fix the C code.',
+      'A browser game in twelve missions. Overflow a buffer, take over the return address, then fix the C that let you in.',
   },
   'agent-tooling': {
     title: 'Agent Tooling',
     description:
-      'Two tools I use every day: apply ranks new internships each morning, and usage-dash tracks how much I use each AI coding tool.',
+      'Two tools I use every day. One ranks new internships each morning, the other counts what my coding agents use.',
   },
   campusfix: {
     title: 'CampusFix',
     description:
-      'An Android app for reporting and fixing campus problems, built by a team of five.',
+      'An Android app for getting broken things on campus fixed. A class project by a team of five.',
   },
   'ruf-house': {
     title: 'RUF.house',
     description:
-      'A check-in app for our study spot on campus. More than 20 students have used it.',
+      'Shows who is at our study spot on campus right now. More than 20 students have used it.',
   },
 };

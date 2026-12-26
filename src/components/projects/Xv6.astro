@@ -8,49 +8,48 @@ import Works from './Works.astro';
 ---
 
 <Hero when="Fall 2026, on my own, for CS 3210" tools={['C', 'x86', 'QEMU', 'GDB', 'PCI / MMIO / DMA', 'tcpdump']} links={[]}>
-  <p>xv6 is a small version of Unix that MIT made for teaching. I added about 20 system calls, copy-on-write fork, threads, a priority scheduler and a driver for Intel’s e1000 network card, in a little over 2,000 lines of C.</p>
-  <p>It’s for learning how an operating system works by building the parts yourself. Copy-on-write fork is the project that has shaped me most.</p>
+  <p>xv6 is a small Unix that MIT wrote for teaching. It boots, runs a shell, and leaves out nearly everything else. I put some of it in: threads, copy-on-write fork, a priority scheduler, about 20 system calls and a driver for Intel’s e1000 network card. It came to a little over 2,000 lines of C.</p>
+  <p>Two of those parts are below. Go ahead and break them.</p>
 </Hero>
 
 <div class="fp-xv6-dual">
   <div class="fp-widget" data-ring-box style="--accent:#4f8dff">
     <div class="fp-widget-head">
-      <h3><span class="fp-ldot" style="--lc:#4f8dff"></span>Sending packets</h3>
+      <h3><span class="fp-ldot" style="--lc:#4f8dff"></span>Fill the network card</h3>
     </div>
-    <p style="font-size:13.5px;color:var(--pf-ash);margin-bottom:10px">
-      The driver and the card share a ring of 16 slots. The driver adds
-      packets at the tail, and the card sends them from the head.
+    <p class="fp-lab-say">
+      The driver and the card share a ring of 16 slots. The driver fills them
+      at the tail, and the card empties them from the head.
     </p>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="fp-lab-row">
       <button class="fp-btn" type="button" data-send>Send a packet</button>
-      <span class="say" data-say aria-live="polite" style="font-size:12.5px;color:var(--pf-prose)">
-        Four packets are waiting in slots 13 to 0.
-      </span>
+      <button class="fp-btn quiet" type="button" data-volatile aria-pressed="false">Take out <code>volatile</code></button>
     </div>
+    <p class="fp-lab-out" data-say aria-live="polite">Four packets are waiting in slots 13 to 0.</p>
     <div class="fp-xv6-ring-big" data-ring></div>
   </div>
 
   <div class="fp-widget" style="--accent:#68c7e8">
     <div class="fp-widget-head">
-      <h3><span class="fp-ldot" style="--lc:#68c7e8"></span>Copy-on-write fork</h3>
+      <h3><span class="fp-ldot" style="--lc:#68c7e8"></span>Fork without copying</h3>
     </div>
-    <p style="font-size:13.5px;color:var(--pf-ash);margin-bottom:12px">
-      After <code>fork()</code>, parent and child share the same memory. A page
-      is copied only when one of them writes to it. Click a page on
-      the child’s side to try it.
+    <p class="fp-lab-say">
+      After <code>fork()</code>, parent and child share every page of memory. A
+      page is copied only when one of them writes to it. Click a page on the
+      child’s side.
     </p>
-    <svg class="fp-cow" id="cow" viewBox="0 0 640 364" role="group" aria-label="Copy-on-write fork"></svg>
-    <div class="fp-cow-ctrl">
-      <button class="fp-btn quiet" type="button" id="cow-btn">Write to a page in the child</button>
-      <p class="say" id="cow-say" aria-live="polite">All six pages are shared. Nothing has been copied.</p>
+    <div class="fp-lab-row">
+      <button class="fp-btn" type="button" id="cow-btn">Write to a page</button>
     </div>
+    <p class="fp-lab-out" id="cow-say" aria-live="polite">Six pages, two processes, and nothing copied yet.</p>
+    <svg class="fp-cow" id="cow" viewBox="0 0 640 364" role="group" aria-label="Copy-on-write fork"></svg>
   </div>
 </div>
 
 <Learned of={[
-  ['Design first, then code.', 'My first try at copy-on-write fork got way too complicated, so I stopped for the day. The next morning I started over with a simpler design and finished in a few hours.'],
-  ['One keyword can be the whole bug.', 'The network card changes memory on its own. Without <code>volatile</code>, the compiler assumes nothing else touches that memory and keeps using an old value. I learned that one the hard way.'],
-  ['The manual is most of the work.', 'Before I could send a packet, I had to read Intel’s manual and write an <code>lspci</code> system call just to find the card. From there I built up until two xv6 machines were exchanging packets.'],
+  ['Design first, then code.', 'My first copy-on-write fork got so complicated that I stopped for the day. The next morning I started over with a simpler design and finished in a few hours. No project has shaped me more.'],
+  ['One keyword can be the whole bug.', 'The network card changes memory by itself. Without <code>volatile</code>, the compiler assumes nobody else touches that memory and keeps using an old value. I learned that the hard way. You can take it out of the ring above and see.'],
+  ['The manual is most of the work.', 'Before I could send a packet, I had to read Intel’s manual and write an <code>lspci</code> system call just to find the card. By the end, two xv6 machines were sending packets to each other.'],
 ]} />
 
 <Gallery of={[
@@ -59,14 +58,14 @@ import Works from './Works.astro';
 
 <Works of={[
   ['Kernel', [
-    'Copy-on-write <code>fork()</code> with a reference count on every page.',
-    'Memory is only handed out when a program first touches it, starting from one shared page of zeros.',
-    'A preemptive priority scheduler with FIFO and round-robin policies you can change while a process runs.',
-    'A <code>clone</code> system call for threads, with spinlocks and mutexes built on top.',
+    'Copy-on-write <code>fork()</code>, with a reference count on every page.',
+    'Memory is handed out when a program first touches it, starting from one shared page of zeros.',
+    'A preemptive priority scheduler. FIFO or round-robin, and you can switch while a process runs.',
+    'A <code>clone</code> system call for threads, with spinlocks and mutexes on top.',
   ]],
   ['Network driver', [
     'Device registers, DMA rings and interrupts, written from Intel’s manual.',
     'Tested in QEMU by sending packets between two xv6 machines and reading them in tcpdump.',
-    'I tracked down kernel panics and race conditions with GDB.',
+    'GDB found the kernel panics and the race conditions. I fixed them.',
   ]],
 ]} />

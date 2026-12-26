@@ -8,13 +8,37 @@ import Works from './Works.astro';
 ---
 
 <Hero when="Spring 2026, a team of five, for CS 2340" tools={['Java', 'Android', 'MVVM', 'Firestore', 'JUnit', 'SonarQube']} links={[]}>
-  <p>CampusFix is an Android app for campus repairs. Students report a problem, staff assign and resolve it, and everyone can see its history.</p>
-  <p>The class is about building software as a team, with Jira, pull requests and a demo every sprint. I put up 27 pull requests.</p>
+  <p>A light is out in the hallway. Whose job is that? In CampusFix, a student reports it, staff assign and fix it, and everyone can see what happened in between.</p>
+  <p>It’s an Android app of more than 15,000 lines, and the class was about writing it as a team: Jira, pull requests, and a demo every sprint. I put up 27 of the pull requests.</p>
 </Hero>
 
 <Gallery of={[
   { src: campusfixImg.src, title: 'The app', alt: 'CampusFix screens on Android' },
 ]} />
+
+<div class="fp-widget" id="fix-lab" style="--accent:#4f8dff">
+  <div class="fp-widget-head">
+    <h3><span class="fp-ldot" style="--lc:#4f8dff"></span>Get the light fixed</h3>
+  </div>
+  <div class="fp-fix">
+    <div>
+      <div class="fp-lab-row" role="group" aria-label="Who you are">
+        <button type="button" class="fp-btn quiet" data-role="student" aria-pressed="true">I’m a student</button>
+        <button type="button" class="fp-btn quiet" data-role="staff" aria-pressed="false">I’m staff</button>
+      </div>
+      <div class="fp-lab-row">
+        <button type="button" class="fp-btn" data-do="report">Report it</button>
+        <button type="button" class="fp-btn quiet" data-do="assign">Assign it</button>
+        <button type="button" class="fp-btn quiet" data-do="resolve">Mark it fixed</button>
+      </div>
+      <p class="fp-lab-out" data-say aria-live="polite">The hallway is dark. Somebody should report that.</p>
+    </div>
+    <div class="fp-fix-card">
+      <p><i class="fp-bulb"></i><b>Light out, third floor</b><span data-state>Not reported</span></p>
+      <ol data-history></ol>
+    </div>
+  </div>
+</div>
 
 <Learned of={[
   ['Keys don’t belong in code.', 'I found API credentials sitting in our repository. I took them out, moved them into secrets, and got everyone set up with environment variables.'],
