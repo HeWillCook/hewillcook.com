@@ -9,7 +9,11 @@ export default {
     headers.delete('range');
     if (range) for (const name of ['if-none-match', 'if-modified-since']) headers.delete(name);
     const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method, headers }));
-    const size = VIDEO_SIZES[new URL(request.url).pathname] ?? 0, out = new Headers(file.headers);
+    const pathname = new URL(request.url).pathname;
+    let decoded = pathname;
+    try { decoded = decodeURIComponent(pathname); } catch {}
+    const sizes = VIDEO_SIZES;
+    const size = sizes[pathname] ?? sizes[decoded] ?? 0, out = new Headers(file.headers);
     if (file.status === 200) out.set('accept-ranges', 'bytes');
     if (file.status !== 200 || !size) return new Response(file.body, { status: file.status, headers: out });
     const wanted = request.headers.get('if-range');

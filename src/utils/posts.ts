@@ -11,7 +11,10 @@ export function postSlug(id: string): string {
 }
 
 export async function getPublishedPosts(): Promise<WritingEntry[]> {
-  const entries = await getCollection('writing', ({ data }) => !data.draft);
+  const entries = await getCollection(
+    'writing',
+    ({ data }) => import.meta.env.DEV || !data.draft
+  );
   return entries.sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );

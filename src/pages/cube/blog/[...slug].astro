@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import FloorPlanLayout from '../../../layouts/FloorPlanLayout.astro';
 import FloorPlanApp from '../../../components/FloorPlanApp.astro';
 import { getPublishedPosts, postSlug, type WritingEntry } from '../../../utils/posts';
@@ -17,11 +18,19 @@ interface Props {
 
 const { post } = Astro.props;
 const slug = postSlug(post.id);
+const ogImage = post.data.heroImage
+  ? post.data.heroImage.format === 'svg'
+    ? post.data.heroImage.src
+    : (await getImage({ src: post.data.heroImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })).src
+  : undefined;
+const ogImageAlt = post.data.heroImage ? (post.data.heroCaption ?? post.data.title) : undefined;
 ---
 
 <FloorPlanLayout
   title={`${post.data.title} · Will Cook`}
   description={post.data.description}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
   ogType="article"
   publishedTime={post.data.pubDate.toISOString()}
 >

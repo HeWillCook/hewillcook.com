@@ -254,7 +254,7 @@
   .more-of { grid-template-columns: minmax(200px, 300px) 1fr; gap: 26px; }
 }
 @media (max-width: 640px) {
-  .flat .post .txt img { width: 100%; margin-inline: 0; border-radius: 8px; }
+  .flat .post .post-hero img, .flat .post .txt img, .flat .post .txt video, .flat .post .post-video video { width: 100%; margin-inline: 0; border-radius: 8px; }
   .flat main:not(.home) > section, .flat .post, .flat .project :is(.fp-proj-hero, .fp-learned, .fp-spec-grid) { padding: 22px 18px; }
   .flat .col { padding-inline: 14px; }
   .alive .top { background: linear-gradient(#010204 88%, transparent); }

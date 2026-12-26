@@ -2,13 +2,24 @@
 import { getImage } from 'astro:assets';
 import { formatDate, getPublishedPosts, postSlug } from '../../utils/posts';
 interface Props { most?: number }
-// A post is shown with the first picture in it
+// A post prefers its heroImage, falling back to the first picture in its body
 const pictures = import.meta.glob<{ default: ImageMetadata }>('/writing/posts/**/*.{png,jpg,jpeg,webp,avif,gif,svg}', { eager: true });
 /** A Markdown address can have %20 in it. An Obsidian one is the name of the file */
 const plainName = (url: string) => { try { return decodeURI(url); } catch { return url; } };
 const posts = await Promise.all((await getPublishedPosts()).slice(0, Astro.props.most).map(async (post) => {
-  const [, wiki, plain] = post.body?.match(/!\[\[([^\]|]+)|!\[[^\]]*\]\(([^)\s]+)/) ?? [], name = (wiki ?? (plain && plainName(plain)) ?? '').trim().split('/').pop(), file = name && Object.keys(pictures).find((path) => path.includes(`/${postSlug(post.id)}/`) && path.endsWith(`/${name}`));
-  return { post, picture: file && (await getImage({ src: pictures[file].default, width: 760, height: 474, fit: 'cover', format: 'webp' })).src };
+  let thumb: ImageMetadata | undefined = post.data.heroImage;
+  if (!thumb && post.body) {
+    const slug = postSlug(post.id);
+    for (const match of post.body.matchAll(/!\[\[([^\]|]+)|!\[[^\]]*\]\(([^)\s]+)/g)) {
+      const name = (match[1] ?? (match[2] && plainName(match[2])) ?? '').trim().split('/').pop();
+      const file = name && Object.keys(pictures).find((path) => path.includes(`/${slug}/`) && path.endsWith(`/${name}`));
+      if (file) { thumb = pictures[file].default; break; }
+    }
+  }
+  const picture = thumb && (thumb.format === 'svg'
+    ? thumb.src
+    : (await getImage({ src: thumb, width: 760, height: 474, fit: 'cover', format: 'webp' })).src);
+  return { post, picture };
 }));
 ---
 {posts.length ? (
@@ -17,7 +28,7 @@ const posts = await Promise.all((await getPublishedPosts()).slice(0, Astro.props
       <li data-on>
         <a href={`/blog/${postSlug(post.id)}/`} class:list={{ pictured: picture }}>
           {picture && <img src={picture} alt="" width="318" height="198" loading="lazy" decoding="async" />}
-          <div><b>{post.data.title}</b><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.description}</span></div>
+          <div><b>{post.data.title}{post.data.draft && <small class="draft-pill">DRAFT</small>}</b><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.description}</span></div>
         </a>
       </li>
     ))}
