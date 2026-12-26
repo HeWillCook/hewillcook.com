@@ -32,4 +32,4 @@ Every page exists twice, from the same content: a plain flat page at its normal 
 
 ## Hosting & Deployment
 
-See [`deploy/DEPLOY.md`](./deploy/DEPLOY.md) for domain, email (`will@hewillcook.com`), Oven Caddy + Cloudflare Tunnel, and optional Cloudflare Pages setup.
+See [`deploy/DEPLOY.md`](./deploy/DEPLOY.md) for domain, email (`will@hewillcook.com`), and the Cloudflare setup.
