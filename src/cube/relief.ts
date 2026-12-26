@@ -46,6 +46,9 @@ function place(el: HTMLElement, pane: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+/** What a side's solid parts measure on a wide screen. A phone lays its pages out as a list, but the cube's text is the wide page. */
+export interface Desk { parts: Part[]; picture?: Pick<Picture, 'x' | 'y' | 'w' | 'h' | 'crop'>; ring?: { x: number; y: number; w: number; h: number } }
+
 export function measure(pane: HTMLElement): Part[] {
   const parts: Part[] = [];
   const [W, H] = [pane.offsetWidth, pane.offsetHeight];
@@ -117,7 +120,7 @@ export function drawRing(svg: SVGSVGElement, art: HTMLCanvasElement) {
 }
 
 /** A page picture, and how the page crops it. */
-export async function picture(pane: HTMLElement): Promise<Picture | null> {
+export async function picture(pane: HTMLElement, desk?: Desk['picture']): Promise<Picture | null> {
   const el = pane.querySelector<HTMLImageElement>(PICTURES);
   if (!el || el.closest('.fp-proj-page')) return null;
   el.loading = 'eager';
@@ -136,7 +139,7 @@ export async function picture(pane: HTMLElement): Promise<Picture | null> {
   c.fillStyle = '#07090c';
   c.fillRect(0, 0, art.width, art.height);
   c.drawImage(el, 0, 0, art.width, art.height);
-  return { ...r, deep: 0.2, crop: crop(el, r.w, r.h), art, el };
+  return { ...r, crop: crop(el, r.w, r.h), ...desk, deep: 0.2, art, el };
 }
 
 // ---- Geometry ----

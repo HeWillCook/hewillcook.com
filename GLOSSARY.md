@@ -102,5 +102,5 @@ Will’s daily MacBook Air running AeroSpace, Raycast (Caps Lock Hyper key), Gho
 _Avoid_: Laptop host, local box
 
 **The Kitchen**:
-The planned always-on Proxmox home server divided into `Stove` (development) and `Pantry` (storage). Public sites run on Cloudflare.
+The always-on Proxmox home server, live since December 25, 2026. It is divided into `Oven` (coding agents), `Stove` (classes and Docker) and `Pantry` (files and backups), with the `Freezer`, a second drive, for copies. Public sites run on Cloudflare.
 _Avoid_: Homelab, remote server

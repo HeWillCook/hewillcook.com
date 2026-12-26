@@ -2,7 +2,7 @@
 // inside them (relief.ts), and a sheet of glass on top that carries the text.
 import type * as THREE from 'three';
 import { PAGE, SPOTS } from './panes';
-import { FULL, GLASS, PX, TRAY, drawRing, hero, measure, picture, ringOf, solid, spotOf, well, type Picture } from './relief';
+import { FULL, GLASS, PX, TRAY, drawRing, hero, measure, picture, ringOf, solid, spotOf, well, type Desk, type Picture } from './relief';
 import { OPEN, SIDES, type Pose } from './cube';
 import { clamp, mix, smooth } from './math';
 
@@ -65,7 +65,7 @@ export interface Tile {
 }
 
 export function createTrays(T: typeof THREE, o: {
-  G: THREE.Group; part(name: string): THREE.Object3D; texts: THREE.Texture[]; ungrade: string; time: { value: number }; still: () => boolean; phone: boolean;
+  G: THREE.Group; part(name: string): THREE.Object3D; texts: THREE.Texture[]; ungrade: string; time: { value: number }; still: () => boolean; phone: () => boolean;
 }) {
   const { G, ungrade } = o;
   cut.value = new T.Matrix3();
@@ -165,12 +165,14 @@ export function createTrays(T: typeof THREE, o: {
   let small: Spot | null = null, large: Spot | null = null;
   const solids = new Map<number, THREE.Mesh>();
   const signature: string[] = [];
+  let desk: Record<string, Desk> | null = null;
   function build(i: number) {
     const t = tiles[i];
     const pane = document.getElementById(t.id);
-    if (!pane || pane.classList.contains('big') || !pane.offsetWidth) return;
-    if (i === X) small = ringOf(pane) ?? small;
-    const parts = measure(pane);
+    if (!pane) return;
+    if (o.phone() ? !desk : pane.classList.contains('big') || !pane.offsetWidth) return;
+    if (i === X) small = (o.phone() ? desk![t.id].ring : ringOf(pane)) ?? small;
+    const parts = o.phone() ? desk![t.id].parts : measure(pane);
     const sign = JSON.stringify(parts);
     if (signature[i] === sign) return;
     signature[i] = sign;
@@ -195,7 +197,7 @@ export function createTrays(T: typeof THREE, o: {
     const t = tiles[i];
     const pane = document.getElementById(t.id);
     if (!pane || pictures.has(i)) return;
-    const data = await picture(pane);
+    const data = await picture(pane, desk?.[t.id].picture);
     if (!data) return;
     const [, , w, h] = SPOTS[i].rect;
     const tex = new T.CanvasTexture(data.art);
@@ -220,6 +222,7 @@ export function createTrays(T: typeof THREE, o: {
   const refresh = (side: number) => tiles.forEach((t) => t.side === side && build(t.i));
   async function fill() {
     await document.fonts.ready;
+    if (o.phone()) desk = (await import('./data/desk.json')).default as unknown as Record<string, Desk>;
     for (let s = 0; s < 5; s++) refresh(s);
     await Promise.all(tiles.map((t) => hang(t.i)));
   }

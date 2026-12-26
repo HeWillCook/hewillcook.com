@@ -11,7 +11,7 @@ import { PROJECTS, USAGE_URL } from '../data/usage';
 import { getBuiltUsage } from '../utils/builtUsage';
 import { PROJECT_PAGES } from '../data/projects';
 
-import { pixleImg, prentisImg, cookosImg, spreadImg, stackcraftImg, campusfixImg, rufImg, willImg, keyboardImg, agentArchRaw } from './projects/images';
+import { pixleImg, prentisImg, cookosImg, spreadImg, stackcraftCardImg, campusfixImg, rufImg, willImg, keyboardImg, agentArchRaw } from './projects/images';
 import Xv6 from './projects/Xv6.astro';
 import CookOS from './projects/CookOS.astro';
 import Prentis from './projects/Prentis.astro';
@@ -223,8 +223,7 @@ const bootData = {
                 <h2><a href="/projects/xv6/" tabindex="-1">xv6 kernel</a></h2>
               </div>
               <p>
-                About 20 system calls and a network card driver, written in C for MIT’s
-                teaching kernel.
+                I put a small Unix on the network.
               </p>
               <button class="fp-btn" type="button" data-send>Send a packet</button>
               <p class="say" data-say aria-live="polite">Four packets are waiting in slots 13 to 0.</p>
@@ -259,7 +258,7 @@ const bootData = {
           <img class="thumb" src={cookosImg.src} alt="The CookOS Control Center" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/cookos/" tabindex="-1">CookOS</a></h2></div>
-            <p class="short">Ties my MacBook and my GPU machine together.</p>
+            <p class="short">My computers, run as a kitchen.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -289,7 +288,7 @@ const bootData = {
           <img class="thumb" src={prentisImg.src} alt="Prentis tiled study desk in Blueprint mode" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#68c7e8"></span><h2><a href="/projects/prentis/" tabindex="-1">Prentis</a></h2></div>
-            <p class="short">A Mac study app where an AI teacher writes the lessons.</p>
+            <p class="short">An AI writes you lessons.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -319,7 +318,7 @@ const bootData = {
           <img class="thumb" src={pixleImg.src} alt="Pixle sunset porch" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/pixle/" tabindex="-1">Pixle</a></h2></div>
-            <p class="short">A daily pixel-art game with an AI judge.</p>
+            <p class="short">You paint. Claude Haiku guesses.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -349,7 +348,7 @@ const bootData = {
           <img class="thumb" src={spreadImg.src} alt="Spread cookout landing page" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/spread/" tabindex="-1">Spread</a></h2></div>
-            <p class="short">Turns replies to one link into a headcount and a shopping list.</p>
+            <p class="short">Plans a cookout from one link.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -376,10 +375,10 @@ const bootData = {
           <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Stackcraft</b></button>
           <button class="fp-pane-act" type="button" data-toggle="stackcraft"><span>Open</span><kbd>↵</kbd></button>
 
-          <img class="thumb" src={stackcraftImg.src} alt="Stackcraft x86 memory safety mission" decoding="async" />
+          <img class="thumb" src={stackcraftCardImg.src} alt="A stack in Stackcraft after an overflow. The saved return address is red." decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/stackcraft/" tabindex="-1">Stackcraft</a></h2></div>
-            <p class="short">A game that teaches how stack overflows work.</p>
+            <p class="short">Break a C program, then fix it.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -409,7 +408,7 @@ const bootData = {
           <img class="thumb fp-thumb-contain" src={agentArchRaw.src} alt="AI agent tooling architecture diagram" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/agent-tooling/" tabindex="-1">Agent Tooling</a></h2></div>
-            <p class="short">A job-search pipeline and an AI usage dashboard.</p>
+            <p class="short">Finds internships, counts tokens.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -439,7 +438,7 @@ const bootData = {
           <img class="thumb" src={campusfixImg.src} alt="CampusFix Android app screens" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#4f8dff"></span><h2><a href="/projects/campusfix/" tabindex="-1">CampusFix</a></h2></div>
-            <p class="short">An Android app for reporting campus problems.</p>
+            <p class="short">Gets broken things on campus fixed.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -469,7 +468,7 @@ const bootData = {
           <img class="thumb" src={rufImg.src} alt="The RUF.house login screen, which says Identify thyself" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/ruf-house/" tabindex="-1">RUF.house</a></h2></div>
-            <p class="short">A check-in app for our study spot on campus.</p>
+            <p class="short">Who’s at our study spot right now.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -623,7 +622,7 @@ const bootData = {
             <ol class="mlist" id="mlist"></ol>
             <p class="mnote">
               Most tokens are the same context being read again, which is why the totals look
-              so big. My laptop updates these numbers with <code>usage-dash</code>.
+              so big. <span id="usage-machines"></span> My laptop updates these numbers with <code>usage-dash</code>.
             </p>
           </div>
         </section>
@@ -900,9 +899,9 @@ const bootData = {
 
   // ---- 5-Layer Isometric Stack with STATIONARY Hit Zones (zero jitter) ----
   const LEVELS: [string, string, string, string, string][] = [
-    ['In the browser', 'Pixle, Spread, Stackcraft', '#e84438', 'pixle', 'Pixle, a daily pixel-art game'],
-    ['On the desktop', 'Prentis', '#c4577a', 'prentis', 'Prentis, a study app for my own classes'],
-    ['Around the system', 'CookOS', '#9b8aff', 'cookos', 'CookOS ties my computers together'],
+    ['In the browser', 'Pixle, Spread, Stackcraft', '#e84438', '', 'A pixel-art game, a cookout planner and a game about breaking into C'],
+    ['On the desktop', 'Prentis', '#c4577a', 'prentis', 'Prentis, a study app where an AI writes the lessons'],
+    ['Around the system', 'CookOS', '#9b8aff', 'cookos', 'CookOS makes my computers work as one'],
     ['In the kernel', 'xv6 in C', '#68c7e8', 'xv6', 'About 20 system calls, threads and copy-on-write fork'],
     ['On the wire', 'Intel e1000 driver', '#4f8dff', 'xv6', 'A network card driver written from Intel’s manual'],
   ];
@@ -1147,6 +1146,9 @@ const bootData = {
     const rest = data.models.reduce((s, m) => s + m.tokens, 0) - shown.reduce((s, m) => s + m.tokens, 0);
     const rows = rest > 0 ? [...shown, { name: 'Other', tokens: rest }] : shown;
     const widest = Math.max(1, ...rows.map((m) => m.tokens));
+    // Worth saying only once there is more than one computer.
+    const machines = data.machines ?? [];
+    $('usage-machines').textContent = machines.length < 2 ? '' : `By computer: ${machines.map((m) => `${m.name} ${shortNum(m.tokens)}`).join(', ')}.`;
     $('mlist').innerHTML = rows
       .map(
         (m) =>
@@ -1198,6 +1200,7 @@ const bootData = {
     ['kpi-tokens', 'kpi-days', 'kpi-sessions', 'kpi-cache'].forEach((id) => ($(id).textContent = '–'));
     usagePlots.forEach((p) => (p.innerHTML = '<p class="fp-empty">The numbers haven’t loaded. Try again in a bit.</p>'));
     $('mlist').innerHTML = '';
+    $('usage-machines').textContent = '';
     const metas = Object.entries(boot.projectsMeta);
     $('recent-list').innerHTML = metas
       .slice(0, 6)

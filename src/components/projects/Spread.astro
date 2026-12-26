@@ -1,70 +1,73 @@
 ---
 // Spread. The flat site and the cube both draw it from here.
-import { spreadImg, spreadMobileImg } from './images';
+import { spreadGuestImg, spreadShoppingImg, spreadSplitImg } from './images';
 import Hero from './Hero.astro';
 import Gallery from './Gallery.astro';
 import Learned from './Learned.astro';
 import Works from './Works.astro';
 ---
 
-<Hero when="November 2026, on my own" tools={['Next.js', 'Postgres', 'Drizzle ORM', 'Better Auth', 'Playwright']} links={[['Try it', 'https://spreadparty.vercel.app'], ['GitHub', 'https://github.com/HeWillCook/spread']]}>
-  <p>Spread plans a cookout. You send one link to the group chat and guests reply without an account. The replies turn into a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.</p>
-  <p>It’s for whoever ends up hosting.</p>
+<Hero when="November 2026, built with coding agents" tools={['Next.js', 'Postgres', 'Drizzle ORM', 'Better Auth', 'Playwright']} links={[['Try it', 'https://spreadparty.vercel.app'], ['GitHub', 'https://github.com/HeWillCook/spread']]}>
+  <p>Hosting a cookout is mostly guessing: how many people, how many buns, who still owes you for the burgers. With Spread you drop one link in the group chat. Guests reply without an account, and the replies become a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.</p>
+  <p>The math is the easy part. The hard part is that people change their minds, before, during and after.</p>
 </Hero>
 
 <Gallery of={[
-  { src: spreadImg.src, title: 'On a laptop', alt: 'Spread on a laptop' },
-  { src: spreadMobileImg.src, title: 'On a phone', alt: 'Spread on a phone' },
-]} />
-
-<Learned of={[
-  ['Real people don’t follow the happy path.', 'Someone says no and shows up anyway. Someone brings a friend. The host changes the split after a Venmo link is already out. The app has to handle all of it.'],
-  ['Round up to what the store sells.', 'The math says eleven buns, but the store sells packs of eight. So the list rounds up to packs you can actually buy.'],
-  ['Test on the real thing.', 'The app runs the same kind of database on my laptop as it does online, with nothing to install first.'],
+  { src: spreadShoppingImg.src, title: 'What to buy', alt: 'The shopping list for a cookout: plan for about seven people, $89.50 in total', at: '50% 100%' },
+  { src: spreadGuestImg.src, title: 'What a guest sees', alt: 'The reply page on a phone: name, yes, maybe or can’t, and room to add a guest', at: '50% 40%' },
+  { src: spreadSplitImg.src, title: 'Who owes what', alt: 'The host ticks who came, and each guest gets a share of the $89.50' },
 ]} />
 
 <div class="fp-widget" style="--accent:#e84438">
   <div class="fp-widget-head">
-    <h3><span class="fp-ldot" style="--lc:#e84438"></span>Try the headcount</h3>
+    <h3><span class="fp-ldot" style="--lc:#e84438"></span>Host a cookout</h3>
   </div>
   <div class="fp-spr-lab">
     <div class="fp-spr-sliders">
       <div>
         <div class="fp-pr-slider-row">
-          <span>Confirmed guests</span>
+          <span>Said yes</span>
           <strong id="spr-yes-val">8</strong>
         </div>
-        <input class="fp-range" id="spr-yes" type="range" min="2" max="24" step="1" value="8" aria-label="Confirmed guests" />
+        <input class="fp-range" id="spr-yes" type="range" min="2" max="24" step="1" value="8" aria-label="Guests who said yes" />
       </div>
       <div>
         <div class="fp-pr-slider-row">
-          <span>Maybes (count as half)</span>
+          <span>Said maybe (counts as half)</span>
           <strong id="spr-maybe-val">4</strong>
         </div>
-        <input class="fp-range" id="spr-maybe" type="range" min="0" max="10" step="1" value="4" aria-label="Maybe guests" />
+        <input class="fp-range" id="spr-maybe" type="range" min="0" max="10" step="1" value="4" aria-label="Guests who said maybe" />
       </div>
       <div class="fp-spr-plan">
         <div>
           <span>Plan for</span>
-          <b id="spr-plan-num" style="display:block">~10</b>
+          <b id="spr-plan-num" style="display:block">10</b>
         </div>
         <div style="text-align:right">
           <span id="spr-total"></span>
           <b id="spr-split" style="display:block;font-size:20px;color:var(--pf-cyan)"></b>
         </div>
       </div>
+      <div class="fp-lab-row"><button type="button" class="fp-btn" id="spr-text">Check the group chat</button></div>
+      <p class="fp-lab-out" id="spr-say" aria-live="polite">Everything is planned. What could go wrong?</p>
     </div>
     <div class="fp-spr-list" id="spr-list"></div>
   </div>
 </div>
 
+<Learned of={[
+  ['Nobody follows the happy path.', 'Someone says no and shows up anyway. Someone brings a friend. The host changes the split after a Venmo link has already gone out. The app has to survive all of it.'],
+  ['Round up to what the store sells.', 'The math says eleven buns, but they come in packs of eight. A list that says eleven is no help in the store.'],
+  ['Test on the real database.', 'It’s Postgres online, and Postgres on my laptop too, with nothing to install first.'],
+]} />
+
 <Works of={[
-  ['Planning', [
-    'A recipe box of 29 dishes, with portions per guest, grouped by grocery aisle.',
-    'A maybe counts as half a guest.',
+  ['Plan and shop', [
+    'A recipe box of 29 dishes, scaled to the headcount and grouped by grocery aisle.',
+    'If the headcount grows after you’ve been to the store, the list asks you to check it again.',
   ]],
-  ['Guests and hosts', [
-    'Guests only need the link. Hosts sign in.',
-    'The host can edit the split before anyone gets a Venmo link.',
+  ['Split the bill', [
+    'If you said no and came anyway, there’s still a share of the bill with your name on it.',
+    'The host can edit the split, then send everyone a Venmo link with the amount filled in. Venmo has no public API, so the host ticks off who paid.',
   ]],
 ]} />

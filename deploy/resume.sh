@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build public/will-cook-resume.pdf from the LaTeX source, without the phone number.
-# Run it again whenever the résumé changes: npm run resume
+# Build public/will-cook-resume.pdf from deploy/resume.tex: npm run resume
+# Another source can go after it: npm run resume -- ~/path/to/file.tex. A phone number in it is taken out.
 set -euo pipefail
 
 SITE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE="${1:-$HOME/Documents/Career/Resumes/LaTeX_Source/Will_Cook_Resume.tex}"
+SOURCE="${1:-$SITE_DIR/deploy/resume.tex}"
 PHONE='\(?[0-9]{3}\)?[ .-]*[0-9]{3}[ .-][0-9]{4}'
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

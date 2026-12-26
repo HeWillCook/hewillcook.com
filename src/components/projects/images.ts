@@ -12,8 +12,11 @@ import cookosRaw from '../../assets/projects/cookos-control-center.png';
 import grillRaw from '../../assets/projects/grill-frames.jpg';
 import cookosArchRaw from '../../assets/projects/cookos-architecture.svg';
 import spreadRaw from '../../assets/projects/spread-cookout.png';
-import spreadMobileRaw from '../../assets/projects/spread-mobile.png';
+import spreadGuestRaw from '../../assets/projects/spread-guest.png';
+import spreadShoppingRaw from '../../assets/projects/spread-shopping.png';
+import spreadSplitRaw from '../../assets/projects/spread-split.png';
 import stackcraftRaw from '../../assets/projects/stackcraft-live.png';
+import stackcraftCardRaw from '../../assets/projects/stackcraft-card.png';
 import stackcraftReturnRaw from '../../assets/projects/stackcraft-return.png';
 import stackcraftCanaryRaw from '../../assets/projects/stackcraft-canary.png';
 import xv6ArchRaw from '../../assets/projects/xv6-architecture.svg';
@@ -38,7 +41,10 @@ export const [
   prentisSubjectsImg,
   cookosImg,
   spreadImg,
-  spreadMobileImg,
+  spreadGuestImg,
+  spreadShoppingImg,
+  spreadSplitImg,
+  stackcraftCardImg,
   stackcraftImg,
   stackcraftReturnImg,
   stackcraftCanaryImg,
@@ -58,7 +64,10 @@ export const [
   web(prentisSubjectsRaw),
   web(cookosRaw),
   web(spreadRaw),
-  web(spreadMobileRaw, 900),
+  web(spreadGuestRaw, 780),
+  web(spreadShoppingRaw),
+  web(spreadSplitRaw),
+  web(stackcraftCardRaw, 1000),
   web(stackcraftRaw),
   web(stackcraftReturnRaw),
   web(stackcraftCanaryRaw),
@@ -70,4 +79,4 @@ export const [
 ]);
 export { cookosArchRaw, xv6ArchRaw, xv6RingRaw, agentArchRaw };
 /** The corner of the diagram, large enough to read in a list */
-export const agentCorner = { src: `data:image/svg+xml,${encodeURIComponent(agentArchCode.replace('viewBox="0 0 960 540" width="960" height="540"', 'viewBox="32 28 470 294" width="470" height="294"'))}` };
+export const agentCorner = { src: `data:image/svg+xml,${encodeURIComponent(agentArchCode.replace('viewBox="0 0 960 540" width="960" height="540"', 'viewBox="0 0 960 540" width="960" height="540"'))}` };

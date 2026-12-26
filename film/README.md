@@ -8,7 +8,7 @@ The film was rendered once with blank screens. The pages go in afterwards, so it
 npm run opening
 ```
 
-It photographs the five sides of the cube, puts them into the film, and remakes the live cube's small pictures: the glow behind the text, the puzzle's stickers and the little cube on the ring. It takes a few minutes on the Mac and needs `uv`, `ffmpeg` and Chrome.
+It photographs the five sides of the cube, puts them into the film, and remakes the live cube's small pictures: the glow behind the text, the puzzle's stickers and the little cube on the ring. It takes a few minutes on the Mac and needs `uv`, `ffmpeg` and Chrome. `compose.py` also turns down what the glass reflects, so the ring never glares over the text.
 
 `npm run opening -- --pictures` skips the film and takes under a minute. It also runs on the Oven, which has no graphics card and needs a good ten minutes.
 
@@ -27,12 +27,14 @@ The big files are not in Git. They live in `~/Developer/hewillcook-film` (or `FI
 | `counter.exr` | The counter before the net lands on it |
 | `boom.blend`, `dog3d.npz`, `pose*.f32`, `face*.png` | The scene |
 
-To render again, copy `film/scene/*.py` next to those files, then from that folder:
+To render again, copy `film/scene/*.py` next to those files. `band.png`, the band on Pepper's helmet, is only needed from the blast on: any small picture will do for the frames before it. Then, from that folder:
 
 ```sh
 cook grill run --name "Portfolio opening: pane positions" blender -b boom.blend -P blank.py -- quads
 cook grill run --name "Portfolio opening: blank screens, full quality" blender -b boom.blend -P blank.py -- 0-411 1 128 frames
 ```
+
+The frames before the blast (0 to 191) can be rendered alone, because its light hides the join. That is how the counter got its planks.
 
 If the counter itself changed, also render the empty one with `-P bare.py -- 0 1 128 bare` and save it as `counter.exr`.
 

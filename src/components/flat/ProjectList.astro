@@ -3,7 +3,7 @@ import { PROJECT_PAGES } from '../../data/projects';
 import * as pics from '../projects/images';
 import Symbol from '../Symbol.astro';
 interface Props { only?: string[] }
-const PICTURE: Record<string, { src: string }> = { xv6: pics.xv6RingRaw, 'agent-tooling': pics.agentCorner, cookos: pics.cookosImg, prentis: pics.prentisImg, pixle: pics.pixleImg, spread: pics.spreadImg, stackcraft: pics.stackcraftImg, campusfix: pics.campusfixImg, 'ruf-house': pics.rufImg };
+const PICTURE: Record<string, { src: string }> = { xv6: pics.xv6RingRaw, 'agent-tooling': pics.agentCorner, cookos: pics.cookosImg, prentis: pics.prentisImg, pixle: pics.pixleImg, spread: pics.spreadImg, stackcraft: pics.stackcraftCardImg, campusfix: pics.campusfixImg, 'ruf-house': pics.rufImg };
 const MARKS: Record<string, string[]> = {
   xv6: ['C', 'x86 Assembly', 'QEMU', 'GDB'], cookos: ['Swift / SwiftUI', 'tmux', 'POSIX sh', 'Tailscale'], prentis: ['Tauri', 'Rust', 'React', 'TypeScript'],
   pixle: ['TypeScript', 'HTML5 Canvas', 'Claude Haiku'], spread: ['Next.js', 'Postgres', 'Drizzle ORM', 'Playwright'], stackcraft: ['TypeScript', 'React', 'Vite'],
@@ -19,7 +19,7 @@ const { only = Object.keys(PROJECT_PAGES) } = Astro.props;
         <span class="what">
           <b>{PROJECT_PAGES[id].title}</b>
           <span>{PROJECT_PAGES[id].description}</span>
-          <span class="marks" aria-label={`Made with ${MARKS[id].join(', ')}`} role="img">{MARKS[id].map((m) => <Symbol name={m} />)}</span>
+          <span class="marks">{MARKS[id].map((m) => <span><Symbol name={m} />{m === 'Swift / SwiftUI' ? 'Swift' : m === 'x86 Assembly' ? 'x86' : m}</span>)}</span>
         </span>
       </a>
     </li>

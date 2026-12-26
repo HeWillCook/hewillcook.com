@@ -11,6 +11,8 @@ export interface Usage {
   weeks: string[];
   totals: { tokens: number; cachedShare: number; sessions: number; activeDays: number };
   tools: Record<string, number[]>;
+  /** The computers the agents ran on. Missing from older files. */
+  machines?: { name: string; tokens: number; weeks: number[] }[];
   models: { name: string; tokens: number }[];
   projects: {
     id: string;
@@ -27,24 +29,24 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
   prentis: {
     name: 'Prentis',
     blurb:
-      'A Mac study app where an AI teacher writes interactive lessons for my classes.',
+      'A Mac study app where an AI teacher writes the lessons.',
     href: '/projects/prentis/',
   },
   cookos: {
     name: 'CookOS',
     blurb:
-      'Ties my MacBook and my GPU machine together.',
+      'Makes my MacBook, my home server and my gaming PC work as one.',
     href: '/projects/cookos/',
   },
   pixle: {
     name: 'Pixle',
-    blurb: 'A daily pixel-art game, scored by Claude Haiku.',
+    blurb: 'A daily pixel-art game where Claude Haiku guesses what you drew.',
     href: '/projects/pixle/',
   },
   spread: {
     name: 'Spread',
     blurb:
-      'A cookout planner. Guests reply from one link, and the shopping list and cost split follow the headcount.',
+      'A cookout planner that starts with one link.',
     href: '/projects/spread/',
   },
   apply: {
@@ -55,12 +57,12 @@ export const PROJECTS: Record<string, { name: string; blurb: string; href: strin
   },
   'usage-dash': {
     name: 'usage-dash',
-    blurb: 'Tracks how much I use each AI coding tool. It supplies the numbers on this page.',
+    blurb: 'Counts what my coding agents use. The numbers on this page come from it.',
     href: '/projects/agent-tooling/',
   },
   stackcraft: {
     name: 'Stackcraft',
-    blurb: 'A browser game that teaches how stack overflows work.',
+    blurb: 'A browser game about breaking into C programs, and fixing them.',
     href: '/projects/stackcraft/',
   },
   hewillcook: {

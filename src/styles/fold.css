@@ -60,8 +60,8 @@
 .flat .sheet :is(.projects, .posts) img { object-fit: cover; object-position: 50% 0; display: block; width: 318px; height: 198px; border-radius: 12px; }
 .flat .sheet .projects b { font-size: 28px; }
 .flat .sheet .projects .what > span:not(.marks) { font-size: 17px; max-width: 44ch; margin-top: 8px; }
-.flat .sheet .projects .marks { margin-top: 18px; gap: 16px; }
-.flat .sheet .projects .marks .sym { width: 20px; height: 20px; }
+.flat .sheet .projects .marks { margin-top: 16px; gap: 8px 20px; }
+.flat .sheet .projects .marks .sym { width: 18px; height: 18px; }
 .flat .sheet .posts b { font-size: 27px; }
 .flat .sheet .posts span { font: 400 19px/1.5 var(--font-serif); max-width: 58ch; margin-top: 7px; }
 .flat .home .more { margin-top: 26px; }
@@ -165,7 +165,6 @@
 .flat .project .fp-proj-hero { padding: 28px 34px 30px; }
 .flat .project .fp-learned { padding: 28px 34px 32px; }
 .flat .project :is(.fp-widget, .fp-gallery) { border-radius: 20px; }
-.flat .project .fp-gal-thumbs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 236px); }
 .flat .project .fp-spec-card { border: 0; padding: 0; }
 .flat .project .fp-spec-card h3 { margin-bottom: 10px; font: 600 19px/1.3 var(--font-display); }
 .flat .project .fp-spec-grid { padding: 28px 34px 30px; gap: 26px 44px; }
