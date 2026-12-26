@@ -66,7 +66,7 @@ export function createCube(o: CubeOptions) {
   let mode: Mode = 'page';
   let side = o.start;
   let yaw = -0.62, pitch = 0.3, spin = 0, clock = 0, facing = -1;
-  let dragging = false, hoverAim: number | null = null;
+  let dragging = false, dragged = 0, hoverAim: number | null = null;
   let lean: [number, number] = [0, 0];
   let from: Pose, pose: Pose;
   let t = 1, length = 1, bump = 0, moving = false, raf = 0, last = 0;
@@ -232,13 +232,15 @@ export function createCube(o: CubeOptions) {
     });
   }
 
-  let grown = 1;
+  let grown = 1, tallWords = 0;
+  // Asking for this while the pane is moving would lay the whole post out again for every frame
+  { const words = document.querySelector<HTMLElement>('#post .fp-in > *'); if (words) new ResizeObserver(() => { tallWords = words.offsetHeight; }).observe(words); }
   function grow(pane: HTMLElement, e: number) {
-    const scroller = pane.querySelector<HTMLElement>('.fp-in')!, words = scroller.firstElementChild as HTMLElement;
+    const scroller = pane.querySelector<HTMLElement>('.fp-in')!;
     const by = mix(1, 1.25, e), at = scroller.scrollTop / grown;
     pane.style.width = e ? `${mix(SPOTS[TILE.post].rect[2], PAGE, e).toFixed(2)}px` : '';
     pane.style.setProperty('--by', by.toFixed(5));
-    pane.style.setProperty('--extra', `${(words.offsetHeight * (by - 1)).toFixed(1)}px`);
+    pane.style.setProperty('--extra', `${(tallWords * (by - 1)).toFixed(1)}px`);
     if (by !== grown) scroller.scrollTop = at * by;
     grown = by;
   }
@@ -267,12 +269,13 @@ export function createCube(o: CubeOptions) {
   // ---- Clock ----
   function frame(now: number) {
     raf = 0;
+    // A frame can carry a time from just before the move began. Then nothing has happened yet, and a step of zero would end it
+    if (now <= last) return void wake();
     const resting = mode === 'page' && !moving;
     // With nobody touching anything, space still drifts by, at half the frame rate and then not at all.
     const quiet = now - stirred;
     if (resting && !stirring && !inked && quiet > 1500 && (skipped = 1 - skipped)) return void wake();
-    // A frame can carry a time from just before the move began. Going backwards would break the easing, and everything placed by it
-    const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     step(dt);
     if (moving || mode !== 'page' || stirring || inked || (deep() && !still() && quiet < 45000)) wake();
@@ -327,7 +330,7 @@ export function createCube(o: CubeOptions) {
       spin *= Math.exp(-dt * 3);
       if (hoverAim !== null) aimAt(hoverAim, dt);
       else if (!dragging && t >= 1) yaw += dt * (0.12 + spin);
-    }
+    } else if (mode === 'out' && hoverAim !== null) aimAt(hoverAim, 9); // no turning on the way, but it does get there
     if (moving) {
       t = Math.min(1, t + dt / length);
       pose = t < 1 ? blend(from, goal(), t) : goal();
@@ -362,11 +365,11 @@ export function createCube(o: CubeOptions) {
 
   // ---- Moves ----
   let scrolled = 0;
-  function lift3d() {
+  function lift3d(from = window.scrollY) {
     // Leave normal page flow: every side takes the window's size and joins the cube.
     if (deep() || root.classList.contains('cube-3d')) return void measure();
     measure();
-    scrolled = window.scrollY;
+    scrolled = from;
     root.style.setProperty('--room-w', `${phone() ? box.width : PAGE}px`);
     root.style.setProperty('--room-h', `${phone() ? box.height : PAGE}px`);
     root.style.setProperty('--room-x', `${box.left}px`);
@@ -402,7 +405,7 @@ export function createCube(o: CubeOptions) {
     wake();
   }
 
-  function turn(to: number, instant = false) {
+  function turn(to: number, instant = false, from?: number) {
     const was = mode;
     if (mode === 'page' && side === to && !moving) return;
     if (instant || held) {
@@ -422,7 +425,7 @@ export function createCube(o: CubeOptions) {
       return;
     }
     o.onLeave?.();
-    lift3d();
+    lift3d(from);
     if (!pose || (mode === 'page' && !moving)) pose = facePose(side);
     side = to;
     mode = 'page';
@@ -472,14 +475,16 @@ export function createCube(o: CubeOptions) {
     zoomIn(to?: number) { const i = to ?? (facing > 4 ? side : facing); turn(i); return i; },
     /** Rotate the zoomed-out cube by a drag. */
     drag(dx: number, dy: number) {
+      const now = performance.now(), took = clamp((now - dragged) / 1000, 0.004, 0.1);
+      dragged = now;
       dragging = true;
       hoverAim = null;
       yaw += dx * 0.008;
-      spin = dx * 0.4;
+      spin += ((dx / took) * 0.0067 - spin) * 0.35; // as fast as the hand, however often it reports
       pitch = clamp(pitch + dy * 0.006, -1.3, 1.3);
       wake();
     },
-    drop() { dragging = false; },
+    drop() { dragging = false; if (performance.now() - dragged > 90) spin = 0; }, // it was held still first
     nudge(dx: number, dy: number) {
       const now = facing;
       if (dy) return void (hoverAim = dy < 0 ? 4 : now === 4 ? side : 5);
@@ -551,6 +556,11 @@ export function createCube(o: CubeOptions) {
       measure();
       // The solid parts were last measured on the phone's layout
       if (deep() && !was) for (let i = 0; i < 5; i++) scene!.trays.refresh(i);
+      if (was && !deep()) {
+        // Nothing moves a pane on a phone's layout, so what was on its way is there
+        opening.forEach((v) => { v.t = v.to; v.wait = 0; v.done.splice(0).forEach((f) => f()); });
+        panes.forEach((el) => { el.style.opacity = el.style.clipPath = el.style.width = ''; el.style.removeProperty('--by'); el.style.removeProperty('--extra'); });
+      }
       if (mode !== 'page' || moving) { if (deep()) root.classList.remove('cube-3d'); else lift3d(); }
       if (root.classList.contains('cube-3d')) {
         root.style.setProperty('--room-w', `${phone() ? box.width : PAGE}px`);

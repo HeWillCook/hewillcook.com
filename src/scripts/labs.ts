@@ -11,7 +11,7 @@ export function switchGallery(gallery: HTMLElement, idx: number) {
   const main = gallery.querySelector<HTMLImageElement>('[data-gal-main]');
   const cap = gallery.querySelector<HTMLElement>('[data-gal-cap]');
   const count = gallery.querySelector<HTMLElement>('[data-gal-count]');
-  if (main && active.dataset.src) { main.src = active.dataset.src; main.alt = active.dataset.title || ''; }
+  if (main && active.dataset.src) { main.src = active.dataset.src; main.alt = active.dataset.alt || active.dataset.title || ''; }
   if (cap) cap.innerHTML = `<b>${active.dataset.title || ''}</b>`;
   if (count) count.textContent = `${safe + 1} / ${thumbs.length}`;
   gallery.dataset.galIdx = String(safe);

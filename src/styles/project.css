@@ -154,7 +154,7 @@
   gap: 8px 16px;
   margin-bottom: 14px;
 }
-.fp-widget-head h4 {
+.fp-widget-head h3 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -173,7 +173,7 @@
   background: var(--pf-carbon);
   border: 1px solid var(--pf-line);
 }
-.fp-spec-card h4 {
+.fp-spec-card h3 {
   font-size: 15.5px;
   font-weight: 600;
   color: var(--pf-chalk);
@@ -282,8 +282,8 @@
 }
 .fp-xv6-ring-big { width: min(290px, 100%); margin: 12px auto 0; }
 .fp-cow { width: 100%; height: auto; display: block; }
-.fp-cow text { font: 600 15px var(--font-display); fill: var(--pf-prose); }
-.fp-cow .cap-lbl { fill: var(--pf-ash); font: 500 14px var(--font-sans); }
+.fp-cow text { font: 600 17px var(--font-display); fill: var(--pf-prose); }
+.fp-cow .cap-lbl { fill: var(--pf-prose); font: 500 17px var(--font-sans); }
 .fp-cow .page { cursor: pointer; }
 .fp-cow .page rect { fill: var(--pf-raised); stroke: var(--pf-line); transition: fill 160ms, stroke 160ms; }
 .fp-cow .page:hover rect { stroke: var(--pf-cobalt); }
@@ -298,7 +298,7 @@
 .fp-cow .wrote .shared { opacity: 0; }
 .fp-cow .wrote .page rect { fill: #4a2224; stroke: var(--pf-scarlet); }
 .fp-cow-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
-.fp-cow-ctrl .say { margin-top: 0; min-height: 0; flex: 1; font-size: 13px; color: var(--pf-ash); }
+.fp-cow-ctrl .say { margin-top: 0; min-height: 0; flex: 1 1 200px; font-size: 13px; color: var(--pf-ash); }
 
 /* ---- Interactive Lab 2: CookOS Hotkey & CLI Explorer ---- */
 .fp-cook-lab {

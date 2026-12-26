@@ -207,6 +207,7 @@ const bootData = {
 
       <!-- ==================== ROOM 2: PROJECTS ==================== -->
       <div class:list={['fp-room', 'fp-room-projects', { active: initialSpace === 1 }]} data-room="1">
+        <h1 class="fp-sr">Projects</h1>
         <div class="fp-room-scroller" id="proj-scroller">
           <div class="fp-proj-grid" id="proj-grid">
 
@@ -288,7 +289,7 @@ const bootData = {
           <img class="thumb" src={prentisImg.src} alt="Prentis tiled study desk in Blueprint mode" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#68c7e8"></span><h2><a href="/projects/prentis/" tabindex="-1">Prentis</a></h2></div>
-            <p class="short">A Mac study app with interactive lessons.</p>
+            <p class="short">A Mac study app where an AI teacher writes the lessons.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -348,7 +349,7 @@ const bootData = {
           <img class="thumb" src={spreadImg.src} alt="Spread cookout landing page" decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#e84438"></span><h2><a href="/projects/spread/" tabindex="-1">Spread</a></h2></div>
-            <p class="short">A cookout planner that works from one link.</p>
+            <p class="short">Turns replies to one link into a headcount and a shopping list.</p>
           </div>
 
           <div class="fp-proj-page">
@@ -497,6 +498,7 @@ const bootData = {
 
       <!-- ==================== ROOM 3: BLOG ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 2 }]} data-room="2">
+        <h1 class="fp-sr">Blog</h1>
         <article class="fp-pane fp-post" id="post" tabindex="0" style={`${styleOf('post')};--edge-c:#e84438`}>
           <button class="fp-mob-back" type="button" data-close>← Back to Blog</button>
           <button class="fp-pane-act" type="button" data-toggle="post"><span>Fill</span><kbd>F</kbd></button>
@@ -583,6 +585,7 @@ const bootData = {
 
       <!-- ==================== ROOM 4: BUILDING ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 3 }]} data-room="3">
+        <h1 class="fp-sr">Building</h1>
         <section class="fp-pane fp-recent" id="recent" tabindex="0" style={`${styleOf('recent')};--edge-c:linear-gradient(90deg,#e84438,#9b8aff)`}>
           <div class="fp-in">
             <h2 class="fp-t">What I’m building</h2>
@@ -631,6 +634,7 @@ const bootData = {
 
       <!-- ==================== ROOM 5: ABOUT ==================== -->
       <div class:list={['fp-room', { active: initialSpace === 4 }]} data-room="4">
+        <h1 class="fp-sr">About</h1>
         <figure class="fp-pane fp-face" id="face" tabindex="0" style={`${styleOf('face')};--edge-c:#e84438`}>
           <img src={willImg.src} alt="Will Cook" decoding="async" />
           <figcaption class="fp-face-cap">
@@ -752,7 +756,7 @@ const bootData = {
   </footer>
 
   <!-- CookOS Floating Shortcut HUD -->
-  <div class="fp-hud-back" id="hud" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="fp-hud-back" id="hud" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" tabindex="-1">
     <div class="fp-hud-card">
       <div class="fp-hud-top">
         <h3>Keyboard shortcuts</h3>
@@ -1001,6 +1005,18 @@ const bootData = {
     if (h) liftStack(Number(h.dataset.hit));
   });
   $('stack-svg').addEventListener('pointerleave', () => liftStack(null));
+  // The same with the keyboard
+  $('hit-zones').addEventListener('focusin', (e) => {
+    const h = (e.target as Element).closest<HTMLElement>('[data-hit]');
+    if (h) liftStack(Number(h.dataset.hit));
+  });
+  $('hit-zones').addEventListener('focusout', () => liftStack(null));
+  $('hit-zones').addEventListener('keydown', (e) => {
+    const h = (e.target as Element).closest<HTMLElement>('[data-hit]');
+    if (!h || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault(); e.stopPropagation();
+    go(1, LEVELS[Number(h.dataset.hit)][3], true);
+  });
   $('hit-zones').addEventListener('click', (e) => {
     const h = (e.target as Element).closest<HTMLElement>('[data-hit]');
     if (!h) return;
@@ -1340,8 +1356,8 @@ const bootData = {
 
   /** `stay`: leave the cube where it is. */
   function layout(instant = false, stay = false) {
-    const phone = window.innerWidth <= 860;
-    if (big && !pageBig) pageY = window.scrollY;
+    const phone = window.innerWidth <= 860, leftAt = window.scrollY;
+    if (big && !pageBig) pageY = leftAt;
     rooms.forEach((r, i) => r.classList.toggle('active', i === space));
     moveTrays(instant);
     projScroller?.classList.toggle('has-big', PROJECT_IDS.some((id) => id === big || id === leaving || returning.has(id)));
@@ -1377,7 +1393,7 @@ const bootData = {
     pageSpace = space;
     pageBig = big !== null;
     aimAll(instant);
-    if (!stay) site?.turn(space, instant);
+    if (!stay) site?.turn(space, instant, leftAt);
     notifyVim();
   }
 
@@ -1697,7 +1713,17 @@ const bootData = {
     }, 1500);
   });
 
-  const toggleHud = (force?: boolean) => $('hud').classList.toggle('open', force);
+  let cameFrom: HTMLElement | null = null;
+  function toggleHud(force?: boolean) {
+    const was = $('hud').classList.contains('open'), open = $('hud').classList.toggle('open', force);
+    if (open === was) return;
+    if (open) { cameFrom = document.activeElement as HTMLElement; $('hud-close').focus({ preventScroll: true }); } else cameFrom?.focus({ preventScroll: true });
+  }
+  $('hud').addEventListener('keydown', (e) => { // Tab stays in the list while it is open
+    if (e.key !== 'Tab') return;
+    const [a, b] = [$('hud-close'), $('hud-hunt')];
+    e.preventDefault(); (document.activeElement === a ? b : a).focus();
+  });
   let vimHunt: ReturnType<typeof initVimHunt> | null = null;
   const notifyVim = () => vimHunt?.onFloorPlanChange();
 
@@ -1889,7 +1915,7 @@ const bootData = {
   }).observe($('viewport'));
 
   // Folding up brings the whole cube first, and opens the project once it gets there
-  if (space === 1 && !document.documentElement.classList.contains('cube-arriving')) {
+  if (space === 1 && !/cube-(arriving|film)/.test(document.documentElement.className)) {
     const target = projectFromUrl();
     if (target) {
       focus[1] = target;

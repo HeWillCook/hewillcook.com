@@ -32,14 +32,17 @@ const picture = (src: string) => {
   if (!ready.has(src)) ready.set(src, (async () => { const i = new Image(); i.src = src; await i.decode().catch(() => {}); return i; })());
   return ready.get(src)!;
 };
-const seen = () => { try { return Boolean(localStorage.getItem('cube-seen')); } catch { return true; } };
+const tall = () => innerWidth / innerHeight < 0.9;
+/** Whether this fold plays the opening: the first one, on a window wide enough to see it. A phone would cut most of the net off,
+ *  and pay for 14 MB of film with its data. src/layouts/FloorPlanLayout.astro asks the same. */
+const opens = () => { try { return !localStorage.getItem('cube-seen') && !tall() && !(navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData; } catch { return false; } };
 /** Home sets this: the floor comes up and closes into a flat sheet before anything is folded. */
 export const before: { fold: (() => Promise<unknown>) | null } = { fold: null };
 /** Fetch what the fold needs a little early. */
-export const prepare = () => Promise.all([...(seen() ? ['/cube/plate.jpg', '/cube/sides.webp', arrival(here())] : ['/cube/counter.jpg', '/cube/opening.jpg']).map(picture), last()]);
+export const prepare = () => Promise.all([...(opens() ? ['/cube/counter.jpg', '/cube/opening.jpg'] : ['/cube/plate.jpg', '/cube/sides.webp', arrival(here())]).map(picture), last()]);
 /** The picture the fold ends on, as text. The cube page opens with it already there (CubeStage.astro), so nothing blinks while it loads. */
 const endings = new Map<string, Promise<string | null>>();
-const last = () => { const src = seen() ? arrival(here()) : '/cube/opening.jpg'; if (!endings.has(src)) endings.set(src, fetch(src).then((r) => r.blob()).then((b) => new Promise<string | null>((done) => {
+const last = () => { const src = opens() ? '/cube/opening.jpg' : arrival(here()); if (!endings.has(src)) endings.set(src, fetch(src).then((r) => r.blob()).then((b) => new Promise<string | null>((done) => {
   const read = new FileReader();
   read.onload = () => done(read.result as string);
   read.onerror = () => done(null);
@@ -47,7 +50,6 @@ const last = () => { const src = seen() ? arrival(here()) : '/cube/opening.jpg';
 })).catch(() => null)); return endings.get(src)!; };
 
 const here = () => Math.max(0, Number(document.getElementById('sheet')!.dataset.here));
-const tall = () => innerWidth / innerHeight < 0.9;
 export const arrival = (side: number) => `/cube/arrive${side}${tall() ? '-tall' : ''}.webp`;
 
 /** Where the live cube is when it takes over. `scene.ts` starts from the same place. */
@@ -271,8 +273,11 @@ export async function fold(dots: (() => Spot[]) | null = null) {
   if (busy) return;
   busy = true;
   dispatchEvent(new Event('fold-away')); // the song fades out (Player.astro)
-  const first = !seen(), to = first && !still() ? '/cube/' : '/cube' + location.pathname;
+  const first = opens(), to = '/cube' + location.pathname;
   if (still()) return void (location.href = to);
+  // There are a few seconds of folding ahead: enough to get the next page. Not the film as well: a second request for a file that
+  // is still on its way waits until the first one is done
+  const next = document.createElement('link'); next.rel = 'prefetch'; next.href = to; document.head.append(next);
   await Promise.race([prepare(), wait(1500)]);
   hush(true);
   await before.fold?.();
@@ -294,7 +299,7 @@ export async function fold(dots: (() => Spot[]) | null = null) {
     await Promise.race([Promise.all(moves.map((a) => a.finished)), wait(made.end / rate + 900)]);
   } catch (e) { console.warn('The fold did not run', e); }
   const end = await Promise.race([last(), wait(300).then(() => null)]);
-  try { if (end) sessionStorage.setItem('arriving', end); if (!first) sessionStorage.setItem('folding', '1'); } catch {}
+  try { if (end) sessionStorage.setItem('arriving', end); sessionStorage.setItem(first ? 'play-opening' : 'folding', '1'); } catch {}
   location.href = to;
 }
 /** Coming back from the cube: the same thing, backwards. The picture of the cube is already on show (see FlatLayout). */
@@ -331,4 +336,4 @@ export async function unfold() {
   dispatchEvent(new Event('unfolded'));
 }
 /** The Back button can bring this page back as it was left: folded. */
-addEventListener('pageshow', (e) => { if (e.persisted && made) { made.clean(); made = null; busy = false; lock(false); dispatchEvent(new Event('unfolded')); } });
+addEventListener('pageshow', (e) => { if (e.persisted && busy) { made?.clean(); made = null; busy = false; lock(false); dispatchEvent(new Event('unfolded')); } });

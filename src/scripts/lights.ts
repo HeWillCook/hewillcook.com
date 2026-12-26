@@ -12,27 +12,29 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const soft = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };
 const remember = (key: string, value?: string) => { try { if (value) localStorage.setItem(key, value); return localStorage.getItem(key); } catch { return 'yes'; } };
-const keep = (value?: string) => { try { if (value !== undefined) sessionStorage.setItem('lit', value); return sessionStorage.getItem('lit') ?? ''; } catch { return ''; } };
+
+/** Kept for this visit, from page to page */
+const visit = (key: string, value?: string) => { try { if (value !== undefined) sessionStorage.setItem(key, value); return sessionStorage.getItem(key); } catch { return null; } };
 
 interface Orb extends Light { k: number; vx: number; vy: number; vz: number; awake: boolean; born: number; dim: number; seat: (() => Spot) | null; /** The seat it has reached */ perch: (() => Spot) | null; el: HTMLElement }
 
 const reading = Boolean(document.querySelector('.post')); // a post is for reading: less light, and calmer
-const HUES = [0, 1, 2, 3, 4, 4];
-function start() {
+async function start() {
+  if (visit('plain')) return null; // this computer could not keep up a moment ago
   const sheet = document.getElementById('sheet')!, here = Math.max(0, Number(sheet.dataset.here));
   const [back, front] = ['floor', 'dark'].map((name) => {
     const c = document.createElement('canvas');
     c.className = name; c.setAttribute('aria-hidden', 'true');
     return c;
   });
-  const ground = floor(back, front, COLORS, '#05080e');
+  const ground = await floor(back, front, COLORS, '#05080e');
   if (!ground) return null;
   sheet.before(back); sheet.after(front);
   root.classList.add('alive');
   const all = <T extends HTMLElement>(q: string) => [...document.querySelectorAll<T>(q)], squares = home ? all('.last-band .f') : [];
-  const heads = all('h1, .home .head');
+  const heads = all('h1:not(.post h1), .home .head');
   const plates = all('[data-plate], .projects li, .posts li, .skills span, .more a, .turn a, main:not(.home) > section, main:not(.home) > .stand, .project > :is(.fp-proj-hero, .fp-learned, .fp-spec-grid)');
-  const pictures = all('.home :is(.projects, .bio) img');
+  const pictures = all('.home :is(.projects, .posts, .bio) img');
   const spaces = home ? all('[data-room]') : [sheet], BUILDING = 3, LAST = spaces.length - 1;
   const rooms: Room[] = spaces.map((_, i) => ({ top: 0, bottom: 0, bright: !home ? (reading ? 0.2 : 0.36) : [0.3][i] ?? 0.62, hue: home ? [0, 1, 2, 3, 4, 4][i] : here }));
   const dots = COLORS.map((_, k) => spaces[k]?.querySelector<HTMLElement>(':is(h1, .head) .stop')); // where each light sleeps
@@ -41,7 +43,7 @@ function start() {
   /** How far down the page something is */
   const down = (_: Element, top: number) => top + scrollY;
   const things = all('.home [data-on]').map((el) => ({ el, y: 0, on: false }));
-  let later = 0, W = innerWidth, H = innerHeight, last = 0, clock = 0, hurry = 0, rise = 1, running = false, folding = false, surface = false, dawn = 0, day = -500, flood = false, close = 0, closing = 0, fall = 1e6, slow = 0, mouse: [number, number] = [-1e4, -1e4];
+  let later = 0, W = innerWidth, H = innerHeight, last = 0, clock = 0, hurry = 0, rise = 1, running = false, folding = false, surface = false, dawn = 0, day = -500, flood = false, close = 0, closing = 0, fall = 1e6, stirred = performance.now(), began = 0, mouse: [number, number] = [-1e4, -1e4];
 
   const orbs: Orb[] = COLORS.map((color, k) => {
     const el = document.createElement('div');
@@ -51,8 +53,11 @@ function start() {
   const period = (el: HTMLElement): { x: number; y: number } => { const b = el.getBoundingClientRect(), size = parseFloat(getComputedStyle(el).fontSize); return { x: b.left + b.width / 2, y: b.bottom - (b.height - size) / 2 - size * 0.2 }; };
   const seats: { x: number; y: number }[] = [];
 
+  const touch = matchMedia('(pointer: coarse)').matches;
   function lay() {
-    W = root.clientWidth; H = innerHeight;
+    const wide = root.clientWidth, high = innerHeight;
+    // On a phone the address bar comes and goes as you scroll. That is not another window
+    H = touch && wide === W && Math.abs(high - H) < 160 ? Math.max(H, high) : high; W = wide;
     if (squares.length) netTop = down(squares[0], squares[0].getBoundingClientRect().top);
     const D = root.scrollHeight;
     spaces.forEach((e, i) => { rooms[i].top = i ? down(e, e.getBoundingClientRect().top) : -600; rooms[i].bottom = D + 600; if (i) rooms[i - 1].bottom = rooms[i].top; });
@@ -61,7 +66,7 @@ function start() {
     aim();
     things.forEach((t) => { const b = t.el.getBoundingClientRect(); t.y = down(t.el, b.top) + Math.min(b.height * 0.4, 240); });
     if (home) fall = rooms[LAST].top + H * 0.1;
-    ground!.lay(plates, pictures, heads, D, down);
+    ground!.lay(plates, pictures, heads, D, H, down);
     wake();
   }
   /** Where the open mark of the timeline is */
@@ -73,7 +78,11 @@ function start() {
     span = { top: a.top + scrollY, bottom: a.bottom + scrollY };
   }
   addEventListener('life-at', aim);
-  const save = () => home && keep(JSON.stringify({ front: Math.min(1, day / root.scrollHeight) }));
+  const save = () => {
+    if (home) visit('lit', JSON.stringify({ front: clamp(day / root.scrollHeight) }));
+    if (orbs.every((o) => o.awake)) visit('lights', JSON.stringify({ at: Date.now(), clock, orbs: orbs.map((o) => [o.x / W, (o.y - scrollY) / H, o.z, o.vx, o.vy]) }));
+  };
+  addEventListener('pagehide', () => { if (!lost) save(); });
   function rouse(o: Orb, quick = false) {
     if (o.awake) return;
     o.awake = true; o.born = quick ? -99 : clock;
@@ -106,12 +115,36 @@ function start() {
 
   // The graphics card can drop a page. Then this is a plain page again
   let lost = false;
-  for (const c of [back, front]) c.addEventListener('webglcontextlost', () => {
+  const plain = () => {
+    if (lost) return;
     lost = true;
     root.classList.remove('alive', 'opening');
     back.remove(); front.remove();
     orbs.forEach((o) => o.el.remove());
-  });
+  };
+  for (const c of [back, front]) c.addEventListener('webglcontextlost', plain);
+  // A slower machine gets a softer floor, and one that cannot draw it at all gets a plain page. A screen that is only ever drawn
+  // 30 times a second, to save the battery, looks slow as well, but there a softer floor does not help: then it stays sharp
+  const gaps: number[] = [];
+  let slow = 0, enough = false;
+  function weigh(gap: number) {
+    if (enough || gap <= 0 || gap > 3000) return;
+    gaps.push(gap);
+    if (gaps.length < (gap > 90 ? 6 : 24)) return;
+    const usual = gaps.sort((a, b) => a - b)[gaps.length >> 1];
+    gaps.length = 0;
+    if (usual < 21) { slow = 0; return; }
+    if (usual > 150) return giveUp();
+    if (slow && usual > slow * 0.93 && usual < 40) { enough = true; ground!.sharpen(); return; }
+    slow = usual;
+    if (!ground!.soften()) usual > 45 ? giveUp() : (enough = true);
+  }
+  function giveUp() {
+    enough = true;
+    if (visit('keep-floor')) return; // for taking pictures on a computer without a graphics card
+    visit('plain', '1');
+    plain();
+  }
 
   let gathered = false;
   function gather(on: boolean) {
@@ -125,7 +158,7 @@ function start() {
     }, n * 120));
   }
 
-  function wake() { if (!running && !folding) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function wake() { if (!running && !folding && !lost) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
   /** The first light sits on the timeline while you can see it */
   const sits = (o: Orb, y: number) => !o.k && Boolean(life) && clock - o.born > 2.8 && span.top > y + 40 && span.bottom < y + H + 20;
   function steer(o: Orb, dt: number, y: number) {
@@ -157,8 +190,9 @@ function start() {
     // Never more than a window behind
     const behind = y + H / 2 - o.y;
     if (Math.abs(behind) > H * 1.6) o.y = y + H / 2 - Math.sign(behind) * H * 1.6;
-    for (let s = 0; s < 2; s++) {
-      const h = dt / 2;
+    const steps = Math.max(2, Math.ceil(dt / 0.012));
+    for (let s = 0; s < steps; s++) {
+      const h = dt / steps;
       o.vx += ((tx - o.x) * pull - o.vx * drag) * h; o.vy += ((ty - o.y) * pull - o.vy * drag) * h; o.vz += ((tz - o.z) * pull - o.vz * drag) * h;
       o.x += o.vx * h; o.y += o.vy * h; o.z += o.vz * h;
     }
@@ -169,22 +203,25 @@ function start() {
   const sizes = COLORS.map(() => 0);
   function frame(t: number) {
     if (folding || lost) { running = false; return; }
-    const gap = t - last, dt = Math.min(0.034, gap / 1000), y = scrollY;
+    // At rest there is no need for more than 60 pictures a second, nor for more than 30 when nobody has touched anything for a while
+    const rest = closing || beat.some((b) => b > 0) ? 0 : t - stirred, gap = t - last;
+    if (gap > 0 && gap < (rest > 45000 ? 29 : rest > 700 ? 12.5 : 0)) return void requestAnimationFrame(frame);
+    // A frame can carry a time from before the lights began. Going backwards would throw them all over the place
+    const dt = clamp(gap / 1000, 0, 0.12), y = scrollY;
     last = t; clock += dt * (clock < 5 ? 1 + hurry : 1);
     if (y > 60) hurry = Math.min(2.5, hurry + dt * 3); // scrolling already: no need to wait for the dark
-    // A slower machine gets a softer floor, not a slower one
-    if (clock > 2) { slow = gap > 21 && gap < 200 ? slow + 1 : Math.max(0, slow - 0.12); if (slow > 24) { ground!.soften(); slow = 0; } }
-    if (home) dawn = Math.max(dawn, soft((clock - 1.2) / 2)); else dawn = 1;
-    if (home && clock > 0.6) rouse(orbs[0]); // a moment of dark, but nobody should have to wait to read
+    if (t - began > 1500 && rest < 45000) weigh(gap);
+    if (home) dawn = Math.max(dawn, soft((clock - 0.5) / 1.4)); else dawn = 1;
+    if (home && clock > 0.25) rouse(orbs[0]); // a moment of dark, but nobody should have to wait to read
     if (home) orbs.forEach((o, k) => { if (k && !o.awake && dots[k] && day > seats[k].y + 40 && seats[k].y < y + H * 0.8) rouse(o); });
     if (home && beat.some((b) => b > 0.3)) for (const o of orbs) rouse(o); // music wakes all of them
     for (const o of orbs) steer(o, dt, y);
     // Daylight comes after you, and stays
-    const goal = flood ? y + H * 1.6 : y + H * (home ? 1.1 : 0.93);
-    if (!home || (orbs[0].awake && clock - orbs[0].born > 0.3)) day = Math.max(day, day + (goal - day) * (1 - Math.exp(-dt * (flood ? 7 : clock < 4 ? 3.2 : 2.6))));
+    const goal = y + H + (flood ? H * 0.6 : Math.max(H * 0.22, 230));
+    if (!home || (orbs[0].awake && clock - orbs[0].born > 0.15)) day = Math.max(day, day + (goal - day) * (1 - Math.exp(-dt * (flood ? 7 : clock < 3 ? 4.2 : 6.5))));
     spaces.forEach((e, i) => { if (rooms[i].top + 80 < day && !e.classList.contains('lit')) { e.classList.add('lit'); save(); } });
     if (home && day > rooms[LAST].top + H * 0.5 && !root.classList.contains('all-lit')) root.classList.add('all-lit');
-    for (const q of things) if (!q.on && q.y < day - 60) { q.on = true; q.el.classList.add('on'); }
+    for (const q of things) if (!q.on && q.y < Math.min(day - 60, y + H * 0.94)) { q.on = true; q.el.classList.add('on'); }
     if (closing) close = clamp(close + (dt / 0.75) * closing);
     rise = root.dataset.move === 'in' ? 0 : Math.min(1, rise + dt * 5); // on the way in, the title is still flying here
     const how = heads.map(() => rise);
@@ -207,6 +244,8 @@ function start() {
     if (home) gather(netTop - y < H * 0.8);
     requestAnimationFrame(frame);
   }
+  const stir = () => { stirred = performance.now(); };
+  for (const kind of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'life-at'] as const) addEventListener(kind, stir, { passive: true });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mouse = [e.clientX, e.clientY]; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => (mouse = [-1e4, -1e4]));
   const again = () => { clearTimeout(later); later = window.setTimeout(() => { later = 0; if (!folding) lay(); }, 120); };
@@ -216,6 +255,7 @@ function start() {
   const wakeAll = () => { dawn = 1; day = 1e7; orbs.forEach((o) => { if (!o.awake) { o.x = orbs[0].x; o.y = orbs[0].y; rouse(o, true); } }); };
   // Folding: the keys come up level with the page, close every gap, and it is one flat sheet
   before.fold = async () => {
+    if (lost) return;
     ask.classList.remove('open');
     orbs.forEach((o) => (o.seat = gathered ? o.seat : null));
     if (!orbs[0].awake) rouse(orbs[0], true);
@@ -246,33 +286,43 @@ function start() {
     setTimeout(() => root.classList.remove('all-on'), 900);
   });
   if (root.classList.contains('unfolding')) dispatchEvent(new Event('fold-start'));
-  document.fonts.ready.then(() => {
-    // The commits are there twice: grey, and in color on top
-    const scan = home?.querySelector<SVGElement>('[data-scan] svg');
-    if (scan) { const copy = scan.cloneNode(true) as SVGElement; copy.setAttribute('class', 'grey'); copy.removeAttribute('role'); copy.setAttribute('aria-hidden', 'true'); scan.classList.add('color'); scan.after(copy); }
-    let was: { front: number } | null = null;
-    try { was = JSON.parse(keep() || 'null'); } catch {}
-    lay();
-    const settle = () => orbs.forEach((o) => { if (o.awake) { o.x = W * (o.k % 2 ? 0.06 : 0.94); o.y = scrollY + H * (0.2 + o.k * 0.14); o.z = 60; } });
-    if (!home) { orbs.forEach((o) => rouse(o, true)); day = 1e7; settle(); }
-    else if (was?.front && !folding) { // what you lit before is still lit
-      dawn = 1; clock = 6; day = Math.max(was.front * root.scrollHeight, H);
-      orbs.forEach((o) => { if (seats[o.k].y + 40 < day) rouse(o, true); });
-      settle();
-    }
-    if (home && !was && !folding) root.classList.add('opening'); // the header waits for the light too
-    root.classList.remove('dim');
-    root.classList.add('going');
-    wake();
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]); // slow fonts do not keep anyone in the dark
+  document.fonts.ready.then(again);
+  // The commits are there twice: grey, and in color on top
+  const scan = home?.querySelector<SVGElement>('[data-scan] svg');
+  if (scan) { const copy = scan.cloneNode(true) as SVGElement; copy.setAttribute('class', 'grey'); copy.removeAttribute('role'); copy.setAttribute('aria-hidden', 'true'); scan.classList.add('color'); scan.after(copy); }
+  let was: { front: number } | null = null;
+  try { was = JSON.parse(visit('lit') || 'null'); } catch {}
+  lay();
+  // They come along from the page before, and are where they would have been by now
+  let came: { at: number; clock: number; orbs: number[][] } | null = null;
+  try { came = JSON.parse(visit('lights') || 'null'); } catch {}
+  if (came && Date.now() - came.at > 8000) came = null;
+  const settle = () => orbs.forEach((o) => {
+    if (!o.awake) return;
+    const [x, y, z, vx, vy] = came?.orbs[o.k] ?? [o.k % 2 ? 0.06 : 0.94, 0.2 + o.k * 0.14, 60, 0, 0];
+    o.x = W * x; o.y = scrollY + H * y; o.z = z; o.vx = vx; o.vy = vy;
   });
+  if (came) clock = Math.max(6, came.clock);
+  if (!home) { orbs.forEach((o) => rouse(o, true)); day = 1e7; settle(); }
+  else if ((was?.front || !root.classList.contains('dim')) && !folding) { // what you lit before is still lit, and what you could already read does not go dark again
+    dawn = 1; clock = Math.max(6, clock); day = Math.max((was?.front ?? 0) * root.scrollHeight, H * 1.22);
+    orbs.forEach((o) => { if (seats[o.k].y + 40 < day) rouse(o, true); });
+    settle();
+  }
+  if (home && !was && !folding && root.classList.contains('dim')) root.classList.add('opening'); // the header waits for the light too
+  root.classList.remove('dim');
+  root.classList.add('going');
+  began = performance.now();
+  wake();
   return () => orbs.map((o) => { const zoom = 1150 / (1150 - o.z); return { x: W / 2 + (o.x - W / 2) * zoom, y: H / 2 + (o.y - scrollY - H / 2) * zoom, r: 11.5 * zoom }; });
 }
 
 let dots: (() => Spot[]) | null = null;
-if (!still) try { dots = start(); } catch (e) { console.warn('The lights did not come on', e); root.classList.remove('alive'); }
-if (!dots) root.classList.remove('dim');
+const lit = still ? Promise.resolve() : start().then((found) => { dots = found; }).catch((e) => { console.warn('The lights did not come on', e); root.classList.remove('alive'); });
+lit.then(() => { if (!dots) root.classList.remove('dim'); });
 document.querySelectorAll<HTMLElement>('[data-fold]').forEach((b) => {
   b.addEventListener('click', () => fold(dots));
   b.addEventListener('pointerenter', prepare, { once: true });
 });
-if (root.classList.contains('unfolding')) unfold();
+if (root.classList.contains('unfolding')) Promise.race([lit, new Promise((r) => setTimeout(r, 2500))]).then(unfold);

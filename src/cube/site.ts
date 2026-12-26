@@ -21,7 +21,7 @@ export interface AppBridge {
   arrive(): void;
 }
 
-const FILM_FROM = 0.35; // the net lies still for .67 s first, and it has already been on show while the film loaded
+const FILM_FROM = 0.6; // the net lies still for .67 s first, and it has already been on show while the film loaded
 const LEAD = 4.2; // the counter, before the part of the film the live scene continues from
 const FILM_END = LEAD + 9.533, HAND = LEAD + 7.25; // everything has come to rest by HAND, so the live cube takes over there and keeps moving
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -67,10 +67,16 @@ export function startCube(app: AppBridge) {
   root.dataset.cube = 'page';
 
   // ---- Scene ----
+  let goAhead = () => {}; // skipping the film: no reason to hold the scene back any longer
   const ready = (async () => {
     try {
       const test = document.createElement('canvas');
       if (!test.getContext('webgl2')) return null;
+      if (root.classList.contains('cube-film') && !still()) {
+        // The film goes first: everything the scene needs would only slow it down
+        const film = $<HTMLVideoElement>('cube-video');
+        await Promise.race([pause(2500), new Promise<void>((r) => (goAhead = r)), new Promise((r) => { if (film.readyState > 3) r(0); else for (const kind of ['canplaythrough', 'error']) film.addEventListener(kind, r, { once: true }); })]);
+      }
       const { createScene } = await import('./scene');
       scene = await createScene(canvas, '/cube/', still);
       canvas.addEventListener('webglcontextlost', () => { root.classList.remove('cube-live'); });
@@ -202,22 +208,23 @@ export function startCube(app: AppBridge) {
     const finish = async (skipped: boolean) => {
       if (over) return;
       over = true;
+      goAhead();
       app.viewport.closest<HTMLElement>('.fp-app')!.inert = false;
       clearInterval(watch);
-      const at = Math.min(shown || film.currentTime, FILM_END) - LEAD;
       // Skipping still ends at the cube, so the film plays on for as long as that takes to load
-      const s = await Promise.race([ready, pause(3500).then(() => null)]);
+      const asked = performance.now(), s = await Promise.race([ready, pause(3500).then(() => null)]);
+      const at = Math.min((performance.now() - asked < 40 && shown) || film.currentTime, FILM_END) - LEAD;
       if (skipped && s) {
         filming = false;
         cube.hold(false);
-        cube.arriveAt(0);
+        cube.arriveAt(app.space);
         cube.step(0);
         await wave();
       } else if (!s) {
         filming = false;
         root.classList.add('cube-film-out');
         cube.hold(false);
-        cube.turn(0, true);
+        app.arrive();
       } else {
         s.fromFilm(at);
         cube.hold(false);
@@ -226,7 +233,7 @@ export function startCube(app: AppBridge) {
         // One long move: the picture is still settling while the camera is already on its way into the first page
         root.classList.add('cube-film-out', 'cube-entering');
         filming = false;
-        setTimeout(() => { if (cube.mode === 'out' && !touched) { cube.slowly(2); app.go(0); } else root.classList.remove('cube-entering'); }, 120);
+        setTimeout(() => { if (cube.mode === 'out' && !touched) { cube.slowly(2); app.arrive(); } else root.classList.remove('cube-entering'); }, 120);
       }
       if (musicOn && music) { music.live = true; setTimeout(() => music.on(musicOn), 700); }
       clearInterval(rising);
@@ -239,7 +246,7 @@ export function startCube(app: AppBridge) {
       } else if (s) {
         // A moment to take it in, then into the first page.
         await pause(500);
-        if (cube.mode === 'out' && !touched) app.go(0);
+        if (cube.mode === 'out' && !touched) app.arrive();
       }
       showTip();
     };
@@ -311,6 +318,13 @@ export function startCube(app: AppBridge) {
   canvas.addEventListener('pointerdown', (e) => {
     if (cube.mode !== 'out' && cube.mode !== 'puzzle') return;
     touched = true;
+    if (!e.isPrimary) { // a second finger: this is a pinch, not a drag or a tap
+      clearTimeout(holdTimer);
+      if (cube.mode === 'puzzle') puzzle?.up();
+      down = null;
+      cube.drop();
+      return;
+    }
     down = { x: e.clientX, y: e.clientY, moved: 0, at: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     if (cube.mode === 'puzzle') { puzzle?.down(e.clientX, e.clientY); return; }
@@ -319,7 +333,7 @@ export function startCube(app: AppBridge) {
     if (h?.side === 1) holdTimer = window.setTimeout(() => { if (down && down.moved < 8) { down = null; openPuzzle(); } }, 650);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!down && e.timeStamp - lastMove < 12) return; // a fast mouse reports far more often than anything is drawn
+    if (!e.isPrimary || (!down && e.timeStamp - lastMove < 12)) return; // a fast mouse reports far more often than anything is drawn
     lastMove = e.timeStamp;
     if (cube.mode === 'puzzle') {
       if (down && !puzzle?.move(e.clientX, e.clientY)) cube.drag(e.clientX - down.x, e.clientY - down.y);
@@ -393,6 +407,7 @@ export function startCube(app: AppBridge) {
 
   canvas.addEventListener('pointerleave', () => { say(null); scene?.hover(null); scene?.warm(null); });
   const release = (e: PointerEvent, cancelled = false) => {
+    if (!e.isPrimary) return;
     clearTimeout(holdTimer);
     cube.drop();
     const d = down;
@@ -639,7 +654,7 @@ export function startCube(app: AppBridge) {
     cube, layFlat,
     get scene() { return scene; },
     get filming() { return filming; },
-    turn: (space: number, instant: boolean) => {
+    turn: (space: number, instant: boolean, scrolled?: number) => {
       if (puzzle) closePuzzle();
       if (cube.mode === 'under' && space >= 0) {
         // Leaving another way: let the doors shut behind us
@@ -647,7 +662,7 @@ export function startCube(app: AppBridge) {
         if (!machine.paused && machine.currentTime < LOOP_END) machine.currentTime = LOOP_END + 1 / 60 + Math.max(0, 3.9 - machine.currentTime) / 3;
         else if (machine.paused) shut(run);
       }
-      cube.turn(space, instant);
+      cube.turn(space, instant, scrolled);
     },
     aim: (side: number | null) => { if (cube.mode === 'out') cube.aim(side); },
     /** Keys that belong to the cube. Returns true when one was used. */

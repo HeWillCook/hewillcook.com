@@ -398,7 +398,7 @@ export async function createScene(canvas: HTMLCanvasElement, base: string, still
   }
   function frame(pose: Pose, dt: number, busy: boolean, now = state) {
     state = now;
-    clock += dt;
+    clock = still() ? 8 : clock + dt; // for someone who would rather have things keep still, all of it has already settled
     time.value = clock;
     const calm = 1 - pose.page;
     light(pose.page);

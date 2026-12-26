@@ -3,5 +3,5 @@
 interface Props { of: [title: string, points: string[]][] }
 ---
 <div class="fp-spec-grid">
-  {Astro.props.of.map(([title, points]) => <div class="fp-spec-card"><h4>{title}</h4><ul>{points.map((p) => <li set:html={p} />)}</ul></div>)}
+  {Astro.props.of.map(([title, points]) => <div class="fp-spec-card"><h3>{title}</h3><ul>{points.map((p) => <li set:html={p} />)}</ul></div>)}
 </div>

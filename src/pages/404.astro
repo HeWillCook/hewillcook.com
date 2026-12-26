@@ -1,7 +1,10 @@
 ---
 import FlatLayout from '../layouts/FlatLayout.astro';
+import ProjectList from '../components/flat/ProjectList.astro';
 ---
-<FlatLayout title="404 · Will Cook">
+<FlatLayout title="Page not found · Will Cook">
   <h1>Page not found</h1>
-  <p class="stand"><a href="/">Go home</a></p>
+  <p class="stand">There’s nothing at this address. Maybe one of these is what you wanted.</p>
+  <ProjectList only={['xv6', 'stackcraft']} />
+  <p class="more go"><a href="/">Home</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/building/">Building</a></p>
 </FlatLayout>

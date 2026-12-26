@@ -14,7 +14,7 @@ import { willImg } from '../components/projects/images';
 // Five bands and the foot of the page: the six squares the page turns into. See scripts/fold.ts and scripts/lights.ts.
 // A light sleeps in the period of each band's heading, and wakes up when you get there.
 ---
-<FlatLayout here={0} bands title="Will Cook · hewillcook.com">
+<FlatLayout here={0} bands title="Will Cook · Computer science at Georgia Tech">
   <section class="band hello" id="about" data-room>
     <div class="in">
       <div class="headline"><h1>He will cook<span class="stop" style="--c:#e84438">.</span></h1><Player /></div>
@@ -22,9 +22,11 @@ import { willImg } from '../components/projects/images';
         <img src={willImg.src} alt="Will Cook" width="240" height="300" decoding="async" />
         <div>
           <Intro />
-          <Bio />
+          <p class="seeks"><span>Looking for a <b>Summer 2027 internship</b> in systems, security or AI engineering</span></p>
+          <Bio asks={false} />
           <ul class="facts-line">
-            <li><Symbol name="school" />Class of 2028, 4.00 GPA</li>
+            <li><Symbol name="school" />B.S. Computer Science, May 2028</li>
+            <li><Symbol name="award" />4.00 GPA, Faculty Honors</li>
             <li><Symbol name="place" />Atlanta, GA</li>
           </ul>
           <p class="links">
@@ -40,7 +42,7 @@ import { willImg } from '../components/projects/images';
     </div>
   </section>
   <section class="band" data-room>
-    <div class="in"><h2 class="head">Projects<span class="stop" style="--c:#9bb4ce">.</span></h2><ProjectList only={['xv6', 'cookos', 'prentis', 'pixle']} /><p class="more"><a href="/projects/">All nine projects</a></p></div>
+    <div class="in"><h2 class="head">Projects<span class="stop" style="--c:#9bb4ce">.</span></h2><ProjectList only={['xv6', 'stackcraft', 'cookos', 'prentis', 'pixle']} /><p class="more"><a href="/projects/">All nine projects</a></p></div>
   </section>
   <section class="band" data-room>
     <div class="in"><h2 class="head">Blog<span class="stop" style="--c:#4f8dff">.</span></h2><PostList most={3} /><p class="more"><a href="/blog/">All posts</a></p></div>

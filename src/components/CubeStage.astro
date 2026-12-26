@@ -24,6 +24,10 @@
 
 <div class="cube-film-wrap" id="cube-film" aria-label="Opening: a kitchen bursts apart and leaves this site floating in space">
   <video id="cube-video" muted playsinline preload="none" poster="/cube/opening.jpg"></video>
+  <script is:inline>
+    // The film starts loading now, and not after the rest of the page
+    if (document.documentElement.classList.contains('cube-film')) (function (film) { film.preload = 'auto'; film.src = '/cube/opening.mp4'; })(document.getElementById('cube-video'));
+  </script>
   <div class="cube-film-top">
     <a class="cube-btn" href="/will-cook-resume.pdf" target="_blank" rel="noopener">Résumé</a>
     <button class="cube-btn solid" type="button" id="film-skip">Skip to the site</button>

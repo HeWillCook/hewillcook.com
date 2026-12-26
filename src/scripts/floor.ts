@@ -148,7 +148,7 @@ void main() {
   // The thick edge splits colors a little
   float split = curve * 9.; c = mix(c, vec3(see(vP + bend - n * split, frost).r, c.g, see(vP + bend + n * split, frost).b), smoothstep(.3, .9, t));
   float life = lit(vP);
-  c = mix(c / (1. + c * .55), vec3(.026, .036, .054), mix(.53, .1, curve));      // smoke in it, so nothing behind can outshine the words
+  c = mix(c / (1. + c * .8), vec3(.026, .036, .054), mix(.6, .1, curve));      // smoke in it, so nothing behind can outshine the words
   c += vec3(.012, .016, .022) * (1. - curve);
   // Light runs along the rim
   float line = smoothstep(-2.6, -1., d) * smoothstep(.6, -.6, d), glow = curve * .3 + line;
@@ -202,7 +202,7 @@ void main() {
   vec2 p = uFrom + vU * uSize; float l = lit(p); vec3 c = vec3(0.);
   for (int i = 0; i < 5; i++) { vec2 d = p - uL[i].xy; float q = dot(d, d), w = uL[i].w; l += min(w, 1.4) * (.95 * exp(-q / 26000.) + .3 * exp(-q / 150000.)); c += uC[i] * w * (.12 * exp(-q / 5200.) + .035 * exp(-q / 52000.)); }
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5) / 255.;
-  o = vec4(pow(c, vec3(1. / 2.2)) * .5 * (1. - uClose), 0.) + vec4(0., 0., 0., clamp(1. - max(l, uDawn * .09), 0., 1.) + n * step(l, .99));
+  o = vec4(pow(c, vec3(1. / 2.2)) * .5 * (1. - uClose), 0.) + vec4(0., 0., 0., clamp(1. - max(l, uDawn * .2), 0., 1.) + n * step(l, .99));
 }`;
 
 /** A key: top, four bevels, four sides. aP.z is 1 on the top, .5 at the foot of the bevel, -1 at the bottom. */
@@ -244,19 +244,25 @@ function marks() {
 }
 
 const PLATE = 48, ROUND = 24; // at most this many plates on show at once
-export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors: string[], ground: string) {
+export async function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors: string[], ground: string) {
   const attributes: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' };
   const gl = back.getContext('webgl2', attributes) as WebGL2RenderingContext | null, dk = front.getContext('webgl2', { ...attributes, depth: false }) as WebGL2RenderingContext | null;
   if (!gl || !dk) return null;
+  const made: [WebGL2RenderingContext, WebGLProgram][] = [];
   const build = (g: WebGL2RenderingContext, v: string, f: string) => {
     const p = g.createProgram()!;
     for (const [type, src] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); g.attachShader(p, s); }
     g.linkProgram(p);
-    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getAttachedShaders(p)!.map((s) => g.getShaderInfoLog(s)).join('\n') + g.getProgramInfoLog(p));
+    made.push([g, p]);
     const seen = new Map<string, WebGLUniformLocation | null>();
     return { p, at: (n: string) => { if (!seen.has(n)) seen.set(n, g.getUniformLocation(p, n)); return seen.get(n)!; } };
   };
   const keys = build(gl, KEYS_V, KEYS_F), text = build(gl, TEXT_V, TEXT_F), dark = build(dk, DARK_V, DARK_F), pic = build(gl, PIC_V, PIC_F), tail = build(gl, TAIL_V, TAIL_F), dust = build(gl, DUST_V, DUST_F), under = build(gl, UNDER_V, UNDER_F), glass = build(gl, GLASS_V, GLASS_F);
+  // Building these takes a while, on Windows most of all, and asking about one too early stops the page until it is done. So hand
+  // them all over first, and look in now and then
+  const quick = [gl, dk].map((g) => g.getExtension('KHR_parallel_shader_compile'));
+  if (quick[0] && quick[1]) for (const since = performance.now(); performance.now() - since < 5000 && !made.every(([g, p]) => g.isContextLost() || g.getProgramParameter(p, quick[0]!.COMPLETION_STATUS_KHR)); ) await new Promise((r) => setTimeout(r, 8));
+  for (const [g, p] of made) if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getAttachedShaders(p)?.map((s) => g.getShaderInfoLog(s)).join('\n') + (g.getProgramInfoLog(p) ?? ''));
   // Drawn with smooth edges into `rough`, flattened into `scene`, and that is what the glass looks through
   const rough = gl.createFramebuffer(), flat = gl.createFramebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
   let scene: WebGLTexture | null = null;
@@ -280,10 +286,12 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
   picture(1, marks());
   let KEY = 46;
   const C = new Float32Array(colors.flatMap(hex)), G = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16) / 255);
-  let map: WebGLTexture | null = null, W = 1, H = 1, D = 1, scale = Math.min(1.25, devicePixelRatio), slabs = new Float32Array(0), seen = new Float32Array(PLATE * 4), many = 0, words: { x: number; y: number; w: number; h: number; deep: number; tex: WebGLTexture | null; px: number[] }[] = [];
+  let map: WebGLTexture | null = null, W = 1, H = 1, D = 1, finest = Math.min(1.25, devicePixelRatio), scale = finest, sized = '', slabs = new Float32Array(0), seen = new Float32Array(PLATE * 4), many = 0, words: { x: number; y: number; w: number; h: number; deep: number; tex: WebGLTexture | null; px: number[] }[] = [];
 
   function size() {
-    const h = H + MARGIN * 2;
+    const h = H + MARGIN * 2, now = `${W} ${H} ${scale}`;
+    if (now === sized) return; // the page got longer, but the window is the same
+    sized = now;
     back.width = Math.round(W * scale); back.height = Math.round(h * scale);
     front.width = Math.ceil(W / 5); front.height = Math.ceil(h / 5);
     for (const c of [back, front]) { c.style.width = `${W}px`; c.style.height = `${h}px`; }
@@ -298,8 +306,8 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     gl!.viewport(0, 0, back.width, back.height); dk!.viewport(0, 0, front.width, front.height);
   }
   /** Read where everything on the page is. `down` says how far down something is, on a page `tall` high. `plates` stand up from the floor and hold the text and the `pictures`; `heads` are letters. */
-  function lay(plates: Element[], pictures: Element[], heads: HTMLElement[], tall: number, down: (el: Element, top: number) => number) {
-    W = document.documentElement.clientWidth; H = innerHeight; D = tall;
+  function lay(plates: Element[], pictures: Element[], heads: HTMLElement[], tall: number, high: number, down: (el: Element, top: number) => number) {
+    W = document.documentElement.clientWidth; H = high; D = tall;
     KEY = W < 700 ? 30 : 46;
     size();
     const at = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left, y: down(el, r.top), w: r.width, h: r.height }; };
@@ -341,6 +349,7 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     map = picture(0, c, map);
   }
   const L = new Float32Array(20), B = new Float32Array(32);
+  let owed = 0, drawn = 0;
   function common(g: WebGL2RenderingContext, p: ReturnType<typeof build>, v: View, from: number) {
     g.useProgram(p.p);
     g.uniform4fv(p.at('uL'), L); g.uniform3fv(p.at('uC'), C); g.uniform1f(p.at('uFront'), v.front); g.uniform4fv(p.at('uB'), B);
@@ -374,10 +383,14 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     v.lights.forEach((l, i) => { if (l.under > 0.01) { g.uniform3f(under.at('uAt'), l.x, l.y, l.z); g.uniform1f(under.at('uShow'), l.under); g.uniform1f(under.at('uBig'), l.size); g.uniform3fv(under.at('uTint'), hues[i]); g.drawArrays(g.TRIANGLES, 0, 6); } });
     g.blendFunc(g.ONE, g.ONE);
     use(tail); g.uniform1f(tail.at('uWide'), 9);
+    // A ribbon is as long as the last two thirds of a second, however often the screen is drawn
+    owed += Math.max(0, v.time - drawn) * 60; drawn = v.time;
+    const steps = Math.min(TRAIL / 2, Math.floor(owed)); owed = Math.min(1, owed - steps);
     v.lights.forEach((l, i) => {
-      const t = trails[i];
-      t.copyWithin(3, 0, TRAIL * 3 - 3); t[0] = l.x; t[1] = l.y; t[2] = l.z;
-      if (l.power < 0.5 || Math.hypot(t[0] - t[3], t[1] - t[4]) > 260) { // asleep, or it was moved: no ribbon
+      const t = trails[i], [x, y, z] = t, far = Math.hypot(l.x - x, l.y - y) > 260 * Math.max(1, steps);
+      if (steps) t.copyWithin(steps * 3, 0, (TRAIL - steps) * 3);
+      for (let k = 0; k < Math.max(1, steps); k++) { const b = steps ? k / steps : 0; t[k * 3] = l.x + (x - l.x) * b; t[k * 3 + 1] = l.y + (y - l.y) * b; t[k * 3 + 2] = l.z + (z - l.z) * b; }
+      if (l.power < 0.5 || far) { // asleep, or it was moved: no ribbon
          for (let k = 1; k < TRAIL; k++) t.set([l.x, l.y, l.z], k * 3); return; }
       g.uniform3fv(tail.at('uTrail'), t); g.uniform3fv(tail.at('uTint'), hues[i]); g.drawArrays(g.TRIANGLE_STRIP, 0, TRAIL * 2);
     });
@@ -400,5 +413,5 @@ export function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, colors:
     common(dk!, dark, v, from);
     dk!.drawArrays(dk!.TRIANGLE_STRIP, 0, 4);
   }
-  return { lay, draw, get scale() { return scale; }, soften() { if (scale > 0.6) { scale *= 0.8; size(); } } };
+  return { lay, draw, get scale() { return scale; }, /** Coarser and faster. False when it cannot get any coarser. */ soften() { if (scale <= 0.5) return false; scale *= 0.8; size(); return true; }, sharpen() { scale = finest; size(); } };
 }

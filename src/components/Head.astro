@@ -8,6 +8,7 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   publishedTime?: string;
   themeColor?: string;
@@ -15,8 +16,9 @@ interface Props {
 
 const {
   title,
-  description = 'Will Cook is a computer science student at Georgia Tech who works on operating systems and security. Projects, blog and contact details.',
+  description = 'Will Cook is a computer science student at Georgia Tech (4.00 GPA, May 2028) looking for a Summer 2027 internship in systems, security or AI engineering.',
   ogImage = '/og-default-1200x630.png',
+  ogImageAlt = 'He will cook: the website of Will Cook',
   ogType = 'website',
   publishedTime,
   themeColor = '#0b0d10',
@@ -25,6 +27,12 @@ const {
 // The cube shows the same pages again, so the flat address is the one to share.
 const canonicalURL = new URL(Astro.url.pathname.replace(/^\/cube(?=\/)/, ''), Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
+// Who this is, for search engines. Only on Home, and only what the page itself says
+const person = canonicalURL.pathname === '/' && {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Will Cook', url: Astro.site, email: 'mailto:will@hewillcook.com',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Georgia Institute of Technology' },
+  sameAs: ['https://github.com/HeWillCook', 'https://linkedin.com/in/hewillcook'],
+};
 ---
 
 <meta charset="utf-8" />
@@ -57,11 +65,14 @@ const ogImageURL = new URL(ogImage, Astro.site);
 <meta property="og:image" content={ogImageURL} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
 {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageURL} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+{person && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
 
 <!-- Fonts served from this site: no third-party requests -->
 <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />

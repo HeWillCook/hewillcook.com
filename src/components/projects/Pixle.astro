@@ -27,14 +27,14 @@ import Works from './Works.astro';
 
 <div class="fp-widget" style="--accent:#e84438">
   <div class="fp-widget-head">
-    <h4><span class="fp-ldot" style="--lc:#e84438"></span>Paint something</h4>
+    <h3><span class="fp-ldot" style="--lc:#e84438"></span>Paint something</h3>
   </div>
   <div class="fp-pix-lab">
-    <div class="fp-pix-grid" id="pix-grid" role="grid" aria-label="10 by 10 pixel canvas"></div>
+    <div class="fp-pix-grid" id="pix-grid" role="application" aria-roledescription="pixel canvas" aria-label="10 by 10 pixel canvas. Arrow keys move, Space paints."></div>
     <div class="fp-pix-ctrl">
       <div>
         <p style="font-size:13.5px;color:var(--pf-prose);margin-bottom:10px">
-          Pick a color, then click or drag.
+          Pick a color, then click or drag. The arrow keys and Space work too.
         </p>
         <div class="fp-pix-swatches" id="pix-swatches">
           <button type="button" class="fp-swatch" style="--sw:#e84438" data-color="#e84438" aria-pressed="true" aria-label="Scarlet"></button>

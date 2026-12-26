@@ -15,7 +15,7 @@ const { of, short = false } = Astro.props;
   {of.length > 1 && (
     <div class="fp-gal-thumbs">
       {of.map((p, i) => (
-        <button type="button" class="fp-gal-thumb" aria-pressed={i ? 'false' : 'true'} data-src={p.src} data-title={p.title} style={p.at && `--tat:${p.at}`}>
+        <button type="button" class="fp-gal-thumb" aria-pressed={i ? 'false' : 'true'} data-src={p.src} data-title={p.title} data-alt={p.alt} style={p.at && `--tat:${p.at}`}>
           <img src={p.src} alt="" loading="lazy" /><span>{p.title}</span>
         </button>
       ))}

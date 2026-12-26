@@ -22,7 +22,8 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
     <Head {...head} themeColor="#05080e" />
     <script is:inline>
       // It starts in the dark (scripts/lights.ts). If the lights cannot run, it is simply all there.
-      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.WebGL2RenderingContext) { document.documentElement.classList.add('dim'); setTimeout(function () { document.documentElement.classList.remove('dim'); }, 4000); }
+      var plain = false; try { plain = !!sessionStorage.getItem('plain'); } catch (e) {}
+      if (location.pathname === '/' && !plain && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.WebGL2RenderingContext) { document.documentElement.classList.add('dim'); setTimeout(function () { document.documentElement.classList.remove('dim'); }, 1600); }
       try {
         // Just laid flat: the last picture of the cube is here before anything else is
         if (sessionStorage.getItem('cube-photo') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('unfolding');
@@ -32,7 +33,7 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
         var spot = [[0, 0], [1, 0], [2, 0], [-1, 0]];
         var where = function (path) { var i = ['projects', 'blog', 'building'].indexOf(path.split('/')[1]) + 1; return { at: spot[i], deep: path.split('/').filter(Boolean).length > 1, i: i }; };
         // The one thing that was pressed flies over to its own page, and back
-        var fly = function (link) { if (!link) return; var pic = link.querySelector('img'), name = link.querySelector('b'); if (pic) pic.style.viewTransitionName = 'pic'; if (name) name.style.viewTransitionName = 'title'; return function () { if (pic) pic.style.viewTransitionName = ''; if (name) name.style.viewTransitionName = ''; }; };
+        var fly = function (link) { if (!link) return; var pic = link.closest('.projects') && link.querySelector('img'), name = link.querySelector('b'); if (pic) pic.style.viewTransitionName = 'pic'; if (name) name.style.viewTransitionName = 'title'; return function () { if (pic) pic.style.viewTransitionName = ''; if (name) name.style.viewTransitionName = ''; }; };
         var pressed = null;
         addEventListener('click', function (e) { // back to the list goes back, so it is where you left it
           var a = e.target.closest && e.target.closest('.back');
@@ -69,6 +70,7 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
           {NAV.map(([name, href, i]) => <a href={href} aria-current={here === i ? 'page' : undefined}>{name}{here === i && <i></i>}</a>)}
         </nav>
         <div class="tools">
+          <a class="tool cv" href="/will-cook-resume.pdf" target="_blank" rel="noopener" title="My résumé (PDF)"><Symbol name="resume" /><span>Résumé</span></a>
           <button class="tool fold-up" type="button" data-fold title="See this site as a cube"><Symbol name="net" /><span>Fold it up</span></button>
         </div>
       </div>

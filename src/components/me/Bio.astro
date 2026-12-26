@@ -1,9 +1,13 @@
+---
+/** `asks`: ends with what I am looking for. Home says that further up */
+const { asks = true } = Astro.props as { asks?: boolean };
+---
 <p>
   I came here to learn how to build AI. Then I ran into C and assembly, and the
   low level pulled me in. My focus now is Systems &amp; Architecture and
   Cybersecurity, and outside of class I love building with AI.
 </p>
-<p>
+{asks && <p>
   I’m looking for a Summer 2027 internship in systems, security or AI
   engineering.
-</p>
+</p>}
