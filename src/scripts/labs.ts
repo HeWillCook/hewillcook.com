@@ -296,7 +296,7 @@ export function startLabs() {
     }
     const paint = (cell: HTMLElement) => { cell.style.background = activeColor || '#171c24'; cell.dataset.on = activeColor; };
     // A finger holds on to the cell it started on, so ask what is under it, all the way from where it last was
-    let from = [0, 0];
+    let from = [0, 0], finger = -1;
     const line = (x: number, y: number) => {
       const steps = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / 6));
       for (let i = 1; i <= steps; i++) {
@@ -305,16 +305,16 @@ export function startLabs() {
       }
       from = [x, y];
     };
-    grid.addEventListener('pointerdown', (e) => { if (e.button) return; painting = true; grid.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY]; line(e.clientX, e.clientY); });
-    grid.addEventListener('pointermove', (e) => { if (painting) line(e.clientX, e.clientY); });
-    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) grid.addEventListener(end, () => (painting = false));
+    grid.addEventListener('pointerdown', (e) => { if (e.button || painting) return; painting = true; finger = e.pointerId; grid.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY]; line(e.clientX, e.clientY); });
+    grid.addEventListener('pointermove', (e) => { if (painting && e.pointerId === finger) line(e.clientX, e.clientY); });
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) grid.addEventListener(end, (e) => { if ((e as PointerEvent).pointerId === finger) painting = false; });
     // And with the keyboard: arrows move, Space paints
     let spot = 0;
     const where = $('pix-where'), named = (color = '') => $('pix-swatches').querySelector(`[data-color="${color}"]`)!.getAttribute('aria-label')!.replace('Eraser', 'Empty');
     const tell = () => { where.textContent = `Row ${Math.floor(spot / 10) + 1}, column ${(spot % 10) + 1}. ${named(cells[spot].dataset.on)}.`; };
     const mark = (on: boolean) => cells.forEach((c, i) => c.classList.toggle('here', on && i === spot));
     grid.tabIndex = 0;
-    grid.addEventListener('focus', () => mark(grid.matches(':focus-visible')));
+    grid.addEventListener('focus', () => { mark(grid.matches(':focus-visible')); tell(); });
     grid.addEventListener('blur', () => mark(false));
     grid.addEventListener('keydown', (e) => {
       const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -401,20 +401,22 @@ export function startLabs() {
     $('spr-text').addEventListener('click', () => {
       // A message only comes if the numbers have room for it. After the last one it starts over
       const fits = (el: HTMLInputElement, by: number) => Number(el.value) + by >= Number(el.min) && Number(el.value) + by <= Number(el.max);
-      while (read < CHAT.length && !(fits(yesEl, CHAT[read][1]) && fits(maybeEl, CHAT[read][2]))) read++;
+      const skip = () => { while (read < CHAT.length && !(fits(yesEl, CHAT[read][1]) && fits(maybeEl, CHAT[read][2]))) read++; };
       if (read === CHAT.length) {
         read = 0; yesEl.value = yesEl.defaultValue; maybeEl.value = maybeEl.defaultValue; update();
         $('spr-say').textContent = calm; $('spr-text').textContent = 'Check the group chat';
         return;
       }
+      skip();
       const [text, yes, maybe] = CHAT[read++];
       yesEl.value = String(Number(yesEl.value) + yes); maybeEl.value = String(Number(maybeEl.value) + maybe);
       const changes = update();
       $('spr-say').textContent = `${text} ${changes.length ? `Now you ${yes + maybe / 2 < 0 ? 'only ' : ''}need ${list.format(changes)}.` : yes || maybe ? 'You already have enough of everything.' : 'Ice. The answer is always ice.'}`;
+      skip();
       $('spr-text').textContent = read === CHAT.length ? 'Start over' : 'Check it again';
     });
     const calm = $('spr-say').textContent;
-    for (const el of [yesEl, maybeEl]) el.addEventListener('input', () => { update(); $('spr-say').textContent = calm; });
+    for (const el of [yesEl, maybeEl]) el.addEventListener('input', () => { update(); read = 0; $('spr-say').textContent = calm; $('spr-text').textContent = 'Check the group chat'; });
     update();
   })();
 
@@ -513,7 +515,7 @@ export function startLabs() {
     ];
     let hints = 0;
     hintBtn.addEventListener('click', () => {
-      if (hints === HINTS.length) { input.value = 'AAAAAAAAAAAAAAAAAAAAABCD'; patched = false; patchBtn.setAttribute('aria-pressed', 'false'); return render(); }
+      if (hints === HINTS.length) { input.value = 'AAAAAAAAAAAAAAAAAAAAABCD'; return render(); }
       tip.hidden = false; tip.textContent = HINTS[hints++];
       hintBtn.textContent = hints === HINTS.length ? 'Do it for me' : 'Another hint';
     });
@@ -592,6 +594,7 @@ export function startLabs() {
   const fix = $('fix-lab');
   if (fix) {
     let role = 'student', step = 0;
+    const as = (who: string) => { role = who; fix.querySelectorAll<HTMLElement>('[data-role]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.role === who))); };
     const say = (t: string) => { fix.querySelector('[data-say]')!.textContent = t; }, history = fix.querySelector('[data-history]')!;
     const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; history.append(li); };
     const show = () => { fix.dataset.step = String(step); fix.querySelector('[data-state]')!.textContent = ['Not reported', 'Reported', 'Assigned', 'Fixed'][step];
@@ -603,12 +606,11 @@ export function startLabs() {
       const b = (e.target as Element).closest<HTMLElement>('[data-role], [data-do]');
       if (!b) return;
       if (b.dataset.role) {
-        role = b.dataset.role;
-        fix.querySelectorAll('[data-role]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        as(b.dataset.role);
         return say(role === 'staff' ? (step ? 'It’s in your list now.' : 'Nothing in your list yet.') : 'Back to class.');
       }
       if (b.dataset.do === 'report') {
-        if (step === 3) { step = 0; history.replaceChildren(); say('It’s dark again. Somebody should report that.'); return show(); }
+        if (step === 3) { step = 0; as('student'); history.replaceChildren(); say('It’s dark again. Somebody should report that.'); return show(); }
         if (role !== 'student') return say('A student has to notice it first.');
         if (step) return say('Somebody already did. The history shows how far it is.');
         step = 1; note('Reported by a student'); say('It’s on the list. Now it’s up to the staff.');
