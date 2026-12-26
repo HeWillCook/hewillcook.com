@@ -163,7 +163,9 @@ async function start() {
     }, n * 120));
   }
 
-  function wake() { if (!running && !folding && !lost) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  let due = 0;
+  const next = () => { cancelAnimationFrame(due); due = requestAnimationFrame(frame); }; // never two of these at once
+  function wake() { if (!running && !folding && !lost) { running = true; last = performance.now(); next(); } }
   /** The first light sits on the timeline while you can see it */
   const sits = (o: Orb, y: number) => !o.k && Boolean(life) && clock - o.born > 2.8 && span.top > y + 40 && span.bottom < y + H + 20;
   function steer(o: Orb, dt: number, y: number) {
@@ -210,7 +212,7 @@ async function start() {
     if (folding || lost) { running = false; return; }
     // At rest there is no need for more than 60 pictures a second, nor for more than 30 when nobody has touched anything for a while
     const rest = closing || beat.some((b) => b > 0) ? 0 : t - stirred, gap = t - last;
-    if (gap > 0 && gap < (rest > 45000 ? 29 : rest > 700 ? 12.5 : 0)) { waited = true; return void requestAnimationFrame(frame); }
+    if (gap > 0 && gap < (rest > 45000 ? 29 : rest > 700 ? 12.5 : 0)) { waited = true; return next(); }
     // A frame can carry a time from before the lights began. Going backwards would throw them all over the place
     const dt = clamp(gap / 1000, 0, 0.12), y = scrollY;
     last = t; clock += dt * (clock < 5 ? 1 + hurry : 1);
@@ -218,8 +220,9 @@ async function start() {
     if (t - began > 1500 && !waited) weigh(gap); // a frame that was left out on purpose says nothing about the computer
     waited = false;
     if (lost) { running = false; return; }
-    if (home) dawn = Math.max(dawn, soft((clock - 0.5) / 1.4)); else dawn = 1;
-    if (home && clock > 0.25) rouse(orbs[0]); // a moment of dark, but nobody should have to wait to read
+    const lit = Math.max(clock, (t - began) / 1000); // by the clock on the wall: a slow computer must not stay dark for longer
+    if (home) dawn = Math.max(dawn, soft((lit - 0.5) / 1.4)); else dawn = 1;
+    if (home && lit > 0.25) rouse(orbs[0]); // a moment of dark, but nobody should have to wait to read
     if (home) orbs.forEach((o, k) => { if (k && !o.awake && dots[k] && day > seats[k].y + 40 && seats[k].y < y + H * 0.8) rouse(o); });
     if (home && beat.some((b) => b > 0.3)) for (const o of orbs) rouse(o); // music wakes all of them
     for (const o of orbs) steer(o, dt, y);
@@ -250,7 +253,7 @@ async function start() {
     if (asked === 'no' && rooms[BUILDING].top < y + H * 0.3) question();
     if (asked === 'asking' && Math.abs(y - askedAt) > H * 1.5) never();
     if (home) gather(netTop - y < H * 0.8);
-    requestAnimationFrame(frame);
+    next();
   }
   const stir = () => { stirred = performance.now(); };
   for (const kind of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'life-at'] as const) addEventListener(kind, stir, { passive: true });

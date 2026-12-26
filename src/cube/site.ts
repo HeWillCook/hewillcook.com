@@ -213,7 +213,6 @@ export function startCube(app: AppBridge) {
       // Skipping still ends at the cube, so the film plays on for as long as that takes to load
       const asked = performance.now(), s = await Promise.race([ready, pause(3500).then(() => null)]);
       const at = Math.min((performance.now() - asked < 40 && shown) || film.currentTime, FILM_END) - LEAD;
-      app.viewport.closest<HTMLElement>('.fp-app')!.inert = false;
       document.getElementById('arriving')?.remove();
       if (skipped && s) {
         filming = false;
@@ -241,6 +240,7 @@ export function startCube(app: AppBridge) {
       const quiet = setInterval(() => { film.volume = Math.max(0, film.volume - 0.06); if (!film.volume) { clearInterval(quiet); film.pause(); } }, 60);
       await pause(skipped && s ? 0 : 640);
       root.classList.remove('cube-film', 'cube-film-out');
+      app.viewport.closest<HTMLElement>('.fp-app')!.inert = false; // only now can it be seen
       if (s && !skipped) {
         for (let i = 0; i < 60 && cube.moving; i++) await pause(40);
         root.classList.remove('cube-entering');

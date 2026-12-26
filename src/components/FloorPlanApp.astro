@@ -803,7 +803,8 @@ const bootData = {
   // The cube lives under /cube/. The same pages, laid flat, are at the plain addresses.
   const BASE = '/cube';
   const ROUTE_PATHS = ['/', '/projects/', '/blog/', '/building/', '/about/'].map((path) => BASE + path);
-  const flatPath = () => window.location.pathname.replace(/^\/cube(?=\/)/, '').replace(/^\/about\/?$/, '/'); // laid flat, About is the top of Home
+  const cubePath = () => window.location.pathname.replace(/^\/cube(?=\/)/, '');
+  const flatPath = () => cubePath().replace(/^\/about\/?$/, '/'); // laid flat, About is the top of Home
   const ROUTE_TITLES = [
     'Will Cook · hewillcook.com',
     'Projects · Will Cook',
@@ -1025,6 +1026,7 @@ const bootData = {
   });
 
   // ---- Essays switcher + Fullscreen Archive Cursor ----
+  const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
   function setArchiveCursor(idx: number, scrollRow = true) {
     if (!boot.essays.length) return;
     archiveIdx = Math.max(0, Math.min(boot.essays.length - 1, idx));
@@ -1033,10 +1035,12 @@ const bootData = {
       el.classList.toggle('cursor', i === archiveIdx);
     });
     if (scrollRow && rows[archiveIdx]) {
-      rows[archiveIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      rows[archiveIdx].scrollIntoView({ block: 'nearest', behavior: glide() });
     }
   }
 
+  /** Whether the address names the post on show, or is the list's own. Turning to the Blog side is not picking a post */
+  let onPost = /^\/blog\/[^/]/.test(cubePath());
   function selectEssay(idx: number, syncUrlFlag = true) {
     if (!boot.essays.length) return;
     essayIdx = Math.max(0, Math.min(boot.essays.length - 1, idx));
@@ -1057,9 +1061,8 @@ const bootData = {
     if (posEl) posEl.textContent = `${essayIdx + 1} / ${boot.essays.length}`;
     $('post-scroll').scrollTop = 0;
     if (syncUrlFlag && space === 2) {
-      const slug = boot.essays[essayIdx].slug;
-      history.replaceState({ space, essayIdx, big }, '', `${BASE}/blog/${slug}/`);
-      document.title = `${boot.essays[essayIdx].title} · Will Cook`;
+      onPost = true;
+      syncUrl(false);
     }
     notifyVim();
   }
@@ -1069,6 +1072,7 @@ const bootData = {
     big = null;
     focus[2] = 'post';
     layout();
+    onPost = true;
     syncUrl(true);
     $('post').focus({ preventScroll: true });
   }
@@ -1248,7 +1252,7 @@ const bootData = {
     if (!li || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const target = li.dataset.open!;
-    if (target === 'post') go(2, 'post', false);
+    if (target === 'post') go(2, 'post', false, true, true);
     else go(1, target, true);
   });
 
@@ -1403,7 +1407,7 @@ const bootData = {
     if (space === 1 && big) {
       url = `${BASE}/projects/${big}/`;
       title = `${boot.projectTitles[big] ?? 'Projects'} · Will Cook`;
-    } else if (space === 2 && boot.essays[essayIdx] && (push || !/^\/cube\/blog\/?$/.test(location.pathname))) { // the list of posts stays the list
+    } else if (space === 2 && boot.essays[essayIdx] && onPost) {
       url = `${BASE}/blog/${boot.essays[essayIdx].slug}/`;
       title = `${boot.essays[essayIdx].title} · Will Cook`;
     }
@@ -1417,7 +1421,8 @@ const bootData = {
     if (canonical) canonical.href = new URL(layFlat.pathname, canonical.href).href;
   }
 
-  function go(i: number, focusId: string | null = null, shouldExpand = false, pushHistory = true) {
+  function go(i: number, focusId: string | null = null, shouldExpand = false, pushHistory = true, post = false) {
+    onPost = post;
     lockPointer(380);
     const nextSpace = Math.max(0, Math.min(SPACES.length - 1, i));
     if (nextSpace !== space && big && site) site.cube.deep ? putBack(big) : (leaving = big);
@@ -1526,14 +1531,14 @@ const bootData = {
     if (space === 0) {
       if (id === 'intro') return go(1);
       if (id === 'stack-pane') return go(1, LEVELS[stackIdx ?? 0][3], true);
-      if (id === 'home-writing') return go(2, 'post', false);
+      if (id === 'home-writing') return go(2, 'post', false, true, true);
       if (id === 'home-usage') return go(3, 'recent', false);
     }
     if (space === 3 && id === 'recent') {
       const first = $('recent-list').querySelector<HTMLElement>('li[data-open]');
       if (first) {
         const target = first.dataset.open!;
-        return target === 'post' ? go(2, 'post', false) : go(1, target, true);
+        return target === 'post' ? go(2, 'post', false, true, true) : go(1, target, true);
       }
     }
     if (EXPANDABLE.has(id)) return toggleExpand(id);
@@ -1683,7 +1688,7 @@ const bootData = {
         return;
       }
       if (target.closest('a, button, input, [data-hit], .page, .col, li[data-open], [data-essay], .fp-pix-cell')) return;
-      if (el.id === 'home-writing') return go(2, 'post', false);
+      if (el.id === 'home-writing') return go(2, 'post', false, true, true);
       if (el.id === 'home-usage') return go(3, 'recent', false);
       if ((el.classList.contains('fp-has-page') || el.id === 'essays' || el.id === 'companion') && !big) {
         toggleExpand(el.id);
@@ -1789,13 +1794,13 @@ const bootData = {
       if (k === 'j' || k === 'arrowdown' || k === 'l' || k === 'arrowright') {
         e.preventDefault();
         if (boot.essays.length > 1) setArchiveCursor(archiveIdx + 1, true);
-        else feed.scrollBy({ top: 120, behavior: 'smooth' });
+        else feed.scrollBy({ top: 120, behavior: glide() });
         return;
       }
       if (k === 'k' || k === 'arrowup' || k === 'h' || k === 'arrowleft') {
         e.preventDefault();
         if (boot.essays.length > 1) setArchiveCursor(archiveIdx - 1, true);
-        else feed.scrollBy({ top: -120, behavior: 'smooth' });
+        else feed.scrollBy({ top: -120, behavior: glide() });
         return;
       }
       if (k === 'enter') {
@@ -1812,12 +1817,12 @@ const bootData = {
       const scroller = openPane?.querySelector<HTMLElement>('.fp-proj-scroll') ?? openPane?.querySelector<HTMLElement>('.fp-in');
       if (k === 'j' || k === 'arrowdown') {
         e.preventDefault();
-        scroller?.scrollBy({ top: 160, behavior: 'smooth' });
+        scroller?.scrollBy({ top: 160, behavior: glide() });
         return;
       }
       if (k === 'k' || k === 'arrowup') {
         e.preventDefault();
-        scroller?.scrollBy({ top: -160, behavior: 'smooth' });
+        scroller?.scrollBy({ top: -160, behavior: glide() });
         return;
       }
       if (k === 'h' || k === 'arrowleft' || k === 'l' || k === 'arrowright') {
@@ -1874,13 +1879,13 @@ const bootData = {
   });
 
   function projectFromUrl(): string | null {
-    const slug = flatPath().match(/^\/projects\/([\w-]+)/)?.[1];
+    const slug = cubePath().match(/^\/projects\/([\w-]+)/)?.[1];
     return PROJECT_HASH_MAP[slug ?? window.location.hash.slice(1)] ?? null;
   }
 
   /** Turn to whatever the address bar says. */
   function followUrl() {
-    const p = flatPath();
+    const p = cubePath();
     if (p.startsWith('/projects')) {
       const target = projectFromUrl();
       go(1, target, Boolean(target), false);
@@ -1888,7 +1893,7 @@ const bootData = {
       const slug = p.replace(/^\/(blog|writing)\/?|\/$/g, '');
       const idx = boot.essays.findIndex((e) => e.slug === slug);
       if (idx >= 0) selectEssay(idx, false);
-      go(2, 'post', false, false);
+      go(2, 'post', false, false, idx >= 0);
     } else if (p.startsWith('/building')) {
       go(3, 'recent', false, false);
     } else if (p.startsWith('/about')) {

@@ -52,6 +52,8 @@
 .flat .sheet :is(.projects, .posts) li { border: 0; }
 .flat .sheet :is([data-plate], .projects li, .posts li, .skills span, .more a, .turn a, main:not(.home) > section, main:not(.home) > .stand, .fp-proj-hero, .fp-learned, .fp-spec-grid) { background: var(--well); border-radius: 24px; }
 .flat.alive:not(.folding) .sheet :is([data-plate], .projects li, .posts li, .skills span, .more a, .turn a, main:not(.home) > section, main:not(.home) > .stand, .fp-proj-hero, .fp-learned, .fp-spec-grid) { background: none; }
+/* A light behind the glass must not wash out what there is to read on it */
+.flat.alive:not(.folding) .sheet :is(.bio, .post, main:not(.home) > section, .fp-proj-hero, .fp-learned, .fp-spec-grid, .projects li, .posts li) { background: rgb(5 8 14 / .4); }
 .flat.folding .sheet :is([data-plate], .projects li, .posts li, .skills span, .more a, .turn a, main:not(.home) > section, main:not(.home) > .stand, .fp-proj-hero, .fp-learned, .fp-spec-grid) { background: #090e15; }
 .flat .sheet .posts a { display: block; padding: 28px 34px 30px; }
 .flat .sheet :is(.projects a, .posts .pictured) { display: grid; align-items: center; grid-template-columns: 318px 1fr; gap: 34px; padding: 22px 34px 22px 22px; }
@@ -65,7 +67,9 @@
 .flat .home .more { margin-top: 26px; }
 .flat .more.go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .flat .more a { display: inline-block; padding: 10px 19px; color: var(--ink); text-decoration: none; }
+.flat .more a::after { content: '\2192' / ''; margin-left: 8px; color: var(--soft); transition: translate .2s; display: inline-block; }
 .flat .more a:hover { color: var(--link); }
+.flat .more a:hover::after { translate: 3px 0; }
 .home .card { padding: 30px 34px; }
 .home [data-scan] { padding: 34px 34px 28px; }
 .flat .home .bio { display: grid; grid-template-columns: 200px 1fr; gap: 22px 34px; align-items: center; padding: 22px 36px 24px 22px; }
@@ -156,6 +160,8 @@
 .flat .fp-proj-links { gap: 10px; }
 .flat .fp-proj-links a { padding: 8px 15px; border-radius: 8px; background: rgb(134 177 255 / .13); box-shadow: inset 0 0 0 1px rgb(134 177 255 / .36); color: var(--ink); font-weight: 600; text-decoration: none; }
 .flat .fp-proj-links a:hover { background: rgb(134 177 255 / .24); }
+.flat .fp-proj-links a:first-child { background: var(--ink); color: var(--bg); box-shadow: none; }
+.flat .fp-proj-links a:first-child:hover { background: #fff; }
 .flat .project .fp-proj-hero { padding: 28px 34px 30px; }
 .flat .project .fp-learned { padding: 28px 34px 32px; }
 .flat .project :is(.fp-widget, .fp-gallery) { border-radius: 20px; }
@@ -241,10 +247,10 @@
 @media (max-width: 960px) {
   /* The timeline is a strip you can push along, and what you read stays under it */
   .life { padding-inline: 0; }
-  .reel { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent); mask: linear-gradient(90deg, transparent, #000 26px calc(100% - 26px), transparent); }
-  .line { width: calc(var(--n) * 78px + 84px); padding-inline: 42px; }
-  .rule { left: 42px; right: 42px; }
-  .year { left: calc(42px + var(--x) * (100% - 84px)); padding-left: 4px; font-size: 13px; } /* clear of the red line under a mark */
+  .reel { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); mask: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); }
+  .line { width: calc(var(--n) * 78px + 104px); padding-inline: 52px; }
+  .rule { left: 52px; right: 52px; }
+  .year { left: calc(52px + var(--x) * (100% - 104px)); padding-left: 4px; font-size: 13px; } /* clear of the red line under a mark */
   .tell { padding-inline: 26px; } .flat .band .life h2 { padding-left: 26px; }
   .more-of { grid-template-columns: minmax(200px, 300px) 1fr; gap: 26px; }
 }
@@ -271,11 +277,11 @@
   .flat .sheet :is(.projects a, .posts .pictured) { grid-template-columns: 1fr; gap: 16px; padding: 14px 14px 20px; }
   .flat .sheet :is(.projects, .posts) img { width: 100%; height: auto; aspect-ratio: 1.6; }
   .flat .sheet :is(.projects, .posts) b { font-size: 23px; }
-  .flat .home .bio { grid-template-columns: 116px 1fr; gap: 0 16px; }
-  .home .bio img { width: 116px; height: 150px; }
+  .flat .home .bio { grid-template-columns: 92px 1fr; gap: 0 14px; }
+  .home .bio img { width: 92px; height: 122px; }
   .flat .home .bio > div { display: contents; }
   .flat .home .bio > div > * { grid-column: 1 / 3; }
-  .flat .home .bio > div > p:first-child { grid-column: 2; font-size: clamp(17px, 5vw, 20px); }
+  .flat .home .bio > div > p:first-child { grid-column: 2; font-size: clamp(17px, 4.9vw, 19.5px); }
   .flat .home .bio > .kit { margin-top: 24px; }
   .kit { gap: 9px 18px; }
   .tell { padding-inline: 18px; } .flat .band .life h2 { padding-left: 18px; }

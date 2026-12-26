@@ -43,7 +43,7 @@ type Props = ComponentProps<typeof Head>;
         }
         var q = new URLSearchParams(location.search), folded = sessionStorage.getItem('play-opening');
         sessionStorage.removeItem('play-opening');
-        var fits = innerWidth > 860 && innerWidth / innerHeight >= 0.9 && !(navigator.connection && navigator.connection.saveData), home = location.pathname === '/cube/';
+        var fits = innerWidth > 860 && innerWidth / innerHeight >= 0.9 && !matchMedia('(pointer: coarse) and (max-height: 500px)').matches && !(navigator.connection && navigator.connection.saveData), home = location.pathname === '/cube/';
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && ((home && q.has('opening')) || (fits && (folded || (home && !localStorage.getItem('cube-seen')))))) {
           document.documentElement.classList.add('cube-film');
           setTimeout(function () {
