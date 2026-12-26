@@ -49,7 +49,7 @@
 
 /* What I learned: the claim on the left, what happened on the right */
 .fp-learned h2 { font: 600 27px/1.15 var(--font-display); letter-spacing: -.03em; color: var(--pf-chalk); }
-.fp-learned dl { margin: 18px 0 0; }
+.fp-learned dl, .flat .fp-learned dl { margin: 18px 0 0; }
 .fp-learned dl > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 6px 36px; padding: 18px 0; border-top: 1px solid rgb(155 180 206 / .17); }
 .fp-learned dl > div:last-child { padding-bottom: 0; }
 .fp-learned dt { font: 600 20px/1.3 var(--font-display); letter-spacing: -.02em; color: var(--pf-chalk); text-wrap: balance; }
@@ -355,6 +355,7 @@
 .fp-grill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; }
 .fp-grill-cmd { font: 500 13px/1.5 var(--font-mono); color: var(--pf-chalk); }
 .fp-grill-cmd i { font-style: normal; color: var(--pf-scarlet); }
+.flat .fp-grill ol { margin: 16px 0 20px; }
 .fp-grill ol { display: grid; gap: 9px; margin: 16px 0 20px; padding: 0; list-style: none; font-size: 15px; color: var(--pf-prose); }
 .fp-grill li { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
 .fp-grill li span { margin-left: -5px; }
@@ -589,6 +590,17 @@
   .fp-pix-grid { margin-inline: auto; }
   .fp-sc-row { grid-template-columns: 72px repeat(4, minmax(0, 1fr)) 88px; font-size: 11px; }
   .fp-spr-list { grid-template-columns: minmax(0, 1fr); }
+  /* The drawing shrinks to about half, so its words have to be larger to be read */
+  .fp-cow text, .fp-cow .cap-lbl { font-size: 24px; }
+  .fp-cow g text { transform: translateY(3px); }
+  .fp-cow-ctrl .say { flex-basis: 100%; }
+}
+@media (max-width: 360px) {
+  .fp-sc-row { grid-template-columns: 50px repeat(4, minmax(0, 1fr)) 70px; gap: 4px; font-size: 10px; }
+  .fp-sc-owner { font-size: 9.5px; }
+  .fp-sc-cell { padding-inline: 0; }
+  .fp-pix-grid { width: 100%; grid-template: none / repeat(10, minmax(0, 1fr)); }
+  .fp-pix-cell { width: auto; height: auto; aspect-ratio: 1; }
 }
 
 /* ---- A picture, as large as the window ---- */

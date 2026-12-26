@@ -98,7 +98,7 @@ export function startLabs() {
     button.className = 'fp-gal-large'; button.textContent = 'Full size';
     shut.className = 'btn'; shut.textContent = 'Close';
     box.className = 'large'; box.append(big, shut); gal.append(box);
-    const show = () => { big.src = img.src; big.alt = img.alt; box.setAttribute('aria-label', img.alt); box.showModal(); };
+    const show = () => { big.src = img.src; big.alt = img.alt; box.setAttribute('aria-label', img.alt); box.showModal(); box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; }; // on a phone it is wider than the window: start in the middle, not at an empty edge
     button.addEventListener('click', show); img.addEventListener('click', show);
     box.addEventListener('click', (e) => { if (e.target !== big) box.close(); });
     bar.append(button);
@@ -180,7 +180,7 @@ export function startLabs() {
 
       // Draw reference population bell (wide, faint) + sample mean bell (narrow, cyan)
       const W = 420;
-      const H = 140;
+      const H = 152;
       const mid = W / 2;
       const base = 114;
       const pts = (sd: number, maxH: number) => {
@@ -204,7 +204,7 @@ export function startLabs() {
         <line x1="${(mid - spreadPx).toFixed(1)}" y1="${base + 12}" x2="${(mid + spreadPx).toFixed(1)}" y2="${base + 12}" stroke="#e84438" stroke-width="2"/>
         <circle cx="${(mid - spreadPx).toFixed(1)}" cy="${base + 12}" r="3" fill="#e84438"/>
         <circle cx="${(mid + spreadPx).toFixed(1)}" cy="${base + 12}" r="3" fill="#e84438"/>
-        <text x="${mid}" y="135" fill="#9bb4ce" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle">±1 SE = ±${se.toFixed(2)}</text>
+        <text x="${mid}" y="146" fill="#9bb4ce" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="middle">±1 SE = ±${se.toFixed(2)}</text>
       `;
     };
     slider.addEventListener('input', renderCurve);

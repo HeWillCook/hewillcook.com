@@ -1234,6 +1234,7 @@
   .fp-essays-pane:not(.big) .fp-essay-feed { max-height: 240px; }
   .fp-bars .plot { height: 145px; flex: none; }
   .fp-bars .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-bars ul.leg { grid-template-columns: repeat(2, auto); justify-content: start; gap: 8px 40px; }
   .fp-models-pane .mlist li { grid-template-columns: 118px minmax(0, 1fr) 44px; gap: 8px; }
   .fp-skills dl { grid-template-columns: minmax(0, 1fr); }
   .fp-face { aspect-ratio: 5/4; }
