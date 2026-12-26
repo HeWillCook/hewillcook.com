@@ -8,7 +8,7 @@ draft: false
 
 Everything I do tends to end up on one laptop. The disk fills up, the battery drains, and the things I make get scattered across sites I don't control.
 
-**CookOS** is my answer to that. It splits my computing in two. *The Counter* is my MacBook Air, which I keep fast and uncluttered. *The Kitchen* will be a Proxmox server that stays on all the time and takes the heavy work: containers, builds, storage, and hosting for what I put online.
+**CookOS** is my answer to that. It splits my computing in two. *The Counter* is my MacBook Air, which I keep fast and uncluttered. *The Kitchen* will be a Proxmox server that stays on all the time and takes the heavy work: containers, builds, and storage.
 
 The Counter works today. The Kitchen doesn't exist yet.
 
@@ -30,9 +30,9 @@ I use coding agents for a lot of this work. The [Building page](/building/) show
 
 ## The Kitchen
 
-The server will be divided into parts with names to match. The Stove is for development, the Oven hosts anything public, and the Pantry is for storage. The laptop can then stay light, and long jobs can keep running after I close the lid.
+The server will be divided into parts with names to match. The Stove is for development, and the Pantry is for storage. The laptop can then stay light, and long jobs can keep running after I close the lid.
 
-Until the Oven is ready, Cloudflare serves this site. The whole thing is static files, so it can move without a rewrite.
+Cloudflare serves this site. The whole thing is static files, so it can move without a rewrite.
 
 ## How this site works
 
