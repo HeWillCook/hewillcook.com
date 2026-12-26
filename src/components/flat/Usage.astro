@@ -13,7 +13,12 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
   <svg class="weeks" viewBox="0 0 640 150" role="img" aria-label="Tokens used each week, by tool"></svg>
   <ul class="key"></ul>
   <h3>Tokens by model</h3>
-  <ol class="models"></ol>
+  <ol class="models" data-by="model"></ol>
+  <div data-machines hidden>
+    <h3>Tokens by machine</h3>
+    <ol class="models" data-by="machine"></ol>
+    <p class="quiet small">The Counter is my laptop. The Oven is a server at home where agents work on their own.</p>
+  </div>
   <p class="quiet small">The last 13 weeks. Most tokens are the same context being read again, which is why the totals look so big. My laptop updates these numbers with <a href="/projects/agent-tooling/">usage-dash</a>. <span id="usage-date"></span></p>
 </section>
 <script type="application/json" id="usage-boot" set:html={JSON.stringify(boot).replace(/</g, '\\u003c')}></script>
@@ -35,9 +40,16 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
     const totals = u.weeks.map((_, w) => TOOLS.reduce((sum, [id]) => sum + (u.tools[id]?.[w] ?? 0), 0)), peak = Math.max(1, ...totals), step = 640 / u.weeks.length;
     box.querySelector('.weeks')!.innerHTML = u.weeks.map((_, w) => { let y = 150; return TOOLS.map(([id, , color]) => { const h = ((u.tools[id]?.[w] ?? 0) / peak) * 148; y -= h; return h > 0.4 ? `<rect x="${(w * step + 3).toFixed(1)}" y="${y.toFixed(1)}" width="${(step - 6).toFixed(1)}" height="${Math.max(0.5, h - 1).toFixed(1)}" fill="${color}"/>` : ''; }).join(''); }).join('');
     box.querySelector('.key')!.replaceChildren(...TOOLS.map(([id, name, color]) => { const li = make('li', name); li.style.setProperty('--c', color); li.append(make('b', short((u.tools[id] ?? []).reduce((a, b) => a + b, 0)))); return li; }));
-    const top = u.models.filter((m) => m.name !== 'Other').slice(0, 6), most = Math.max(1, ...top.map((m) => m.tokens));
-    box.querySelector('.models')!.replaceChildren(...top.map((m) => { const li = make('li', ''); const bar = make('i', ''); bar.style.width = `${Math.max(1, (m.tokens / most) * 100)}%`; bar.style.setProperty('--c', colorOf(m.name)); const track = make('span', ''); track.className = 'track'; track.append(bar); li.append(make('span', m.name), track, make('b', short(m.tokens))); return li; }));
+    bars(box, 'model', u.models.filter((m) => m.name !== 'Other').slice(0, 6), colorOf);
+    // Worth showing only once there is more than one.
+    const machines = u.machines ?? [];
+    box.querySelector<HTMLElement>('[data-machines]')!.hidden = machines.length < 2;
+    bars(box, 'machine', machines);
     document.getElementById('usage-date')!.textContent = `Updated ${new Date(u.generatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.`;
+  }
+  function bars(box: HTMLElement, by: string, of: { name: string; tokens: number }[], color?: (name: string) => string) {
+    const most = Math.max(1, ...of.map((m) => m.tokens));
+    box.querySelector(`[data-by="${by}"]`)!.replaceChildren(...of.map((m) => { const li = make('li', ''); const bar = make('i', ''); bar.style.width = `${Math.max(1, (m.tokens / most) * 100)}%`; if (color) bar.style.setProperty('--c', color(m.name)); const track = make('span', ''); track.className = 'track'; track.append(bar); li.append(make('span', m.name), track, make('b', short(m.tokens))); return li; }));
   }
   function rows(u: Usage) {
     const list = document.getElementById('now')!;

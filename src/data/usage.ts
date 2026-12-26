@@ -11,6 +11,8 @@ export interface Usage {
   weeks: string[];
   totals: { tokens: number; cachedShare: number; sessions: number; activeDays: number };
   tools: Record<string, number[]>;
+  /** The computers the agents ran on. Missing from older files. */
+  machines?: { name: string; tokens: number; weeks: number[] }[];
   models: { name: string; tokens: number }[];
   projects: {
     id: string;
