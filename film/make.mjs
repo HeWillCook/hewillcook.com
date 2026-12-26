@@ -61,6 +61,19 @@ async function side(i, width, height, dpr) {
   await wait(1400 * SLOW);
   return page;
 }
+// The text comes first: the live cube has it on its sides in all the other photographs
+for (let i = 0; i < 5; i++) {
+  // Only its text, clear everywhere else: the glow behind the words
+  const ink = await side(i, 1300, 980, 2);
+  await ink.addStyleTag({ content: `.cube-canvas,.cube-sky,.fp-bar,.fp-keys,.fp-pane-act,astro-dev-toolbar,.cube-hud,.fp-app::before{display:none!important}
+    html,body,.fp-html,.fp-body,.fp-app{background:none!important}*{animation:none!important;transition:none!important}
+    .fp-viewport{left:0!important;top:0!important;margin:0!important;width:800px!important;height:800px!important}
+    .fp-room{transform:none!important;left:0!important;top:0!important}.fp-pane{transform:none!important}` });
+  await wait(300);
+  await ink.screenshot({ path: join(shots, `ink${i}.png`), clip: { x: 0, y: 0, width: 800, height: 800 }, omitBackground: true });
+  await ink.close();
+}
+run('uv', ['run', '-q', 'pictures.py', shots, CUBE, '--text']);
 for (let i = 0; i < 5; i++) {
   // The whole side, straight on, before its trays open
   const whole = await side(i, 1700, 1140, 1.6);
@@ -74,15 +87,6 @@ for (let i = 0; i < 5; i++) {
   await wait(900 * SLOW);
   await whole.screenshot({ path: join(shots, `full${i}.png`), clip });
   await whole.close();
-  // Only its text, clear everywhere else: the glow behind the words
-  const ink = await side(i, 1300, 980, 2);
-  await ink.addStyleTag({ content: `.cube-canvas,.cube-sky,.fp-bar,.fp-keys,.fp-pane-act,astro-dev-toolbar,.cube-hud,.fp-app::before{display:none!important}
-    html,body,.fp-html,.fp-body,.fp-app{background:none!important}*{animation:none!important;transition:none!important}
-    .fp-viewport{left:0!important;top:0!important;margin:0!important;width:800px!important;height:800px!important}
-    .fp-room{transform:none!important;left:0!important;top:0!important}.fp-pane{transform:none!important}` });
-  await wait(300);
-  await ink.screenshot({ path: join(shots, `ink${i}.png`), clip: { x: 0, y: 0, width: 800, height: 800 }, omitBackground: true });
-  await ink.close();
   // The cube from a distance with this side in front, which is where a folded page hands over to it
   for (const [shape, w, h, dpr] of [['', 1600, 1000, 1.2], ['-tall', 390, 844, 2]]) {
     const far = await side(i, w, h, dpr);
