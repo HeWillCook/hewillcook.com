@@ -244,7 +244,12 @@ export function startCube(app: AppBridge) {
       showTip();
     };
     if ('requestVideoFrameCallback' in film) (function next() { film.requestVideoFrameCallback((_, info) => { if (over) return; shown = info.mediaTime; if (shown > HAND) finish(false); else next(); }); })();
+    let last = film.currentTime, moved = performance.now();
     const watch = setInterval(() => {
+      // A film that stops partway doesn't keep anyone waiting either. A tab in the background may stop it, and that's fine
+      if (film.currentTime !== last || document.hidden || film.currentTime < FILM_FROM + 0.1) { last = film.currentTime; moved = performance.now(); }
+      else if (performance.now() - moved > 4000) return void finish(true);
+      else if (film.paused) film.play().catch(() => {});
       if (musicOn && music && !music.live && film.currentTime > LEAD + 5.4) { music.live = true; music.on(true, 0.5); }
       if (film.ended || film.currentTime > HAND + 0.2) finish(false);
     }, 40);
