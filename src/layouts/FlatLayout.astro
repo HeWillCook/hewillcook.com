@@ -11,8 +11,8 @@ import Symbol from '../components/Symbol.astro';
 import type { ComponentProps } from 'astro/types';
 
 /** `here` is the side of the cube this page belongs to. `bands`: the page is made of one band per side. `back`: the list this page is in. */
-type Props = ComponentProps<typeof Head> & { here?: number; wide?: boolean; bands?: boolean; back?: [name: string, href: string] };
-const { here = -1, wide = false, bands = false, back, ...head } = Astro.props;
+type Props = ComponentProps<typeof Head> & { here?: number; wide?: boolean; bands?: boolean; back?: [name: string, href: string]; /** This page is on the cube too */ folds?: boolean };
+const { here = -1, wide = false, bands = false, folds = true, back, ...head } = Astro.props;
 const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', '/building/', 3]] as const;
 ---
 
@@ -30,6 +30,7 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
       } catch (e) {}
       // Pages lie next to each other the way the squares of the net do, so going to one slides that way
       (function () {
+        var kept = function () { try { return sessionStorage.getItem('last-page'); } catch (e) { return null; } };
         var spot = [[0, 0], [1, 0], [2, 0], [-1, 0]];
         var where = function (path) { var i = ['projects', 'blog', 'building'].indexOf(path.split('/')[1]) + 1; return { at: spot[i], deep: path.split('/').filter(Boolean).length > 1, i: i }; };
         // The one thing that was pressed flies over to its own page, and back
@@ -37,17 +38,17 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
         var pressed = null;
         addEventListener('click', function (e) { // back to the list goes back, so it is where you left it
           var a = e.target.closest && e.target.closest('.back');
-          if (!a || e.metaKey || e.ctrlKey || e.shiftKey || sessionStorage.getItem('last-page') !== a.pathname) return;
+          if (!a || e.metaKey || e.ctrlKey || e.shiftKey || kept() !== a.pathname) return;
           e.preventDefault(); history.back();
         });
         addEventListener('click', function (e) { pressed = e.target.closest && e.target.closest('.projects a, .posts a'); }, true);
         addEventListener('pageswap', function (e) { try { sessionStorage.setItem('last-page', location.pathname); } catch (x) {} if (e.viewTransition) { var undo = fly(pressed); if (undo) e.viewTransition.finished.finally(undo); } });
         addEventListener('pagereveal', function (e) {
           if (!e.viewTransition) return;
-          var a = where(sessionStorage.getItem('last-page') || '/'), b = where(location.pathname), root = document.documentElement;
+          var a = where(kept() || '/'), b = where(location.pathname), root = document.documentElement;
           var x = Math.sign(b.at[0] - a.at[0]), y = Math.sign(b.at[1] - a.at[1]);
           root.dataset.move = b.deep !== a.deep ? (b.deep ? 'in' : 'out') : x ? (x > 0 ? 'right' : 'left') : y ? (y > 0 ? 'down' : 'up') : 'right';
-          var undo = a.deep && !b.deep && fly(document.querySelector('.projects a[href="' + sessionStorage.getItem('last-page') + '"], .posts a[href="' + sessionStorage.getItem('last-page') + '"]'));
+          var undo = a.deep && !b.deep && fly(document.querySelector('.projects a[href="' + kept() + '"], .posts a[href="' + kept() + '"]'));
           e.viewTransition.finished.finally(function () { delete root.dataset.move; if (undo) undo(); });
         });
       })();
@@ -71,7 +72,7 @@ const NAV = [['Projects', '/projects/', 1], ['Blog', '/blog/', 2], ['Building', 
         </nav>
         <div class="tools">
           <a class="tool cv" href="/will-cook-resume.pdf" target="_blank" rel="noopener" title="My résumé (PDF)"><Symbol name="resume" /><span>Résumé</span></a>
-          <button class="tool fold-up" type="button" data-fold title="See this site as a cube"><Symbol name="net" /><span>Fold it up</span></button>
+          {folds && <button class="tool fold-up" type="button" data-fold title="See this site as a cube"><Symbol name="net" /><span>Fold it up</span></button>}
         </div>
       </div>
     </header>

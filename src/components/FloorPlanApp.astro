@@ -1403,7 +1403,7 @@ const bootData = {
     if (space === 1 && big) {
       url = `${BASE}/projects/${big}/`;
       title = `${boot.projectTitles[big] ?? 'Projects'} · Will Cook`;
-    } else if (space === 2 && boot.essays[essayIdx]) {
+    } else if (space === 2 && boot.essays[essayIdx] && (push || !/^\/cube\/blog\/?$/.test(location.pathname))) { // the list of posts stays the list
       url = `${BASE}/blog/${boot.essays[essayIdx].slug}/`;
       title = `${boot.essays[essayIdx].title} · Will Cook`;
     }

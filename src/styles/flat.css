@@ -219,5 +219,5 @@ h1 + .stand + :is(.projects, .posts) { margin-top: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flat { scroll-behavior: auto; }
-  .flat *, .flat *::before { transition: none !important; }
+  .flat *, .flat *::before { transition: none !important; animation: none !important; }
 }

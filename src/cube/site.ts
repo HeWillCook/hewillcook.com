@@ -209,11 +209,12 @@ export function startCube(app: AppBridge) {
       if (over) return;
       over = true;
       goAhead();
-      app.viewport.closest<HTMLElement>('.fp-app')!.inert = false;
       clearInterval(watch);
       // Skipping still ends at the cube, so the film plays on for as long as that takes to load
       const asked = performance.now(), s = await Promise.race([ready, pause(3500).then(() => null)]);
       const at = Math.min((performance.now() - asked < 40 && shown) || film.currentTime, FILM_END) - LEAD;
+      app.viewport.closest<HTMLElement>('.fp-app')!.inert = false;
+      document.getElementById('arriving')?.remove();
       if (skipped && s) {
         filming = false;
         cube.hold(false);
@@ -322,9 +323,10 @@ export function startCube(app: AppBridge) {
       clearTimeout(holdTimer);
       if (cube.mode === 'puzzle') puzzle?.up();
       down = null;
-      cube.drop();
+      cube.drop(true);
       return;
     }
+    cube.grab();
     down = { x: e.clientX, y: e.clientY, moved: 0, at: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     if (cube.mode === 'puzzle') { puzzle?.down(e.clientX, e.clientY); return; }
@@ -694,7 +696,7 @@ export function startCube(app: AppBridge) {
       settled: () => cube.settled,
       /** The text on a page changed length, so its solid parts may have moved. */
       remeasure() { if (cube.mode === 'page') scene?.trays.refresh(cube.side); cube.repaint(); },
-      replay: () => playOpening(),
+      replay: () => { if (!still()) return playOpening(); },
       dive,
       puzzle: () => openPuzzle(),
       under: () => openUnder(),

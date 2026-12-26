@@ -3,7 +3,7 @@
 // point you are reading. At the end the five lights turn out to be the sides of a cube.
 // On every other page they are already awake, and only keep you company.
 // The page is all there, in full color, without any of this.
-import { COLORS, before, fold, prepare, unfold, type Spot } from './fold';
+import { COLORS, before, fold, inMotion, prepare, unfold, type Spot } from './fold';
 import { floor, type Light, type Room } from './floor';
 import { beat } from './sound';
 
@@ -55,6 +55,7 @@ async function start() {
 
   const touch = matchMedia('(pointer: coarse)').matches;
   function lay() {
+    if (lost) return;
     const wide = root.clientWidth, high = innerHeight;
     // On a phone the address bar comes and goes as you scroll. That is not another window
     H = touch && wide === W && Math.abs(high - H) < 160 ? Math.max(H, high) : high; W = wide;
@@ -114,13 +115,16 @@ async function start() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') never(); });
 
   // The graphics card can drop a page. Then this is a plain page again
-  let lost = false;
+  let lost = false, waited = false;
+  const watch = new ResizeObserver(again);
   const plain = () => {
     if (lost) return;
     lost = true;
     root.classList.remove('alive', 'opening');
     back.remove(); front.remove();
     orbs.forEach((o) => o.el.remove());
+    home?.querySelector('[data-scan] svg.grey')?.remove();
+    watch.disconnect(); clearTimeout(later);
   };
   for (const c of [back, front]) c.addEventListener('webglcontextlost', plain);
   // A slower machine gets a softer floor, and one that cannot draw it at all gets a plain page. A screen that is only ever drawn
@@ -139,6 +143,7 @@ async function start() {
     slow = usual;
     if (!ground!.soften()) usual > 45 ? giveUp() : (enough = true);
   }
+  document.addEventListener('visibilitychange', () => { gaps.length = 0; });
   function giveUp() {
     enough = true;
     if (visit('keep-floor')) return; // for taking pictures on a computer without a graphics card
@@ -205,12 +210,14 @@ async function start() {
     if (folding || lost) { running = false; return; }
     // At rest there is no need for more than 60 pictures a second, nor for more than 30 when nobody has touched anything for a while
     const rest = closing || beat.some((b) => b > 0) ? 0 : t - stirred, gap = t - last;
-    if (gap > 0 && gap < (rest > 45000 ? 29 : rest > 700 ? 12.5 : 0)) return void requestAnimationFrame(frame);
+    if (gap > 0 && gap < (rest > 45000 ? 29 : rest > 700 ? 12.5 : 0)) { waited = true; return void requestAnimationFrame(frame); }
     // A frame can carry a time from before the lights began. Going backwards would throw them all over the place
     const dt = clamp(gap / 1000, 0, 0.12), y = scrollY;
     last = t; clock += dt * (clock < 5 ? 1 + hurry : 1);
     if (y > 60) hurry = Math.min(2.5, hurry + dt * 3); // scrolling already: no need to wait for the dark
-    if (t - began > 1500 && rest < 45000) weigh(gap);
+    if (t - began > 1500 && !waited) weigh(gap); // a frame that was left out on purpose says nothing about the computer
+    waited = false;
+    if (lost) { running = false; return; }
     if (home) dawn = Math.max(dawn, soft((clock - 0.5) / 1.4)); else dawn = 1;
     if (home && clock > 0.25) rouse(orbs[0]); // a moment of dark, but nobody should have to wait to read
     if (home) orbs.forEach((o, k) => { if (k && !o.awake && dots[k] && day > seats[k].y + 40 && seats[k].y < y + H * 0.8) rouse(o); });
@@ -223,6 +230,7 @@ async function start() {
     if (home && day > rooms[LAST].top + H * 0.5 && !root.classList.contains('all-lit')) root.classList.add('all-lit');
     for (const q of things) if (!q.on && q.y < Math.min(day - 60, y + H * 0.94)) { q.on = true; q.el.classList.add('on'); }
     if (closing) close = clamp(close + (dt / 0.75) * closing);
+    if (closing < 0 && !close) closing = 0;
     rise = root.dataset.move === 'in' ? 0 : Math.min(1, rise + dt * 5); // on the way in, the title is still flying here
     const how = heads.map(() => rise);
     ground!.draw({ y, front: day, dawn, lights: orbs, rooms, heads: how, time: clock, mouse: [mouse[0], mouse[1] + y], close: soft(close), fall, beat });
@@ -248,9 +256,9 @@ async function start() {
   for (const kind of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'life-at'] as const) addEventListener(kind, stir, { passive: true });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mouse = [e.clientX, e.clientY]; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => (mouse = [-1e4, -1e4]));
-  const again = () => { clearTimeout(later); later = window.setTimeout(() => { later = 0; if (!folding) lay(); }, 120); };
+  function again() { clearTimeout(later); later = window.setTimeout(() => { later = 0; if (!folding) lay(); }, 120); }
   addEventListener('resize', again);
-  new ResizeObserver(again).observe(sheet);
+  watch.observe(sheet);
 
   const wakeAll = () => { dawn = 1; day = 1e7; orbs.forEach((o) => { if (!o.awake) { o.x = orbs[0].x; o.y = orbs[0].y; rouse(o, true); } }); };
   // Folding: the keys come up level with the page, close every gap, and it is one flat sheet
@@ -265,18 +273,20 @@ async function start() {
     closing = 1;
     await new Promise((r) => setTimeout(r, 860));
   };
-  addEventListener('fold-start', () => {
+  const away = () => {
     folding = true; closing = 0;
     [back, front].forEach((c) => (c.style.display = 'none')); // out of the layout too, or they keep the page long
     ask.classList.remove('open');
     root.classList.add('all-on');
     orbs.forEach((o) => { o.el.style.visibility = 'hidden'; o.under = 0; });
-  });
+  };
+  addEventListener('fold-start', away);
   addEventListener('lights-at', (e) => (e as CustomEvent<Spot[]>).detail.forEach((s, k) => {
     rouse(orbs[k], true); sizes[k] = s.r;
     Object.assign(orbs[k], { x: s.x, y: s.y + scrollY, z: 0, vx: 0, vy: 0, vz: 0 });
   }));
   addEventListener('unfolded', () => {
+    if (lost) return void root.classList.remove('all-on');
     flood = folding = surface = false;
     orbs.forEach((o) => { o.el.style.visibility = ''; });
     close = 1; closing = -1;
@@ -285,8 +295,9 @@ async function start() {
     frame(last = performance.now()); // drawn before anyone sees the page without it
     setTimeout(() => root.classList.remove('all-on'), 900);
   });
-  if (root.classList.contains('unfolding')) dispatchEvent(new Event('fold-start'));
+  if (inMotion()) away(); // it took so long to get here that the page is already on the move
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]); // slow fonts do not keep anyone in the dark
+  if (lost) return null;
   document.fonts.ready.then(again);
   // The commits are there twice: grey, and in color on top
   const scan = home?.querySelector<SVGElement>('[data-scan] svg');

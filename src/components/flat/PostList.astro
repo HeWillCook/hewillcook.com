@@ -3,9 +3,9 @@ import { getImage } from 'astro:assets';
 import { formatDate, getPublishedPosts, postSlug } from '../../utils/posts';
 interface Props { most?: number }
 // A post is shown with the first picture in it
-const pictures = import.meta.glob<{ default: ImageMetadata }>('/writing/posts/**/*.{png,jpg,jpeg,webp}', { eager: true });
+const pictures = import.meta.glob<{ default: ImageMetadata }>('/writing/posts/**/*.{png,jpg,jpeg,webp,avif,gif}', { eager: true });
 const posts = await Promise.all((await getPublishedPosts()).slice(0, Astro.props.most).map(async (post) => {
-  const name = post.body?.match(/!\[\[([^\]|]+)/)?.[1], file = name && Object.keys(pictures).find((path) => path.includes(`/${postSlug(post.id)}/`) && path.endsWith(`/${name}`));
+  const [, wiki, plain] = post.body?.match(/!\[\[([^\]|]+)|!\[[^\]]*\]\(([^)\s]+)/) ?? [], name = decodeURI(wiki ?? plain ?? '').trim().split('/').pop(), file = name && Object.keys(pictures).find((path) => path.includes(`/${postSlug(post.id)}/`) && path.endsWith(`/${name}`));
   return { post, picture: file && (await getImage({ src: pictures[file].default, width: 760, height: 474, fit: 'cover', format: 'webp' })).src };
 }));
 ---

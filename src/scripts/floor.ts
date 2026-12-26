@@ -262,6 +262,7 @@ export async function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, c
   // them all over first, and look in now and then
   const quick = [gl, dk].map((g) => g.getExtension('KHR_parallel_shader_compile'));
   if (quick[0] && quick[1]) for (const since = performance.now(); performance.now() - since < 5000 && !made.every(([g, p]) => g.isContextLost() || g.getProgramParameter(p, quick[0]!.COMPLETION_STATUS_KHR)); ) await new Promise((r) => setTimeout(r, 8));
+  if (quick[0] && quick[1] && !made.every(([g, p]) => g.getProgramParameter(p, quick[0]!.COMPLETION_STATUS_KHR))) return null; // too slow for all this
   for (const [g, p] of made) if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getAttachedShaders(p)?.map((s) => g.getShaderInfoLog(s)).join('\n') + (g.getProgramInfoLog(p) ?? ''));
   // Drawn with smooth edges into `rough`, flattened into `scene`, and that is what the glass looks through
   const rough = gl.createFramebuffer(), flat = gl.createFramebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
@@ -349,7 +350,7 @@ export async function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, c
     map = picture(0, c, map);
   }
   const L = new Float32Array(20), B = new Float32Array(32);
-  let owed = 0, drawn = 0;
+  let owed = 0, drawn = -1;
   function common(g: WebGL2RenderingContext, p: ReturnType<typeof build>, v: View, from: number) {
     g.useProgram(p.p);
     g.uniform4fv(p.at('uL'), L); g.uniform3fv(p.at('uC'), C); g.uniform1f(p.at('uFront'), v.front); g.uniform4fv(p.at('uB'), B);
@@ -384,10 +385,11 @@ export async function floor(back: HTMLCanvasElement, front: HTMLCanvasElement, c
     g.blendFunc(g.ONE, g.ONE);
     use(tail); g.uniform1f(tail.at('uWide'), 9);
     // A ribbon is as long as the last two thirds of a second, however often the screen is drawn
-    owed += Math.max(0, v.time - drawn) * 60; drawn = v.time;
+    const fresh = drawn < 0;
+    owed += fresh ? 0 : Math.max(0, v.time - drawn) * 60; drawn = v.time;
     const steps = Math.min(TRAIL / 2, Math.floor(owed)); owed = Math.min(1, owed - steps);
     v.lights.forEach((l, i) => {
-      const t = trails[i], [x, y, z] = t, far = Math.hypot(l.x - x, l.y - y) > 260 * Math.max(1, steps);
+      const t = trails[i], [x, y, z] = t, far = fresh || Math.hypot(l.x - x, l.y - y) > 260 * Math.max(1, steps);
       if (steps) t.copyWithin(steps * 3, 0, (TRAIL - steps) * 3);
       for (let k = 0; k < Math.max(1, steps); k++) { const b = steps ? k / steps : 0; t[k * 3] = l.x + (x - l.x) * b; t[k * 3 + 1] = l.y + (y - l.y) * b; t[k * 3 + 2] = l.z + (z - l.z) * b; }
       if (l.power < 0.5 || far) { // asleep, or it was moved: no ribbon

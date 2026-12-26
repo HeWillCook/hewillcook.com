@@ -262,7 +262,7 @@
   .tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .band > .in { padding: 46px 14px 60px; }
   .flat .band :is(h1, h2) { padding-left: 4px; }
-  .home .card, .home [data-scan], .home .posts a:not(.pictured) { padding: 22px 18px; }
+  .home .card, .home [data-scan], .flat .sheet .posts a:not(.pictured) { padding: 22px 18px; }
   .flat .home .talk { padding: 16px; }
   .more-of { grid-template-columns: 1fr; gap: 18px; align-content: start; }
   .flat .home .bio { padding: 16px; }
@@ -270,7 +270,7 @@
   .flat .hello h1 { font-size: 15.4vw; }
   .flat .sheet :is(.projects a, .posts .pictured) { grid-template-columns: 1fr; gap: 16px; padding: 14px 14px 20px; }
   .flat .sheet :is(.projects, .posts) img { width: 100%; height: auto; aspect-ratio: 1.6; }
-  .flat .sheet .projects b, .home .posts b { font-size: 23px; }
+  .flat .sheet :is(.projects, .posts) b { font-size: 23px; }
   .flat .home .bio { grid-template-columns: 116px 1fr; gap: 0 16px; }
   .home .bio img { width: 116px; height: 150px; }
   .flat .home .bio > div { display: contents; }
@@ -291,7 +291,8 @@
   .player .skip-song { width: 28px; }
   .song .what-it-is { white-space: normal; }
 }
-@media (max-width: 345px) { .tool.cv { display: none; } }
+@media (max-width: 370px) { .top > div { padding-inline: 10px; gap: 6px; } .top nav { gap: 11px; } }
+@media (max-width: 335px) { .tool.cv { display: none; } }
 @media (max-width: 360px) {
   .sign { gap: 8px; padding-left: 16px; }
   .flat .sign .btn { padding-inline: 13px; }

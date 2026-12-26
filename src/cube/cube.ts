@@ -241,7 +241,7 @@ export function createCube(o: CubeOptions) {
     pane.style.width = e ? `${mix(SPOTS[TILE.post].rect[2], PAGE, e).toFixed(2)}px` : '';
     pane.style.setProperty('--by', by.toFixed(5));
     pane.style.setProperty('--extra', `${(tallWords * (by - 1)).toFixed(1)}px`);
-    if (by !== grown) scroller.scrollTop = at * by;
+    if (by !== grown && at) scroller.scrollTop = at * by;
     grown = by;
   }
 
@@ -480,11 +480,13 @@ export function createCube(o: CubeOptions) {
       dragging = true;
       hoverAim = null;
       yaw += dx * 0.008;
-      spin += ((dx / took) * 0.0067 - spin) * 0.35; // as fast as the hand, however often it reports
+      spin += ((dx / took) * 0.0067 - spin) * (1 - Math.exp(-took / 0.035)); // as fast as the hand, however often it reports
       pitch = clamp(pitch + dy * 0.006, -1.3, 1.3);
       wake();
     },
-    drop() { dragging = false; if (performance.now() - dragged > 90) spin = 0; }, // it was held still first
+    /** `halt`, or a hand that held still first: it stays where it was let go */
+    drop(halt = false) { dragging = false; if (halt || performance.now() - dragged > 90) spin = 0; },
+    grab() { dragged = performance.now(); },
     nudge(dx: number, dy: number) {
       const now = facing;
       if (dy) return void (hoverAim = dy < 0 ? 4 : now === 4 ? side : 5);
@@ -559,7 +561,8 @@ export function createCube(o: CubeOptions) {
       if (was && !deep()) {
         // Nothing moves a pane on a phone's layout, so what was on its way is there
         opening.forEach((v) => { v.t = v.to; v.wait = 0; v.done.splice(0).forEach((f) => f()); });
-        panes.forEach((el) => { el.style.opacity = el.style.clipPath = el.style.width = ''; el.style.removeProperty('--by'); el.style.removeProperty('--extra'); });
+        panes.forEach((el) => { el.style.transform = el.style.opacity = el.style.clipPath = el.style.width = ''; el.style.removeProperty('--by'); el.style.removeProperty('--extra'); });
+        grown = 1;
       }
       if (mode !== 'page' || moving) { if (deep()) root.classList.remove('cube-3d'); else lift3d(); }
       if (root.classList.contains('cube-3d')) {

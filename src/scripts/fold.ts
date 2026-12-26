@@ -33,9 +33,9 @@ const picture = (src: string) => {
   return ready.get(src)!;
 };
 const tall = () => innerWidth / innerHeight < 0.9;
-/** Whether this fold plays the opening: the first one, on a window wide enough to see it. A phone would cut most of the net off,
+/** Whether this fold plays the opening: the first one, on a window large enough to see it. A phone would cut most of the net off,
  *  and pay for 14 MB of film with its data. src/layouts/FloorPlanLayout.astro asks the same. */
-const opens = () => { try { return !localStorage.getItem('cube-seen') && !tall() && !(navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData; } catch { return false; } };
+const opens = () => { try { return !localStorage.getItem('cube-seen') && !tall() && innerWidth > 860 && !(navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData; } catch { return false; } };
 /** Home sets this: the floor comes up and closes into a flat sheet before anything is folded. */
 export const before: { fold: (() => Promise<unknown>) | null } = { fold: null };
 /** Fetch what the fold needs a little early. */
@@ -267,11 +267,14 @@ const hush = (on: boolean) => {
 };
 const lock = (on: boolean) => { document.documentElement.classList.toggle('folding', on); hush(on); };
 
-let made: Awaited<ReturnType<typeof build>> | null = null, busy = false;
+let made: Awaited<ReturnType<typeof build>> | null = null, busy = false, run = 0;
+/** Something is folding or unfolding right now, or is about to */
+export const inMotion = () => busy || document.documentElement.classList.contains('unfolding');
 /** Fold this page up and go to the cube. `dots` is where the five dots are now, if the page has them. */
 export async function fold(dots: (() => Spot[]) | null = null) {
   if (busy) return;
   busy = true;
+  const mine = ++run, left = () => run !== mine; // gone to another page halfway: coming back must not carry on with this
   dispatchEvent(new Event('fold-away')); // the song fades out (Player.astro)
   const first = opens(), to = '/cube' + location.pathname;
   if (still()) return void (location.href = to);
@@ -279,14 +282,17 @@ export async function fold(dots: (() => Spot[]) | null = null) {
   // is still on its way waits until the first one is done
   const next = document.createElement('link'); next.rel = 'prefetch'; next.href = to; document.head.append(next);
   await Promise.race([prepare(), wait(1500)]);
+  if (left()) return;
   hush(true);
   await before.fold?.();
+  if (left()) return;
   const from = dots?.() ?? null;
   dispatchEvent(new Event('fold-start')); // everything on the page finishes appearing
   lock(true);
   try {
     made = await build(first ? 'counter' : 'space', from, null);
     await wait(30);
+    if (left()) return;
     const rate = first ? 1 : 1.18, moves = [...made.running];
     made.running.forEach((a) => { a.playbackRate = rate; a.play(); });
     if (!first && made.photo) {
@@ -297,9 +303,10 @@ export async function fold(dots: (() => Spot[]) | null = null) {
       try { sessionStorage.setItem('arriving-push', JSON.stringify({ at: Date.now() + delay, ms, sizes })); } catch {}
     }
     await Promise.race([Promise.all(moves.map((a) => a.finished)), wait(made.end / rate + 900)]);
-  } catch (e) { console.warn('The fold did not run', e); }
+  } catch (e) { if (!left()) console.warn('The fold did not run', e); }
   const end = await Promise.race([last(), wait(300).then(() => null)]);
-  try { if (end) sessionStorage.setItem('arriving', end); sessionStorage.setItem(first ? 'play-opening' : 'folding', '1'); } catch {}
+  if (left()) return;
+  try { sessionStorage.setItem(first ? 'play-opening' : 'folding', '1'); if (end) sessionStorage.setItem('arriving', end); } catch {}
   location.href = to;
 }
 /** Coming back from the cube: the same thing, backwards. The picture of the cube is already on show (see FlatLayout). */
@@ -326,7 +333,7 @@ export async function unfold() {
     setTimeout(() => document.documentElement.classList.add('landing'), made.end / rate - 380); // the header comes back as the page arrives
     await Promise.race([Promise.all(made.running.map((a) => a.finished)), wait(made.end / rate + 900)]);
   } catch (e) { console.warn('The cube did not unfold', e); }
-  sessionStorage.removeItem('cube-photo'); sessionStorage.removeItem('cube-pose');
+  try { sessionStorage.removeItem('cube-photo'); sessionStorage.removeItem('cube-pose'); } catch {}
   document.documentElement.classList.remove('unfolding');
   cover.remove();
   made?.clean(); made = null;
@@ -335,5 +342,6 @@ export async function unfold() {
   busy = false;
   dispatchEvent(new Event('unfolded'));
 }
-/** The Back button can bring this page back as it was left: folded. */
+/** The Back button can bring this page back as it was left: folded, or halfway there. */
+addEventListener('pagehide', () => run++);
 addEventListener('pageshow', (e) => { if (e.persisted && busy) { made?.clean(); made = null; busy = false; lock(false); dispatchEvent(new Event('unfolded')); } });
