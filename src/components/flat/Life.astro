@@ -37,7 +37,7 @@ const today = (START + 1) / n;
   const life = document.getElementById('life')!, reel = life.querySelector<HTMLElement>('.reel')!;
   const tabs = [...life.querySelectorAll<HTMLButtonElement>('.mark')], panels = [...life.querySelectorAll<HTMLElement>('.more-of')];
   let at = tabs.findIndex((t) => t.ariaSelected === 'true'), soon = 0;
-  const middle = (smooth: boolean) => { const t = tabs[at]; if (reel.scrollWidth > reel.clientWidth) reel.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - reel.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' }); };
+  const middle = (smooth: boolean) => { const t = tabs[at]; if (reel.scrollWidth > reel.clientWidth) reel.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - reel.clientWidth / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' }); };
   function show(i: number) {
     clearTimeout(soon);
     if (i === at) return;

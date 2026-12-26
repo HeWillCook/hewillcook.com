@@ -5,7 +5,7 @@ import { getBuiltUsage } from '../../utils/builtUsage';
 const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
 ---
 <ul class="now" id="now">
-  {Object.entries(PROJECTS).map(([id, p]) => <li data-id={id} data-on><a href={p.href}><b>{p.name}</b><span>{p.blurb}</span></a><svg viewBox="0 0 104 28" preserveAspectRatio="none" aria-hidden="true"></svg></li>)}
+  {Object.entries(PROJECTS).map(([id, p]) => <li data-id={id} data-on><a href={p.href}><b>{p.name}</b><span>{p.blurb}</span></a><svg viewBox="0 0 104 28" preserveAspectRatio="none" aria-hidden="true">{Array.from({ length: 13 }, (_, i) => <rect class="none" x={i * 8} y="26.5" width="5.5" height="1.5" />)}</svg></li>)}
 </ul>
 <section id="usage" hidden>
   <h2>AI tools I used to build it</h2>
@@ -22,6 +22,8 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
   const boot = JSON.parse(document.getElementById('usage-boot')!.textContent!) as { url: string; usage: Usage | null };
   const TOOLS = [['claude', 'Claude Code', '#e84438'], ['codex', 'Codex', '#4f8dff'], ['antigravity', 'Antigravity', '#68c7e8'], ['opencode', 'OpenCode', '#9b8aff']];
   const short = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${Math.round(n / 1e6)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`);
+  // Each model in the color of whoever makes it, like the cube has them
+  const colorOf = (name: string) => (/claude|opus|sonnet|haiku/i.test(name) ? TOOLS[0] : /gpt|codex/i.test(name) ? TOOLS[1] : /gemini/i.test(name) ? TOOLS[2] : TOOLS[3])[2];
   const make = (tag: string, text: string) => { const el = document.createElement(tag); el.textContent = text; return el; };
   function draw(u: Usage) {
     sum(document.getElementById('usage')!, u);
@@ -34,7 +36,7 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
     box.querySelector('.weeks')!.innerHTML = u.weeks.map((_, w) => { let y = 150; return TOOLS.map(([id, , color]) => { const h = ((u.tools[id]?.[w] ?? 0) / peak) * 148; y -= h; return h > 0.4 ? `<rect x="${(w * step + 3).toFixed(1)}" y="${y.toFixed(1)}" width="${(step - 6).toFixed(1)}" height="${Math.max(0.5, h - 1).toFixed(1)}" fill="${color}"/>` : ''; }).join(''); }).join('');
     box.querySelector('.key')!.replaceChildren(...TOOLS.map(([id, name, color]) => { const li = make('li', name); li.style.setProperty('--c', color); li.append(make('b', short((u.tools[id] ?? []).reduce((a, b) => a + b, 0)))); return li; }));
     const top = u.models.filter((m) => m.name !== 'Other').slice(0, 6), most = Math.max(1, ...top.map((m) => m.tokens));
-    box.querySelector('.models')!.replaceChildren(...top.map((m) => { const li = make('li', ''); const bar = make('i', ''); bar.style.width = `${Math.max(1, (m.tokens / most) * 100)}%`; const track = make('span', ''); track.className = 'track'; track.append(bar); li.append(make('span', m.name), track, make('b', short(m.tokens))); return li; }));
+    box.querySelector('.models')!.replaceChildren(...top.map((m) => { const li = make('li', ''); const bar = make('i', ''); bar.style.width = `${Math.max(1, (m.tokens / most) * 100)}%`; bar.style.setProperty('--c', colorOf(m.name)); const track = make('span', ''); track.className = 'track'; track.append(bar); li.append(make('span', m.name), track, make('b', short(m.tokens))); return li; }));
     document.getElementById('usage-date')!.textContent = `Updated ${new Date(u.generatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.`;
   }
   function rows(u: Usage) {

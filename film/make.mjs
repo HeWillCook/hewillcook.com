@@ -13,6 +13,8 @@ const FILM = process.env.FILM_DIR ?? join(homedir(), 'Developer/hewillcook-film'
 const small = process.argv.includes('--pictures');
 const PORT = 4391, SITE = `http://127.0.0.1:${PORT}/cube`;
 const PATHS = ['/', '/projects/', '/blog/', '/building/', '/about/'];
+// Without a graphics card (on the Oven) the pictures come out the same, but everything takes its time
+const METAL = process.platform === 'darwin', SLOW = METAL ? 1 : 5;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit', cwd: HERE });
 const stop = (message) => { console.error(message); process.exit(1); };
@@ -23,6 +25,7 @@ function browser() {
     process.env.CHROME,
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium',
     ...(existsSync(kept) ? readdirSync(kept).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse().map((d) => join(kept, d, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing')) : []),
   ].find((p) => p && existsSync(p));
   return found ?? stop('No Chrome found. Install it, or set CHROME to its path.');
@@ -45,19 +48,32 @@ for (let i = 0; ; i++) {
   if (i > 60) stop('The site did not start.');
   await wait(500);
 }
-const chrome = await puppeteer.launch({ executablePath: browser(), headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] });
+const chrome = await puppeteer.launch({ executablePath: browser(), headless: true, args: [...(METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist', '--hide-scrollbars'], protocolTimeout: 180000 * SLOW });
 async function side(i, width, height, dpr) {
   const page = await chrome.newPage();
   await page.setViewport({ width, height, deviceScaleFactor: dpr });
   await page.evaluateOnNewDocument(() => { localStorage.setItem('cube-seen', '1'); localStorage.setItem('cube-tip', '1'); });
   for (let tries = 0; ; tries++) {
     await page.goto(SITE + PATHS[i], { waitUntil: 'load' });
-    if (await page.waitForFunction(() => document.documentElement.classList.contains('cube-live') && window.__site, { timeout: 20000 }).then(() => true, () => false)) break;
+    if (await page.waitForFunction(() => document.documentElement.classList.contains('cube-live') && window.__site, { timeout: 20000 * SLOW }).then(() => true, () => false)) break;
     if (tries) stop(`The cube did not start on ${PATHS[i]}`); // the first visit can fail while Vite prepares three.js
   }
-  await wait(1400);
+  await wait(1400 * SLOW);
   return page;
 }
+// The text comes first: the live cube has it on its sides in all the other photographs
+for (let i = 0; i < 5; i++) {
+  // Only its text, clear everywhere else: the glow behind the words
+  const ink = await side(i, 1300, 980, 2);
+  await ink.addStyleTag({ content: `.cube-canvas,.cube-sky,.fp-bar,.fp-keys,.fp-pane-act,astro-dev-toolbar,.cube-hud,.fp-app::before{display:none!important}
+    html,body,.fp-html,.fp-body,.fp-app{background:none!important}*{animation:none!important;transition:none!important}
+    .fp-viewport{left:0!important;top:0!important;margin:0!important;width:800px!important;height:800px!important}
+    .fp-room{transform:none!important;left:0!important;top:0!important}.fp-pane{transform:none!important}` });
+  await wait(300);
+  await ink.screenshot({ path: join(shots, `ink${i}.png`), clip: { x: 0, y: 0, width: 800, height: 800 }, omitBackground: true });
+  await ink.close();
+}
+run('uv', ['run', '-q', 'pictures.py', shots, CUBE, '--text']);
 for (let i = 0; i < 5; i++) {
   // The whole side, straight on, before its trays open
   const whole = await side(i, 1700, 1140, 1.6);
@@ -68,18 +84,9 @@ for (let i = 0; i < 5; i++) {
     const { x, y, width, height } = document.getElementById('viewport').getBoundingClientRect();
     return { x, y, width, height };
   });
-  await wait(900);
+  await wait(900 * SLOW);
   await whole.screenshot({ path: join(shots, `full${i}.png`), clip });
   await whole.close();
-  // Only its text, clear everywhere else: the glow behind the words
-  const ink = await side(i, 1300, 980, 2);
-  await ink.addStyleTag({ content: `.cube-canvas,.cube-sky,.fp-bar,.fp-keys,.fp-pane-act,astro-dev-toolbar,.cube-hud,.fp-app::before{display:none!important}
-    html,body,.fp-html,.fp-body,.fp-app{background:none!important}*{animation:none!important;transition:none!important}
-    .fp-viewport{left:0!important;top:0!important;margin:0!important;width:800px!important;height:800px!important}
-    .fp-room{transform:none!important;left:0!important;top:0!important}.fp-pane{transform:none!important}` });
-  await wait(300);
-  await ink.screenshot({ path: join(shots, `ink${i}.png`), clip: { x: 0, y: 0, width: 800, height: 800 }, omitBackground: true });
-  await ink.close();
   // The cube from a distance with this side in front, which is where a folded page hands over to it
   for (const [shape, w, h, dpr] of [['', 1600, 1000, 1.2], ['-tall', 390, 844, 2]]) {
     const far = await side(i, w, h, dpr);

@@ -9,11 +9,11 @@ The site as plain pages at their normal addresses (`/`, `/projects/`, `/blog/…
 _Avoid_: Lite version, simple mode, reader
 
 **Floor**:
-What the flat pages stand on: a field of keys, drawn live. It starts dark and grey and gets its color from the lights.
+What the flat pages stand on: a field of keys, drawn live. It starts dark and grey and gets its color from the lights. A computer that can't draw it smoothly gets a softer one, and then a plain page.
 _Avoid_: Background, grid
 
 **Lights**:
-The five glowing dots, one color per side of the cube. They bring the floor to life, one rests on the timeline, and they end up in the net.
+The five glowing dots, one color per side of the cube. They bring the floor to life, one rests on the timeline, and they end up in the net. They carry on from one page to the next.
 _Avoid_: Orbs, dots, particles
 
 **Glass**:
@@ -32,11 +32,11 @@ The cube unfolded into six squares, at the end of Home and nowhere else.
 _Avoid_: Cross, footer nav
 
 **Fold up / Lay flat**:
-Going from the flat site to the cube, and back. The cube lives under `/cube/` at the same path, so `/projects/xv6/` folds up to `/cube/projects/xv6/`. The first fold plays the opening.
+Going from the flat site to the cube, and back. The cube lives under `/cube/` at the same path, so `/projects/xv6/` folds up to `/cube/projects/xv6/`. The first fold plays the opening, and ends on the page you came from.
 _Avoid_: Enter, exit, launch 3D
 
 **Opening**:
-The film that plays on the first fold: the net folds on the kitchen counter, grows out of hand, and blows the kitchen apart to leave the cube in orbit.
+The film that plays on the first fold: the net folds on the kitchen counter, grows out of hand, and blows the kitchen apart to leave the cube in orbit. Phones and visitors who save data get the short fold in space instead.
 _Avoid_: Intro, splash
 
 ## Navigation & Layout

@@ -470,3 +470,14 @@ html[data-cube]:not([data-cube='page']) .fp-keys-normal > span:nth-of-type(n+2) 
 .cube-live .cube-btn:not(.solid, :hover) { background: rgb(8 12 18 / .9); }
 .cube-live .fp-hud-back { background: rgb(5 7 11 / .86); }
 .cube-live .fp-proj-bar { background: rgb(11 13 16 / .97); }
+/* The buttons under the cube, out of its way: only the keys and the sound are at this height, in the corners */
+@media (min-width: 861px) { .cube-hud { bottom: 14px; gap: 9px; } }
+/* On a phone the pages are a tall list, and the side of the cube behind them is another layout: it would show in every gap. So
+   the scene is only there when something turns */
+@media (max-width: 860px) {
+  .cube-live .cube-canvas { transition-duration: .16s; }
+  .cube-live[data-cube='page']:not(.cube-3d) .cube-canvas { opacity: 0; }
+  .cube-live[data-cube='page']:not(.cube-3d) .cube-sky { visibility: visible; transition: none; }
+}
+/* The line of keys only where there is room for it next to the cube. The rest is a button, or in Shortcuts */
+@media (min-width: 861px) and (max-width: 1599px), (min-width: 861px) and (max-aspect-ratio: 17/10) { .fp-keys-normal > span:nth-of-type(n+3):not(.status-r *) { display: none; } }

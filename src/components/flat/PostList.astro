@@ -1,12 +1,25 @@
 ---
+import { getImage } from 'astro:assets';
 import { formatDate, getPublishedPosts, postSlug } from '../../utils/posts';
 interface Props { most?: number }
-const posts = (await getPublishedPosts()).slice(0, Astro.props.most);
+// A post is shown with the first picture in it
+const pictures = import.meta.glob<{ default: ImageMetadata }>('/writing/posts/**/*.{png,jpg,jpeg,webp,avif,gif,svg}', { eager: true });
+/** A Markdown address can have %20 in it. An Obsidian one is the name of the file */
+const plainName = (url: string) => { try { return decodeURI(url); } catch { return url; } };
+const posts = await Promise.all((await getPublishedPosts()).slice(0, Astro.props.most).map(async (post) => {
+  const [, wiki, plain] = post.body?.match(/!\[\[([^\]|]+)|!\[[^\]]*\]\(([^)\s]+)/) ?? [], name = (wiki ?? (plain && plainName(plain)) ?? '').trim().split('/').pop(), file = name && Object.keys(pictures).find((path) => path.includes(`/${postSlug(post.id)}/`) && path.endsWith(`/${name}`));
+  return { post, picture: file && (await getImage({ src: pictures[file].default, width: 760, height: 474, fit: 'cover', format: 'webp' })).src };
+}));
 ---
 {posts.length ? (
   <ul class="posts">
-    {posts.map((post) => (
-      <li data-on><a href={`/blog/${postSlug(post.id)}/`}><b>{post.data.title}</b><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.description}</span></a></li>
+    {posts.map(({ post, picture }) => (
+      <li data-on>
+        <a href={`/blog/${postSlug(post.id)}/`} class:list={{ pictured: picture }}>
+          {picture && <img src={picture} alt="" width="318" height="198" loading="lazy" decoding="async" />}
+          <div><b>{post.data.title}</b><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span>{post.data.description}</span></div>
+        </a>
+      </li>
     ))}
   </ul>
 ) : <p class="quiet">Nothing posted yet.</p>}

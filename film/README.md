@@ -10,7 +10,7 @@ npm run opening
 
 It photographs the five sides of the cube, puts them into the film, and remakes the live cube's small pictures: the glow behind the text, the puzzle's stickers and the little cube on the ring. It takes a few minutes on the Mac and needs `uv`, `ffmpeg` and Chrome.
 
-`npm run opening -- --pictures` skips the film and takes under a minute.
+`npm run opening -- --pictures` skips the film and takes under a minute. It also runs on the Oven, which has no graphics card and needs a good ten minutes.
 
 Sound is in `sound.py` and the color grade is in `grade.py`. Both can change without rendering.
 
