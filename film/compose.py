@@ -8,7 +8,7 @@ import sys, os, glob, numpy as np, OpenEXR, cv2
 from concurrent.futures import ProcessPoolExecutor
 from grade import finish
 cv2.setNumThreads(1); FILM, PAGES, OUT = sys.argv[1:4]; Q = np.load(f'{FILM}/quads.npz'); CLIP, UV, FACE, LENS, POWER, SENSOR = (Q[k] for k in ('clip', 'uv', 'face', 'lens', 'power', 'sensor')); CH = np.array([0, 1, 0, 1, 2])
-STEPS = 9; MIP = {}
+STEPS = 9; GLARE = .08; MIP = {}
 def page(f):
     if f not in MIP:
         x = cv2.imread(f'{PAGES}/face{f}.png')[..., ::-1].astype(np.float32) / 255; x = np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4).astype(np.float32); MIP[f] = [x]
@@ -49,7 +49,9 @@ def fill(col, cov):
     for r in (3, 9): c += cv2.blur(col, (r, r)) * 1e-3; a += cv2.blur(v, (r, r))[..., None] * 1e-3
     return c / np.maximum(a, 1e-7)
 def linear(n):
-    base, mask = read(f'{FILM}/frames/{n:04d}.exr'); h, w = base.shape[:2]; col, cov = pages(n, h, w); x = base.copy()
+    base, mask = read(f'{FILM}/frames/{n:04d}.exr'); h, w = base.shape[:2]; col, cov = pages(n, h, w)
+    # What the glass reflects stays, but never bright enough to hide the page: at the end the ring glared over Home's first line
+    glass = np.clip(mask.sum(-1, keepdims=True), 0, 1); shine = base.max(-1, keepdims=True); x = base * (1 - glass + glass * GLARE / (GLARE + shine))
     for b in range(3):
         if mask[..., b].max() > .002: x += mask[..., b:b + 1] * fill(col[b], cov[b]) * float(POWER[0])
     return x

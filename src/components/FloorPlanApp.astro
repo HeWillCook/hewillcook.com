@@ -11,7 +11,7 @@ import { PROJECTS, USAGE_URL } from '../data/usage';
 import { getBuiltUsage } from '../utils/builtUsage';
 import { PROJECT_PAGES } from '../data/projects';
 
-import { pixleImg, prentisImg, cookosImg, spreadImg, stackcraftImg, campusfixImg, rufImg, willImg, keyboardImg, agentArchRaw } from './projects/images';
+import { pixleImg, prentisImg, cookosImg, spreadImg, stackcraftCardImg, campusfixImg, rufImg, willImg, keyboardImg, agentArchRaw } from './projects/images';
 import Xv6 from './projects/Xv6.astro';
 import CookOS from './projects/CookOS.astro';
 import Prentis from './projects/Prentis.astro';
@@ -375,7 +375,7 @@ const bootData = {
           <button class="fp-mob-back" type="button" data-close><span>← Projects</span><b>Stackcraft</b></button>
           <button class="fp-pane-act" type="button" data-toggle="stackcraft"><span>Open</span><kbd>↵</kbd></button>
 
-          <img class="thumb" src={stackcraftImg.src} alt="Stackcraft x86 memory safety mission" decoding="async" />
+          <img class="thumb" src={stackcraftCardImg.src} alt="A stack in Stackcraft after an overflow. The saved return address is red." decoding="async" />
           <div class="fp-cap">
             <div class="fp-cap-title"><span class="fp-ldot" style="--lc:#9b8aff"></span><h2><a href="/projects/stackcraft/" tabindex="-1">Stackcraft</a></h2></div>
             <p class="short">Break a C program, then fix it.</p>

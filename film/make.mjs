@@ -62,9 +62,20 @@ async function side(i, width, height, dpr) {
   return page;
 }
 // The text comes first: the live cube has it on its sides in all the other photographs
+const desk = {};
 for (let i = 0; i < 5; i++) {
   // Only its text, clear everywhere else: the glow behind the words
   const ink = await side(i, 1300, 980, 2);
+  // A phone's cube carries this same text, so it needs to know where the buttons, bars and pictures behind it go
+  Object.assign(desk, await ink.evaluate(async (i) => {
+    const { measure, picture, ringOf } = await import('/src/cube/relief.ts'), { SPOTS } = await import('/src/cube/panes.ts');
+    const box = ({ x, y, w, h }) => ({ x, y, w, h }), out = {};
+    for (const { id } of SPOTS.filter((s) => s.side === i)) {
+      const pane = document.getElementById(id), p = await picture(pane), r = ringOf(pane);
+      out[id] = { parts: measure(pane), ...(p && { picture: { ...box(p), crop: p.crop } }), ...(r && { ring: box(r) }) };
+    }
+    return out;
+  }, i));
   await ink.addStyleTag({ content: `.cube-canvas,.cube-sky,.fp-bar,.fp-keys,.fp-pane-act,astro-dev-toolbar,.cube-hud,.fp-app::before{display:none!important}
     html,body,.fp-html,.fp-body,.fp-app{background:none!important}*{animation:none!important;transition:none!important}
     .fp-viewport{left:0!important;top:0!important;margin:0!important;width:800px!important;height:800px!important}
@@ -73,6 +84,7 @@ for (let i = 0; i < 5; i++) {
   await ink.screenshot({ path: join(shots, `ink${i}.png`), clip: { x: 0, y: 0, width: 800, height: 800 }, omitBackground: true });
   await ink.close();
 }
+writeFileSync(join(ROOT, 'src/cube/data/desk.json'), JSON.stringify(desk, (_, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)) + '\n');
 run('uv', ['run', '-q', 'pictures.py', shots, CUBE, '--text']);
 for (let i = 0; i < 5; i++) {
   // The whole side, straight on, before its trays open

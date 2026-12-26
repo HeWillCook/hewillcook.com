@@ -1,0 +1,97 @@
+% The résumé on hewillcook.com. Build it with: npm run resume
+% It is public, so it has no phone number.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=0.65in,right=0.65in,top=0.6in,bottom=0.45in]{geometry}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{titlesec}
+\usepackage[protrusion=true]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Will Cook, Resume},pdfauthor={Will Cook}}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{empty}
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-10pt}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{6pt}{1pt}
+\setlist[itemize]{leftmargin=13pt,labelsep=6pt,itemsep=0.6pt,topsep=1pt,parsep=0pt,partopsep=0pt}
+
+% \entry{left}{right}: one line, bold left and plain right
+\newcommand{\entry}[2]{#1\hfill #2\par}
+\newcommand{\gap}{\vspace{3pt}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Will Cook}\\[3pt]
+  Atlanta, GA \quad $|$ \quad \href{mailto:will@hewillcook.com}{will@hewillcook.com} \quad $|$ \quad \faGlobe\ \href{https://hewillcook.com}{hewillcook.com}\\[2pt]
+  \faLinkedin\ \href{https://linkedin.com/in/hewillcook}{linkedin.com/in/hewillcook} \quad $|$ \quad \faGithub\ \href{https://github.com/HeWillCook}{github.com/HeWillCook}
+\end{center}
+\vspace{-9pt}
+
+\section{Education}
+\entry{\textbf{Georgia Institute of Technology}}{Atlanta, GA}
+\entry{\textit{B.S. Computer Science}}{\textit{Expected May 2028}}
+\textbf{GPA:} 4.00 / 4.00 (Faculty Honors, every semester) \quad $|$ \quad \textbf{Threads:} Systems \& Architecture, Cybersecurity\par
+\textbf{Relevant Coursework:} Operating Systems, Information Security, Computer Organization,\\ Data Structures \& Algorithms, Objects \& Design
+
+\section{Technical Skills}
+\textbf{Languages:} C, x86 Assembly, Python, Java, Rust, TypeScript, SQL\par
+\textbf{Security:} Binary exploitation, vulnerability analysis, cryptanalysis, web security, network traffic analysis\par
+\textbf{Tools:} Linux, GDB, QEMU, Git, JUnit, Jira, Wireshark, tcpdump, Docker, SonarQube
+
+\section{Projects}
+\entry{\textbf{xv6 Operating System Kernel} (CS 3210, Fall 2026)}{\textit{C, x86, QEMU, GDB}}
+\begin{itemize}
+  \item Solo-implemented $\sim$20 system calls extending the xv6 x86 kernel across scheduling, virtual memory, concurrency, and device drivers; debugged kernel panics and races with GDB attached to QEMU.
+  \item Wrote an Intel e1000 NIC driver from scratch (device registers, DMA TX/RX descriptor rings, interrupts) and an lspci syscall; verified packet exchange between two xv6 instances via tcpdump.
+  \item Implemented copy-on-write fork with per-page reference counts, and lazy allocation backed by a shared zero page.
+  \item Built a preemptive priority scheduler with FIFO and round-robin policies that a syscall can change at runtime.
+  \item Implemented a clone syscall for threads, and built user-level threads, spinlocks, and mutexes on top of it.
+\end{itemize}
+\gap
+\entry{\textbf{Vulnerability Analysis \& Exploitation Labs} (CS 3235, Fall 2026)}{\textit{Python, C, x86 Assembly, GDB}}
+\begin{itemize}
+  \item Exploited stack buffer overflows in vulnerable x86 binaries, building return-oriented programming (ROP) chains to bypass DEP and defeating ASLR; used memory over-reads to leak process data.
+  \item Broke flawed cryptography in Python: SHA-256 length extension to forge API authentication, MD5 collisions hiding malicious behavior, padding-oracle decryption, and RSA signature forgery via a small exponent and lax padding.
+  \item Exploited SQL injection, XSS, and CSRF in a vulnerable web application, defeating flawed filters and CSRF checks.
+  \item Investigated a simulated intrusion from packet captures, cracked a password with John the Ripper, forged TOTP codes, and exploited DNS and TLS weaknesses to obtain a forged certificate.
+\end{itemize}
+\gap
+\entry{\textbf{CampusFix Android Application} (CS 2340 Team Project, Spring 2026)}{\textit{Java, Android, Firestore, JUnit}}
+\begin{itemize}
+  \item Contributed 27 pull requests to a five-person, 15,000+ line Android app for campus issue reporting across Jira-tracked sprints, implementing Firestore-backed persistence, role-based permissions, and issue history.
+  \item Wrote JUnit tests and integrated SonarQube static analysis, resolving 30+ code-quality and security findings, including removing exposed API credentials.
+\end{itemize}
+\gap
+\entry{\textbf{RUF.house} (Personal Project, \href{https://ruf.house}{ruf.house})}{\textit{Next.js, TypeScript, Supabase}}
+\begin{itemize}
+  \item Co-developed and deployed a real-time check-in platform used by 20+ students at a shared campus study space, with Supabase authentication and protected routes.
+\end{itemize}
+\gap
+\entry{\textbf{Built with Coding Agents} (Personal Projects, Nov.\ 2026 -- Present)}{\textit{TypeScript, React, Python, Swift, Linux}}
+\begin{itemize}
+  \item \href{https://github.com/HeWillCook/cookos}{\textbf{CookOS}}: one CLI and dashboard for a laptop, home server, and GPU PC, with agents confined to a firewalled VM.
+  \item \textbf{Stackcraft} (\href{https://stackcraft.hewillcook.com}{stackcraft.hewillcook.com}): a browser game that teaches memory safety on a simulated 32-bit x86 stack.
+  \item \textbf{Pixle} (\href{https://pixle.app.space}{pixle.app.space}): a daily pixel-art game judged by Claude Haiku, with live multiplayer over WebSockets.
+\end{itemize}
+
+\section{Leadership \& Work Experience}
+\entry{\textbf{Camp All American / Perimeter Church}}{Johns Creek, GA}
+\entry{\textit{Team Leader \& Ropes Course Facilitator}}{\textit{Summers 2023--2026}}
+\begin{itemize}
+  \item Promoted from counselor to team leader over 20 staff; ACCT Level 1 certified (40 hours) and coordinated a ropes course as technical point of contact for 80--100 staff.
+\end{itemize}
+\gap
+\entry{\textbf{Theta Xi Fraternity}}{Atlanta, GA}
+\entry{\textit{Chaplain \& Inventory Chair}}{\textit{Jan.\ 2025 -- Dec.\ 2026}}
+\begin{itemize}
+  \item Presented weekly to a 100+ member chapter and led a 20-member committee; built a Google AppSheet inventory system tracking 30+ assets with automated low-stock alerts.
+\end{itemize}
+
+\end{document}

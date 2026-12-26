@@ -53,7 +53,7 @@ export function startCube(app: AppBridge) {
       $('cube-zoom').setAttribute('aria-pressed', String(mode !== 'page'));
       $('cube-zoom-label').textContent = mode === 'page' ? 'Zoom out' : 'Zoom in';
       $('cube-zoom').title = mode === 'page' ? 'Zoom out to see the whole cube (Z)' : 'Zoom back in to the page (Z)';
-      if (mode !== 'out') say(null);
+      say(null); // whatever the pointer was over, it has moved
       music?.inside(mode === 'page');
       app.onMode(mode);
     },

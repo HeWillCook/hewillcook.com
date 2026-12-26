@@ -202,7 +202,7 @@ export async function createScene(canvas: HTMLCanvasElement, base: string, still
   core.traverse((m: any) => { if (m.isMesh) m.material.onBeforeCompile = (s: any) => calm(s); });
   G.add(core);
   texts.forEach((t) => { t.premultiplyAlpha = true; });
-  const trays = createTrays(T, { G, part, texts, ungrade: UNGRADE, time, still, phone });
+  const trays = createTrays(T, { G, part, texts, ungrade: UNGRADE, time, still, phone: () => innerWidth <= 860 });
   const { tiles, sides } = trays;
   // The underside: closed doors, cut from the first frame of the film that opens them. While the film runs it is
   // projected through the doorway from the film's own camera, so the live frame, ring and sky stay around it.

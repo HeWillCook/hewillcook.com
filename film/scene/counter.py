@@ -60,6 +60,71 @@ for o in NET:
         sl_.link = 'OBJECT'; sl_.material = matt[m_.name]
 print('matt', list(matt))
 assert len(matt) >= 5, 'the matt screens were not found'
+# the kitchen's plain wood is a cloud up close, so the counter is planks: staggered boards, each with its own shade and grain
+def planks():
+    m = bpy.data.materials.new('planks'); m.use_nodes = True; t = m.node_tree; b = next(x for x in t.nodes if x.type == 'BSDF_PRINCIPLED')
+    def nn(k, **kw):
+        x = t.nodes.new(k)
+        for a, v in kw.items(): setattr(x, a, v)
+        return x
+    def ma(op, *vs):
+        x = nn('ShaderNodeMath', operation=op)
+        for i, v in enumerate(vs):
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: t.links.new(v, x.inputs[i])
+        return x.outputs[0]
+    def xyz(x, y, z):
+        c = nn('ShaderNodeCombineXYZ')
+        for i, v in enumerate((x, y, z)):
+            if isinstance(v, (int, float)): c.inputs[i].default_value = v
+            else: t.links.new(v, c.inputs[i])
+        return c.outputs[0]
+    def noise(v, detail, rough=.6, warp=0.):
+        n = nn('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough; n.inputs['Distortion'].default_value = warp; t.links.new(v, n.inputs['Vector']); return n.outputs[0]
+    def rand(v): n = nn('ShaderNodeTexWhiteNoise', noise_dimensions='3D'); t.links.new(v, n.inputs['Vector']); return n.outputs['Value']
+    old = next(x for x in bpy.data.materials['wood'].node_tree.nodes if x.type == 'ATTRIBUTE'); at = nn('ShaderNodeAttribute', attribute_name=old.attribute_name, attribute_type=old.attribute_type); sp = nn('ShaderNodeSeparateXYZ'); t.links.new(at.outputs['Vector'], sp.inputs[0]); X, Y, Z = sp.outputs
+    W, LEN = .0813, .92
+    v = ma('DIVIDE', Y, W); row = ma('FLOOR', v); u = ma('ADD', ma('DIVIDE', X, LEN), ma('MULTIPLY', rand(xyz(row, 3.7, 0)), 7.3)); col = ma('FLOOR', u); one = rand(xyz(row, col, 1)); two = rand(xyz(row, col, 2))
+    far = lambda q, size: ma('MULTIPLY', ma('SUBTRACT', .5, ma('ABSOLUTE', ma('SUBTRACT', ma('FRACT', q), .5))), size)  # distance to the nearest board edge
+    seam = ma('MINIMUM', far(v, W), far(u, LEN)); gap = nn('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); t.links.new(seam, gap.inputs[0]); gap.inputs[1].default_value = .0004; gap.inputs[2].default_value = .0022
+    shift = ma('MULTIPLY', one, 40)
+    rings = noise(xyz(ma('ADD', ma('MULTIPLY', X, 1.5), shift), ma('MULTIPLY', Y, 24), ma('ADD', ma('MULTIPLY', Z, 24), shift)), 3, .5, .6)
+    lines = ma('PINGPONG', ma('MULTIPLY', rings, 5.5), .5); fibre = noise(xyz(ma('ADD', ma('MULTIPLY', X, 9), shift), ma('MULTIPLY', Y, 420), ma('MULTIPLY', Z, 420)), 4, .65)
+    k = ma('ADD', ma('ADD', ma('MULTIPLY', two, .46), ma('MULTIPLY', lines, .52)), ma('MULTIPLY', fibre, .34)); r = nn('ShaderNodeValToRGB'); t.links.new(k, r.inputs[0]); e = r.color_ramp.elements
+    e[0].position = .10; e[0].color = (.060, .024, .0105, 1); e[1].position = 1.; e[1].color = (.250, .128, .062, 1); q = e.new(.55); q.color = (.140, .062, .027, 1)
+    mx = nn('ShaderNodeMix', data_type='RGBA'); mx.inputs[6].default_value = (.012, .006, .003, 1); t.links.new(gap.outputs[0], mx.inputs[0]); t.links.new(r.outputs[0], mx.inputs[7]); t.links.new(mx.outputs[2], b.inputs['Base Color'])
+    t.links.new(ma('ADD', .40, ma('MULTIPLY', fibre, .22)), b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value = .35
+    bp = nn('ShaderNodeBump'); bp.inputs['Distance'].default_value = .0012; bp.inputs['Strength'].default_value = .5; t.links.new(ma('ADD', gap.outputs[0], ma('MULTIPLY', fibre, .12)), bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal']); return m
+WOOD = planks()
+for o in D_:
+    if o.type == 'MESH' and o.name.startswith('p_island'):
+        for sl_ in o.material_slots:
+            if sl_.material and sl_.material.name == 'wood': sl_.link = 'OBJECT'; sl_.material = WOOD; print('planks', o.name)
+# the same lamps turned the net's frame white along its front edges, and washed out its underside
+dull = {}
+for o in NET:
+    for sl_ in o.material_slots:
+        m_ = sl_.material
+        if not m_ or m_.name.split('.')[0] not in ('steel', 's_steel', 'under', 's_dark', 's_black', 's_chip', 's_pcb'): continue
+        if m_.name not in dull:
+            c_ = m_.copy(); b_ = next(x for x in c_.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
+            for l_ in list(b_.inputs['Roughness'].links): c_.node_tree.links.remove(l_)
+            b_.inputs['Roughness'].default_value = .62; b_.inputs['Specular IOR Level'].default_value = .12; b_.inputs['Coat Weight'].default_value = 0; b_.inputs['Metallic'].default_value = 0
+            if not b_.inputs['Base Color'].links: b_.inputs['Base Color'].default_value = (*[v_ * (.06 if 'steel' in m_.name else 1) for v_ in b_.inputs['Base Color'].default_value[:3]], 1)
+            dull[m_.name] = c_
+        sl_.link = 'OBJECT'; sl_.material = dull[m_.name]
+print('dull', list(dull))
+nb.inputs['Roughness'].default_value = .62; nb.inputs['Specular IOR Level'].default_value = .12  # changed in place: its glow is animated
+for o in D_:  # the laptop's palm rest burned out too
+    if o.type != 'MESH' or not o.name.startswith('p_') or 'struct' in o.name: continue
+    bb = np.array([o.matrix_world @ Vector(c) for c in o.bound_box]); a, b = bb.min(0), bb.max(0)
+    if a[0] < 3.1 or b[0] > 4.9 or a[1] < 3.2 or b[1] > 4.6 or a[2] < 1.0 or b[2] > 1.8: continue
+    print('ON ISLAND', o.name, [x.material.name for x in o.material_slots if x.material], a.round(2), b.round(2))
+    for sl_ in o.material_slots:
+        if sl_.material and sl_.material.name in ('al', 'ch', 'steel'):
+            c_ = sl_.material.copy(); b_ = next(x for x in c_.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
+            for l_ in list(b_.inputs['Roughness'].links): c_.node_tree.links.remove(l_)
+            b_.inputs['Roughness'].default_value = .55; b_.inputs['Base Color'].default_value = (*[v_ * .38 for v_ in b_.inputs['Base Color'].default_value[:3]], 1); sl_.link = 'OBJECT'; sl_.material = c_
 # ---- how it moves. T is seconds; the blast is at tb ----
 Qe = Matrix(RM.tolist()).to_quaternion() @ Quaternion([next(fc for fc in cube.animation_data.action.layers[0].strips[0].channelbags[0].fcurves if fc.data_path == 'rotation_quaternion' and fc.array_index == i).evaluate(TB) for i in range(4)])
 HOMEP = Vector((5.14, 3.93, ZT)); ENDP = Vector((5.2, 3.9, 1.62)); T0 = -K / FPS

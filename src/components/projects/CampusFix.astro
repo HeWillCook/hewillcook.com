@@ -1,8 +1,6 @@
 ---
 // CampusFix. The flat site and the cube both draw it from here.
-import { campusfixImg } from './images';
 import Hero from './Hero.astro';
-import Gallery from './Gallery.astro';
 import Learned from './Learned.astro';
 import Works from './Works.astro';
 ---
@@ -11,10 +9,6 @@ import Works from './Works.astro';
   <p>A light is out in the hallway. Whose job is that? In CampusFix, a student reports it, staff assign and fix it, and everyone can see what happened in between.</p>
   <p>Five of us wrote more than 15,000 lines of it, with Jira and a demo every sprint. I worked on saving the issues, on who may do what, and on the tests, in 27 pull requests.</p>
 </Hero>
-
-<Gallery of={[
-  { src: campusfixImg.src, title: 'The app', alt: 'CampusFix screens on Android' },
-]} />
 
 <div class="fp-widget" id="fix-lab" style="--accent:#4f8dff">
   <div class="fp-widget-head">

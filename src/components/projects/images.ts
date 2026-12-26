@@ -16,6 +16,7 @@ import spreadGuestRaw from '../../assets/projects/spread-guest.png';
 import spreadShoppingRaw from '../../assets/projects/spread-shopping.png';
 import spreadSplitRaw from '../../assets/projects/spread-split.png';
 import stackcraftRaw from '../../assets/projects/stackcraft-live.png';
+import stackcraftCardRaw from '../../assets/projects/stackcraft-card.png';
 import stackcraftReturnRaw from '../../assets/projects/stackcraft-return.png';
 import stackcraftCanaryRaw from '../../assets/projects/stackcraft-canary.png';
 import xv6ArchRaw from '../../assets/projects/xv6-architecture.svg';
@@ -43,6 +44,7 @@ export const [
   spreadGuestImg,
   spreadShoppingImg,
   spreadSplitImg,
+  stackcraftCardImg,
   stackcraftImg,
   stackcraftReturnImg,
   stackcraftCanaryImg,
@@ -65,6 +67,7 @@ export const [
   web(spreadGuestRaw, 780),
   web(spreadShoppingRaw),
   web(spreadSplitRaw),
+  web(stackcraftCardRaw, 1000),
   web(stackcraftRaw),
   web(stackcraftReturnRaw),
   web(stackcraftCanaryRaw),
