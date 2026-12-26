@@ -19,7 +19,7 @@ const { only = Object.keys(PROJECT_PAGES) } = Astro.props;
         <span class="what">
           <b>{PROJECT_PAGES[id].title}</b>
           <span>{PROJECT_PAGES[id].description}</span>
-          <span class="marks" aria-label={`Made with ${MARKS[id].join(', ')}`} role="img">{MARKS[id].map((m) => <Symbol name={m} />)}</span>
+          <span class="marks">{MARKS[id].map((m) => <span><Symbol name={m} />{m === 'Swift / SwiftUI' ? 'Swift' : m === 'x86 Assembly' ? 'x86' : m}</span>)}</span>
         </span>
       </a>
     </li>

@@ -1,6 +1,6 @@
 ---
 // Spread. The flat site and the cube both draw it from here.
-import { spreadImg, spreadMobileImg } from './images';
+import { spreadGuestImg, spreadShoppingImg, spreadSplitImg } from './images';
 import Hero from './Hero.astro';
 import Gallery from './Gallery.astro';
 import Learned from './Learned.astro';
@@ -9,11 +9,13 @@ import Works from './Works.astro';
 
 <Hero when="November 2026, built with coding agents" tools={['Next.js', 'Postgres', 'Drizzle ORM', 'Better Auth', 'Playwright']} links={[['Try it', 'https://spreadparty.vercel.app'], ['GitHub', 'https://github.com/HeWillCook/spread']]}>
   <p>Hosting a cookout is mostly guessing: how many people, how many buns, who still owes you for the burgers. With Spread you drop one link in the group chat. Guests reply without an account, and the replies become a headcount, a shopping list in real pack sizes, and a cost split with Venmo links.</p>
+  <p>The math is the easy part. The hard part is that people change their minds, before, during and after.</p>
 </Hero>
 
 <Gallery of={[
-  { src: spreadImg.src, title: 'On a laptop', alt: 'Spread on a laptop' },
-  { src: spreadMobileImg.src, title: 'On a phone', alt: 'Spread on a phone' },
+  { src: spreadShoppingImg.src, title: 'What to buy', alt: 'The shopping list for a cookout: plan for about seven people, $89.50 in total', at: '50% 100%' },
+  { src: spreadGuestImg.src, title: 'What a guest sees', alt: 'The reply page on a phone: name, yes, maybe or can’t, and room to add a guest', at: '50% 40%' },
+  { src: spreadSplitImg.src, title: 'Who owes what', alt: 'The host ticks who came, and each guest gets a share of the $89.50' },
 ]} />
 
 <div class="fp-widget" style="--accent:#e84438">

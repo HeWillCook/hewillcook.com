@@ -38,11 +38,11 @@ import Works from './Works.astro';
         <button type="button" class="fp-swatch" style="--sw:#68c7e8" data-color="#68c7e8" aria-pressed="false" aria-label="Cyan"></button>
         <button type="button" class="fp-swatch" style="--sw:#9b8aff" data-color="#9b8aff" aria-pressed="false" aria-label="Violet"></button>
         <button type="button" class="fp-swatch" style="--sw:#f1f3f5" data-color="#f1f3f5" aria-pressed="false" aria-label="Chalk"></button>
-        <button type="button" class="fp-swatch" style="--sw:#171c24" data-color="" aria-pressed="false" aria-label="Eraser"></button>
+        <button type="button" class="fp-swatch" style="--sw:#171c24" data-color="" aria-pressed="false" aria-label="Eraser" title="Eraser"></button>
       </div>
       <div class="fp-pix-btns">
         <button type="button" class="fp-btn" id="pix-judge">Ask the judge</button>
-        <button type="button" class="fp-btn quiet" id="pix-next">Another prompt</button>
+        <button type="button" class="fp-btn quiet" id="pix-next">New prompt</button>
         <button type="button" class="fp-btn quiet" id="pix-clear">Clear</button>
       </div>
       <p class="fp-lab-out" id="pix-say" aria-live="polite">The canvas is empty. Take your time, nobody is counting.</p>
@@ -58,8 +58,7 @@ import Works from './Works.astro';
 
 <Works of={[
   ['Every day', [
-    'Great art of the wrong thing earns almost nothing.',
-    'Neither does writing the answer out in letters.',
+    'Great art of the wrong thing earns almost nothing, and so does writing the answer in letters.',
     'Finished paintings hang in a public gallery with their scores.',
   ]],
   ['With friends', [

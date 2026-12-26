@@ -71,8 +71,10 @@ main.wide { max-width: 1016px; }
 .projects .what { display: block; min-width: 0; }
 .projects b, .posts b { font: 600 20px/1.25 var(--font-display); letter-spacing: -.02em; }
 .projects .what > span:not(.marks), .posts span { display: block; color: var(--soft); font-size: 15.5px; line-height: 1.5; margin-top: 4px; }
+.projects .what > span:not(.marks), .posts span { text-wrap: pretty; }
 .projects a:hover b, .posts a:hover b { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.marks { display: flex; gap: 13px; margin-top: 12px; }
+.marks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.marks > span { display: inline-flex; align-items: center; gap: 7px; font: 500 13.5px/1.4 var(--font-sans); color: var(--soft); }
 .marks .sym { width: 18px; height: 18px; }
 .posts a > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 22px; }
 .posts time { color: var(--soft); font-size: 14.5px; padding-top: 4px; }

@@ -16,13 +16,13 @@ const STATIONS = [
 
 <Hero when="Since December 2026, built with coding agents" tools={['Swift / SwiftUI', 'Python', 'POSIX sh', 'Linux', 'Proxmox', 'Tailscale', 'tmux']} links={[['GitHub', 'https://github.com/HeWillCook/cookos'], ['Read the first post', '/blog/welcome-to-the-kitchen/']]}>
   <p>My work used to end up on one small laptop. Now the heavy jobs go to a kitchen. I sit at the Counter, a MacBook, and send them back: to a server at home that is always on, or to the Grill, my gaming PC.</p>
-  <p>I started on December 20. On Christmas Day the server went live, and coding agents and I merged 32 pull requests. Agents work on this site there too.</p>
+  <p>I started on December 20. On Christmas Day the server went live, and coding agents and I merged 32 pull requests. So far it’s one command for every machine, two desktops with the same keys, a dashboard, and a walled-off room for the agents.</p>
 </Hero>
 
 <div class="fp-widget" id="orders-lab" style="--accent:#e84438">
   <div class="fp-widget-head">
     <h3><span class="fp-ldot" style="--lc:#e84438"></span>Orders are coming in</h3>
-    <span class="fp-orders-count" data-count>Order 1 of 6</span>
+    <span class="fp-orders-count" data-count>Order 1 of 5</span>
   </div>
   <div class="fp-orders">
     <p class="fp-ticket" data-order aria-live="polite">Render 412 frames of a kitchen blowing up</p>
@@ -40,7 +40,7 @@ const STATIONS = [
   <div class="fp-widget-head"><h3><span class="fp-ldot" style="--lc:#ff9a4d"></span>Follow one to the Grill</h3></div>
   <div class="fp-grill">
     <div>
-      <p class="fp-grill-cmd"><i>$</i> cook grill run blender -b boom.blend -P blank.py</p>
+      <p class="fp-grill-cmd"><i>$</i> cook grill run blender <span>-b boom.blend</span> <span>-P blank.py</span></p>
       <ol>
         <li>Reserve the Grill</li>
         <li>Send the folder</li>
@@ -48,7 +48,8 @@ const STATIONS = [
         <li>Bring the frames back</li>
         <li>Let the Grill go</li>
       </ol>
-      <button class="fp-btn" type="button" data-run>Send the job</button>
+      <div class="fp-lab-row"><button class="fp-btn" type="button" data-run>Send the job</button><button class="fp-btn quiet" type="button" data-second hidden>Send another</button></div>
+      <p class="fp-lab-out" data-say aria-live="polite">One job at a time. Everything else waits or gets turned away.</p>
       <p class="fp-lab-sr" data-status aria-live="polite"></p>
     </div>
     <figure>
@@ -62,7 +63,7 @@ const STATIONS = [
   ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing may depend on it. <code>cook status</code> says “off until needed” and not “error”. When it sees a game start, CookOS closes itself.'],
   ['Reserve first, then send.', 'My first version checked that the graphics card was free, then sent the job. Two jobs could both see it free. Now a job holds the Grill from before the first file is sent until the results are back.'],
   ['Give agents a room, not the house.', 'On the Oven an agent can do anything it likes, and go online. Two firewalls keep it away from my other machines. The one door is a job for the Grill, and that runs in a sandbox. There’s no email on the Oven either, so an agent that gets tricked finds nothing personal.'],
-  ['Syncing is not a backup.', 'If I delete a file, syncing deletes it everywhere. So the Mac is copied to the Pantry every day, and the Pantry to a second drive and to somewhere outside the house every night.'],
+  ['Syncing is not a backup.', 'If I delete a file, syncing deletes it everywhere. So the Mac is backed up to the Pantry every day, and the Pantry to a second drive and somewhere outside the house every night.'],
 ]} />
 
 <Gallery of={[

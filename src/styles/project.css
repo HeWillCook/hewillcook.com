@@ -253,6 +253,7 @@
 .fp-ring-svg .slot.sending { fill: var(--pf-cobalt); }
 .fp-ring-svg .num { font: 500 13.5px var(--font-mono); fill: #b0bccb; text-anchor: middle; dominant-baseline: central; }
 .fp-ring-svg .slot.queued + .num, .fp-ring-svg .slot.sending + .num { fill: #fff; }
+.fp-ring-svg .ghost { opacity: 0; }
 .fp-ring-svg .hand { transform-origin: 235px 235px; transition: transform 320ms var(--fp-ease); }
 .fp-ring-svg .read { font: 600 22px var(--font-display); text-anchor: middle; letter-spacing: -.02em; }
 
@@ -333,6 +334,9 @@
 .fp-fix, .fp-ruf { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px 28px; align-items: start; }
 .fp-fix-card, .fp-ruf-board { padding: 16px 18px; border-radius: 10px; border: 1px solid var(--pf-line); background: var(--pf-soot); font-size: 14px; color: var(--pf-prose); }
 .fp-fix-card { min-height: 152px; }
+.fp-fix-card .none { margin-top: 14px; color: var(--pf-ash); }
+.fp-fix-card ol:not(:empty) + .none { display: none; }
+.fp-fix-card ol:empty { display: none !important; }
 .fp-fix-card p, .fp-ruf-board p { display: flex; align-items: center; gap: 10px; }
 :is(.fp-fix-card, .fp-ruf-board) b { font: 600 15.5px/1.3 var(--font-display); color: var(--pf-chalk); }
 :is(.fp-fix-card, .fp-ruf-board) p span { margin-left: auto; color: var(--pf-ash); }
@@ -350,6 +354,7 @@
 /* A job for the Grill */
 .fp-grill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; }
 .fp-grill-cmd { font: 500 13px/1.5 var(--font-mono); color: var(--pf-chalk); }
+.fp-grill-cmd span { white-space: nowrap; }
 .fp-grill-cmd i { font-style: normal; color: var(--pf-scarlet); }
 .flat .fp-grill ol { margin: 16px 0 20px; }
 .fp-grill ol { display: grid; gap: 9px; margin: 16px 0 20px; padding: 0; list-style: none; font-size: 15px; color: var(--pf-prose); }
@@ -429,7 +434,8 @@
   text-align: center;
   transition: border-color 140ms, background 140ms;
 }
-.fp-pr-opt:hover { border-color: var(--pf-cobalt); color: #fff; }
+.fp-pr-opt:hover:not(:disabled) { border-color: var(--pf-cobalt); color: #fff; }
+.fp-pr-opt:disabled { opacity: .5; cursor: default; }
 .fp-pr-opt.right { background: rgb(104 199 232 / .18); border-color: var(--pf-cyan); color: #fff; }
 .fp-pr-opt.wrong { background: rgb(232 68 56 / .16); border-color: var(--pf-scarlet); color: #ff8f86; }
 .fp-pr-log { padding-top: 9px; border-top: 1px solid var(--pf-line); font-size: 13px !important; color: var(--pf-cyan) !important; }
@@ -474,6 +480,7 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);
 }
 .fp-swatch[aria-pressed="true"] { border-color: #fff; transform: scale(1.08); }
+.fp-swatch[data-color=""] { background: linear-gradient(135deg, transparent 46%, var(--pf-scarlet) 47% 53%, transparent 54%), var(--sw); }
 .fp-pix-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- Interactive Lab 5: Spread Headcount Scaler ---- */
@@ -511,7 +518,7 @@
 .fp-spr-row.moved { border-color: var(--pf-scarlet); background: rgb(232 68 56 / .13); }
 .fp-spr-row b { display: block; font: 600 13.5px var(--font-display); color: var(--pf-chalk); }
 .fp-spr-row span { display: block; font: 500 12px var(--font-mono); color: var(--pf-cyan); margin-top: 2px; }
-.fp-spr-row small { display: block; font-size: 11.5px; color: var(--pf-ash); margin-top: 2px; }
+.fp-spr-row small { display: block; font-size: 13px; color: var(--pf-ash); margin-top: 2px; }
 
 /* ---- Interactive Lab 6: Stackcraft x86 Buffer Overflow Simulator ---- */
 .fp-sc-lab {
@@ -620,3 +627,4 @@
 .fp-pr-slider-row strong { white-space: nowrap; }
 /* Only for a screen reader */
 .fp-lab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fp-spec-card li { text-wrap: pretty; }

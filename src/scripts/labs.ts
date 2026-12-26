@@ -40,10 +40,11 @@ export function startLabs() {
     mount.innerHTML = `<svg class="fp-ring-svg" viewBox="0 0 470 470" role="img" aria-label="Ring of 16 slots">${g}
       <g class="hand"><path d="M235 107l-9 15h18z" fill="#4f8dff"/></g>
       <g class="hand"><path d="M235 24l-9-15h18z" fill="#e84438"/></g>
+      <g class="hand ghost"><path d="M235 107l-9 15h18z" fill="none" stroke="#9db8ff" stroke-width="1.6" stroke-dasharray="3 2.4"/></g>
       <text class="read" x="235" y="222" fill="#4f8dff"></text>
       <text class="read" x="235" y="254" fill="#e84438"></text></svg>`;
     const slots = [...mount.querySelectorAll('.slot')];
-    const [headHand, tailHand] = [...mount.querySelectorAll<SVGGElement>('.hand')];
+    const [headHand, tailHand, ghost] = [...mount.querySelectorAll<SVGGElement>('.hand')];
     const [headText, tailText] = [...mount.querySelectorAll<SVGTextElement>('.read')];
     const frames = ['an ARP request, 42 bytes', 'a ping, 98 bytes', 'a full frame, 1,514 bytes'];
     let head = 13;
@@ -56,6 +57,8 @@ export function startLabs() {
     function draw() {
       headHand.style.transform = `rotate(${head * 22.5}deg)`;
       tailHand.style.transform = `rotate(${tail * 22.5}deg)`;
+      ghost.style.opacity = stale === null ? '0' : '1';
+      if (stale !== null) ghost.style.transform = `rotate(${stale * 22.5}deg)`;
       headText.textContent = 'Head ' + (head % N);
       tailText.textContent = 'Tail ' + (tail % N);
     }
@@ -66,7 +69,7 @@ export function startLabs() {
         if (tail - (stale ?? head) === N - 1) {
           if (stale === null) return tell('The ring is full. The driver waits for the card to catch up.');
           stuck = true;
-          if (head === tail) lied(); else tell('The driver says the ring is full. Is it?');
+          if (head === tail) lied(); else tell('The driver says the ring is full and stops. Watch the card.');
           break;
         }
         slots[tail % N].classList.add('queued');
@@ -82,14 +85,15 @@ export function startLabs() {
       keyword.setAttribute('aria-pressed', String(out));
       keyword.innerHTML = `${out ? 'Put back' : 'Take out'} <code>volatile</code>`;
       btn!.textContent = out ? 'Send five packets' : 'Send a packet';
-      tell(out ? 'Now the driver reads the head once and never looks again. Keep sending.' : `The driver looks at the real head again.${tail - head < 5 ? ' There was room all along.' : ''}`);
+      draw();
+      tell(out ? 'Now the driver reads the head once and never looks again. The dashed mark is where it thinks the head is. Keep sending.' : `The driver looks at the real head again.${tail - head < 5 ? ' There was room all along.' : ''}`);
     });
     function transmit() {
       const s = slots[head % N];
       s.classList.replace('queued', 'sending');
       setTimeout(() => {
         s.classList.remove('sending');
-        tell(`The card sent slot ${head % N} and moved the head.`);
+        if (!stuck) tell(`The card sent slot ${head % N} and moved the head.`);
         head++;
         draw();
         timer = head < tail ? setTimeout(transmit, stale === null ? 680 : 110) : null;
@@ -136,7 +140,6 @@ export function startLabs() {
       { text: 'Homework that needs Docker', to: 'stove', yes: 'The Stove is for work I do with my own hands, like classes and labs.', no: { oven: 'Agents have the run of the Oven, so homework never goes there.', counter: 'It would fit, and fill the rest of a small disk.' } },
       { text: 'Put away last semester', to: 'pantry', yes: 'Finished work goes in the Pantry, and every night a copy goes to a second drive.', no: { counter: 'That’s how the laptop filled up in the first place.' } },
       { text: 'Answer an email', to: 'counter', yes: 'Anything personal stays at the Counter.', no: { oven: 'No email there. If an agent is ever tricked, there should be nothing personal for it to find.' } },
-      { text: 'Train a small model', to: 'grill', yes: 'Another one for the graphics card, as long as I’m not in the middle of a game.', no: { oven: 'It can place this order, but not cook it. It sends the job on to another station.' } },
     ];
     const NO: Record<string, string> = {
       counter: 'It could, but the point is to keep the Counter light.',
@@ -159,7 +162,7 @@ export function startLabs() {
       open = false; if (!tried) first++;
       s.classList.add('yes');
       const last = at === ORDERS.length - 1;
-      say.textContent = order.yes + (last ? ` That’s all six, ${first === 6 ? 'every one right the first time. You could run this place.' : `${first} right the first time.`}` : '');
+      say.textContent = order.yes + (last ? ` That’s all five, ${first === 5 ? 'every one right the first time. You could run this place.' : `${first} right the first time.`}` : '');
       next.textContent = last ? 'Start over' : 'Next order'; next.hidden = false;
     }));
     next.addEventListener('click', () => { at = (at + 1) % ORDERS.length; if (!at) first = 0; show(); stations[0].focus({ preventScroll: true }); });
@@ -168,7 +171,9 @@ export function startLabs() {
   // ---- Interactive Lab: a job for the Grill ----
   const grill = $('grill-lab');
   if (grill) {
-    const steps = [...grill.querySelectorAll('li')], count = grill.querySelector<HTMLElement>('[data-count]')!, screen = grill.querySelector<HTMLElement>('.fp-grill-screen')!, run = grill.querySelector<HTMLButtonElement>('[data-run]')!;
+    const steps = [...grill.querySelectorAll('li')], count = grill.querySelector<HTMLElement>('[data-count]')!, screen = grill.querySelector<HTMLElement>('.fp-grill-screen')!, run = grill.querySelector<HTMLButtonElement>('[data-run]')!, second = grill.querySelector<HTMLButtonElement>('[data-second]')!, answer = grill.querySelector<HTMLElement>('[data-say]')!;
+    let refused = 0;
+    second.addEventListener('click', () => { answer.textContent = refused++ ? 'Still no. With --wait it would stand in line and start by itself.' : 'Refused. The first job holds the Grill until its frames are back, so this one can’t cut in.'; });
     const status = grill.querySelector<HTMLElement>('[data-status]')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
     const FRAMES = 412, STILLS = 12, wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const show = (frame: number) => { const i = Math.min(STILLS - 1, Math.floor((frame / FRAMES) * STILLS)); screen.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${(Math.floor(i / 4) / 2) * 100}%`; count.textContent = `${frame} of ${FRAMES} frames`; };
@@ -178,13 +183,15 @@ export function startLabs() {
     };
     run.addEventListener('click', async () => {
       if (run.getAttribute('aria-disabled') === 'true') return;
-      run.setAttribute('aria-disabled', 'true'); screen.classList.add('off');
+      run.setAttribute('aria-disabled', 'true'); second.hidden = false; refused = 0; answer.textContent = 'The Grill is yours. Try to send another job while it’s busy.'; screen.classList.add('off');
       at(0); await wait(650); at(1); await wait(850); at(2);
       screen.classList.remove('off');
       if (calm.matches) await wait(1500);
       else for (let f = 1; f <= FRAMES; f += 6) { show(f); await wait(70); }
       show(FRAMES); at(3); await wait(800); at(4); await wait(600); at(5);
       count.textContent = `${FRAMES} frames`;
+      if (document.activeElement === second) run.focus({ preventScroll: true });
+      second.hidden = true; answer.textContent = 'Done, and the Grill is free for the next one.';
       run.setAttribute('aria-disabled', 'false'); run.textContent = 'Send it again';
     });
   }
@@ -235,6 +242,7 @@ export function startLabs() {
 
     const HINTS = ['Look at where n sits in the formula.', 'SE is σ / √n. To cut it in half, √n has to double.', 'Call the new sample size N. Then √N = 2√n. Square both sides.'];
     const log = $('pr-log'), hintBtn = $('pr-hint');
+    const ask = $('pr-fb').textContent;
     let hints = 0, tries = 0, done = false, chosen = 0;
     const note = () => {
       if (!tries) return;
@@ -251,7 +259,13 @@ export function startLabs() {
       }[chosen]!;
     };
     slider.addEventListener('input', () => { renderCurve(); if (chosen) reply(); });
+    const answers = [...$('pr-opts').querySelectorAll<HTMLButtonElement>('.fp-pr-opt')];
     hintBtn.addEventListener('click', () => {
+      if (done) {
+        hints = tries = chosen = 0; done = false; log.hidden = true; hintBtn.textContent = 'Hint'; $('pr-fb').textContent = ask;
+        answers.forEach((b) => { b.classList.remove('right', 'wrong'); b.disabled = false; });
+        return;
+      }
       $('pr-fb').textContent = HINTS[hints++]; chosen = 0; note();
       if (hints === HINTS.length) { hintBtn.hidden = true; $('pr-opts').querySelector<HTMLElement>('.fp-pr-opt')!.focus({ preventScroll: true }); }
       else hintBtn.textContent = 'Another hint';
@@ -260,8 +274,9 @@ export function startLabs() {
       const btn = (e.target as Element).closest<HTMLButtonElement>('.fp-pr-opt');
       if (!btn || done) return;
       $('pr-opts').querySelectorAll('.fp-pr-opt').forEach((b) => b.classList.remove('right', 'wrong'));
-      chosen = Number(btn.dataset.times); tries++; done = chosen === 4; hintBtn.hidden ||= done;
+      chosen = Number(btn.dataset.times); tries++; done = chosen === 4;
       btn.classList.add(done ? 'right' : 'wrong');
+      if (done) { answers.forEach((b) => (b.disabled = b !== btn)); hintBtn.hidden = false; hintBtn.textContent = 'Start over'; }
       reply(); note();
     });
   })();
@@ -332,7 +347,7 @@ export function startLabs() {
       if (on.filter(Boolean).length < 8) return void (say.textContent = '“I need a bit more to go on.”');
       const { guess, right, sure, score } = judge(on, colors, prompt);
       const said = sure > 0.8 ? `“That’s ${guess}.”` : sure > 0.6 ? `“I think that’s ${guess}.”` : sure > 0.45 ? `“Is it ${guess}?”` : '“I have no idea what this is.”';
-      say.textContent = `${said} ${right ? 'It is.' : `It was meant to be ${prompt}.`} ${score.toLocaleString('en-US')} out of 1,000.`;
+      say.textContent = `${said} ${right ? 'It is.' : `It was meant to be ${prompt}.`} ${score.toLocaleString('en-US')} out of 1,000.${right && colors < 3 ? ' More colors would score higher.' : ''}`;
     });
   })();
 
@@ -376,7 +391,6 @@ export function startLabs() {
     // [message, yes, maybe]: how each one moves the two numbers
     const CHAT: [string, number, number][] = [
       ['“can I bring my roommate”', 1, 0],
-      ['Two maybes write “ok we’re both in”.', 2, -2],
       ['“sorry, can’t make it anymore”', -1, 0],
       ['“I know I said no but I’m outside”', 1, 0],
       ['“what should I bring”', 0, 0],
@@ -411,7 +425,7 @@ export function startLabs() {
     const statusEl = document.getElementById('sc-status');
     const patchBtn = document.getElementById('sc-patch');
     if (!input || !rowsEl || !statusEl || !patchBtn) return;
-    const tip = $('sc-tip');
+    const tip = $('sc-tip'), hintBtn = $('sc-hint');
     let patched = false;
     const BASE = [
       0x00, 0x00, 0x00, 0x00,
@@ -470,6 +484,10 @@ export function startLabs() {
       }).join('');
 
       statusEl.classList.remove('pwn', 'safe', 'won');
+      patchBtn.textContent = patched ? 'Remove the check' : 'Add a length check';
+      // The red button is whatever comes next: finding the way in, then closing it
+      const open = eipVal === '0x44434241';
+      hintBtn.classList.toggle('quiet', open || patched); patchBtn.classList.toggle('quiet', !open);
       if (patched && raw.length >= 16) {
         statusEl.classList.add('safe');
         statusEl.textContent = `Fixed. The copy stops after 15 bytes and a zero, so the return address is still ${eipVal} and the vault stays shut.`;
@@ -493,7 +511,6 @@ export function startLabs() {
       'EIP has to become 0x44434241. x86 stores the lowest byte first, so 41 goes in before 42. The letter A is 41, B is 42, and so on.',
       'So it’s 20 letters of anything, then ABCD.',
     ];
-    const hintBtn = $('sc-hint');
     let hints = 0;
     hintBtn.addEventListener('click', () => {
       if (hints === HINTS.length) { input.value = 'AAAAAAAAAAAAAAAAAAAAABCD'; patched = false; patchBtn.setAttribute('aria-pressed', 'false'); return render(); }
@@ -577,7 +594,10 @@ export function startLabs() {
     let role = 'student', step = 0;
     const say = (t: string) => { fix.querySelector('[data-say]')!.textContent = t; }, history = fix.querySelector('[data-history]')!;
     const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; history.append(li); };
-    const show = () => { fix.dataset.step = String(step); fix.querySelector('[data-state]')!.textContent = ['Not reported', 'Reported', 'Assigned', 'Fixed'][step]; };
+    const show = () => { fix.dataset.step = String(step); fix.querySelector('[data-state]')!.textContent = ['Not reported', 'Reported', 'Assigned', 'Fixed'][step];
+      for (const b of fix.querySelectorAll<HTMLElement>('[data-do]')) b.classList.toggle('quiet', b.dataset.do !== ['report', 'assign', 'resolve', 'report'][step]);
+      fix.querySelector('[data-do="report"]')!.textContent = step === 3 ? 'Start over' : 'Report it';
+    };
     show();
     fix.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-role], [data-do]');
@@ -588,8 +608,8 @@ export function startLabs() {
         return say(role === 'staff' ? (step ? 'It’s in your list now.' : 'Nothing in your list yet.') : 'Back to class.');
       }
       if (b.dataset.do === 'report') {
+        if (step === 3) { step = 0; history.replaceChildren(); say('It’s dark again. Somebody should report that.'); return show(); }
         if (role !== 'student') return say('A student has to notice it first.');
-        if (step === 3) { step = 0; history.replaceChildren(); }
         if (step) return say('Somebody already did. The history shows how far it is.');
         step = 1; note('Reported by a student'); say('It’s on the list. Now it’s up to the staff.');
       } else if (role === 'student') say('Only staff can do that. Good try.');
@@ -605,7 +625,7 @@ export function startLabs() {
   // ---- A check-in that runs out ----
   const ruf = $('ruf-lab');
   if (ruf) {
-    const LASTS = 10_000, WARNS = 3500, MINUTE = 125; // a minute goes by in an eighth of a second
+    const LASTS = 6000, WARNS = 2600, MINUTE = 50; // twenty minutes in a second
     const enter = ruf.querySelector<HTMLButtonElement>('[data-in]')!, renew = ruf.querySelector<HTMLButtonElement>('[data-renew]')!, say = (t: string) => { ruf.querySelector('[data-say]')!.textContent = t; };
     let since = 0, until = 0, warned = false, clock = 0;
     const show = () => {

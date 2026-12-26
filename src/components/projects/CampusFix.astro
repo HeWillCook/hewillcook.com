@@ -9,7 +9,7 @@ import Works from './Works.astro';
 
 <Hero when="Spring 2026, a team of five, for CS 2340" tools={['Java', 'Android', 'MVVM', 'Firestore', 'JUnit', 'SonarQube']} links={[]}>
   <p>A light is out in the hallway. Whose job is that? In CampusFix, a student reports it, staff assign and fix it, and everyone can see what happened in between.</p>
-  <p>It’s an Android app of more than 15,000 lines, and the class was about writing it as a team: Jira, pull requests, and a demo every sprint. I put up 27 of the pull requests.</p>
+  <p>Five of us wrote more than 15,000 lines of it, with Jira and a demo every sprint. I worked on saving the issues, on who may do what, and on the tests, in 27 pull requests.</p>
 </Hero>
 
 <Gallery of={[
@@ -36,6 +36,7 @@ import Works from './Works.astro';
     <div class="fp-fix-card">
       <p><i class="fp-bulb"></i><b>Light out, third floor</b><span data-state>Not reported</span></p>
       <ol data-history></ol>
+      <p class="none">Nothing in its history yet.</p>
     </div>
   </div>
 </div>
@@ -43,7 +44,7 @@ import Works from './Works.astro';
 <Learned of={[
   ['Keys don’t belong in code.', 'I found API credentials sitting in our repository. I took them out, moved them into secrets, and got everyone set up with environment variables.'],
   ['Let a machine check the code too.', 'I set up SonarQube to run on GitHub, then fixed more than 30 of the problems it found.'],
-  ['Explaining it is part of building it.', 'I presented at every sprint demo and walked through our code. It has to make sense to people who didn’t write it.'],
+  ['Explaining it is part of building it.', 'I presented at every sprint demo, and walked people who hadn’t written it through our code.'],
 ]} />
 
 <Works of={[

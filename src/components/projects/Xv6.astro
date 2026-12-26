@@ -9,7 +9,7 @@ import Works from './Works.astro';
 
 <Hero when="Fall 2026, on my own, for CS 3210" tools={['C', 'x86', 'QEMU', 'GDB', 'PCI / MMIO / DMA', 'tcpdump']} links={[]}>
   <p>xv6 is a small Unix that MIT wrote for teaching. It boots and runs a shell, and a lot is left out on purpose. I put some of it in: threads, copy-on-write fork, a priority scheduler, about 20 system calls and a driver for Intel’s e1000 network card. It came to a little over 2,000 lines of C.</p>
-  <p>Two of those parts are below. Go ahead and break them.</p>
+  <p>Two of those parts run below, and you can put one of my bugs back in.</p>
 </Hero>
 
 <div class="fp-xv6-dual">
@@ -66,6 +66,6 @@ import Works from './Works.astro';
   ['Network driver', [
     'Device registers, DMA rings and interrupts, written from Intel’s manual.',
     'Tested in QEMU by sending packets between two xv6 machines and reading them in tcpdump.',
-    'GDB found the kernel panics and the race conditions. I fixed them.',
+    'I tracked down kernel panics and race conditions in GDB.',
   ]],
 ]} />
