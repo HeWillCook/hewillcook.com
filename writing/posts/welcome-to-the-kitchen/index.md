@@ -19,7 +19,7 @@ My Mac has nine numbered workspaces, and each one has a job: development, web, t
 ![[control-center.png|The CookOS Control Center, showing nine workspaces as small floor plans above a line of disk and memory health]]
 *The Control Center. The red outline is the workspace I'm in.*
 
-Caps Lock runs most of it. I hold it and press a number to change workspace, H, J, K or L to move between windows, or V to record a voice note. The window manager, tmux, Neovim and the file browser all have shortcuts of their own, which is a lot to remember. So Caps Lock and / opens a keyboard with the keys I can press lit up.
+Caps Lock runs most of it. I hold it and press a number to change workspace, H, J, K or L to move between windows, or V to record a voice note. The window manager, tmux, Neovim and the file browser all have shortcuts of their own, which is a lot to remember. So Caps Lock + / opens a keyboard with the keys I can press lit up.
 
 ![[shortcut-keyboard.png|A drawing of a MacBook Air keyboard with the Caps Lock shortcuts lit up and labeled]]
 *Holding Option or Control switches the picture to those shortcuts.*
@@ -34,9 +34,9 @@ The server is divided into parts with names to match. The Oven runs coding agent
 
 Agents have the Oven to themselves and can't reach the rest of the house. When one of them needs a graphics card, it sends the job to the Grill, my gaming PC.
 
-The [CookOS page](/projects/cookos/) has more, and lets you run the kitchen for a minute.
+The [CookOS page](/projects/cookos/) has more, and six orders for you to send to the right station.
 
-Cloudflare serves this site. The whole thing is static files, so it can move without a rewrite.
+Cloudflare serves this site. The whole thing is static files, so a power cut at home takes nothing down.
 
 ## How this site works
 

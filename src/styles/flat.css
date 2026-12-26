@@ -139,6 +139,7 @@ h1 + .stand + :is(.projects, .posts) { margin-top: 38px; }
 .now span { color: var(--soft); font-size: 15px; }
 .now svg .none { opacity: .4; }
 .now svg { width: 104px; height: 28px; fill: var(--link); }
+.now li:not(.counted) svg { visibility: hidden; } /* nothing counted for it yet */
 #usage { margin-top: 60px; }
 .flat #usage h3 { margin: 40px 0 12px; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }

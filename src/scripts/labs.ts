@@ -233,7 +233,7 @@ export function startLabs() {
     };
     renderCurve();
 
-    const HINTS = ['Look at where n sits in the formula.', 'SE is σ / √n. To cut it in half, √n has to double.', 'So you need a new n with √new = 2√n. Square both sides. That was the last hint.'];
+    const HINTS = ['Look at where n sits in the formula.', 'SE is σ / √n. To cut it in half, √n has to double.', 'Call the new sample size N. Then √N = 2√n. Square both sides.'];
     const log = $('pr-log'), hintBtn = $('pr-hint');
     let hints = 0, tries = 0, done = false, chosen = 0;
     const note = () => {
@@ -376,7 +376,7 @@ export function startLabs() {
     // [message, yes, maybe]: how each one moves the two numbers
     const CHAT: [string, number, number][] = [
       ['“can I bring my roommate”', 1, 0],
-      ['“ok we’re both in”, say two of the maybes.', 2, -2],
+      ['Two maybes write “ok we’re both in”.', 2, -2],
       ['“sorry, can’t make it anymore”', -1, 0],
       ['“I know I said no but I’m outside”', 1, 0],
       ['“what should I bring”', 0, 0],
@@ -490,8 +490,8 @@ export function startLabs() {
     input.addEventListener('input', render);
     const HINTS = [
       'The 16 bytes of name come first, then the saved EBP, then the saved EIP. EIP is where the program goes next. Type until you reach it.',
-      'You need EIP to read 44 43 42 41, and x86 stores the lowest byte first. The letter A is 41, B is 42, and so on.',
-      'So it’s 20 letters of anything, and then ABCD.',
+      'EIP has to become 0x44434241. x86 stores the lowest byte first, so 41 goes in before 42. The letter A is 41, B is 42, and so on.',
+      'So it’s 20 letters of anything, then ABCD.',
     ];
     const hintBtn = $('sc-hint');
     let hints = 0;
@@ -588,7 +588,7 @@ export function startLabs() {
         return say(role === 'staff' ? (step ? 'It’s in your list now.' : 'Nothing in your list yet.') : 'Back to class.');
       }
       if (b.dataset.do === 'report') {
-        if (role !== 'student') return say('In this story, a student has to notice it first.');
+        if (role !== 'student') return say('A student has to notice it first.');
         if (step === 3) { step = 0; history.replaceChildren(); }
         if (step) return say('Somebody already did. The history shows how far it is.');
         step = 1; note('Reported by a student'); say('It’s on the list. Now it’s up to the staff.');
@@ -618,7 +618,7 @@ export function startLabs() {
       const now = performance.now(), left = until - now, minutes = Math.floor((now - since) / MINUTE), h = Math.floor(minutes / 60);
       ruf.querySelector('[data-time]')!.textContent = `studying for ${h ? `${h} h ` : ''}${minutes % 60} min`;
       ruf.querySelector<HTMLElement>('[data-left]')!.style.transform = `scaleX(${Math.max(0, left / LASTS)})`;
-      if (left < WARNS && !warned) { warned = true; say('Your browser: still there? You’re about to be checked out.'); }
+      if (left < WARNS && !warned) { warned = true; say('Your browser asks if you’re still there. You’re about to be checked out.'); }
       if (left <= 0) leave('Time ran out, so you’re checked out. Nobody has to wonder whether you’re really there.');
     };
     enter.addEventListener('click', () => {

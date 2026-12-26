@@ -20,11 +20,11 @@ const SLIPS: Record<string, Slip[]> = {
   'proj:cookos': [
     { at: 'Nine workspaces, each with one job', add: '(napping)' },
     { at: 'Agents open pull requests', add: 'and beers' },
-    { at: 'a server at home that never sleeps', add: 'or calls' },
+    { at: 'a server at home that is always on', add: 'fire' },
   ],
   'proj:prentis': [
     { at: 'with the answers hidden', add: 'forever' },
-    { at: 'logs your attempts', add: 'to laugh at' },
+    { at: 'a practice interview you steer', add: 'into a wall' },
   ],
   'proj:pixle': [
     { at: 'Great art', add: '(it’s a stick figure)' },
@@ -64,7 +64,7 @@ const SLIPS: Record<string, Slip[]> = {
   'build:models': [{ at: 'My laptop updates these numbers', add: 'by guessing' }],
   'about:bio': [
     { at: 'the low level pulled me in', add: 'and won’t let go' },
-    { at: 'I came here to learn how to build AI', add: ', or to be replaced by it' },
+    { at: 'to learn how to build AI', add: ', or to be replaced by it' },
   ],
   'about:skills': [
     { at: 'x86 Assembly', add: '(for fun)' },

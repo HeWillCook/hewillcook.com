@@ -15,8 +15,8 @@ const STATIONS = [
 ---
 
 <Hero when="Since December 2026, built with coding agents" tools={['Swift / SwiftUI', 'Python', 'POSIX sh', 'Linux', 'Proxmox', 'Tailscale', 'tmux']} links={[['GitHub', 'https://github.com/HeWillCook/cookos'], ['Read the first post', '/blog/welcome-to-the-kitchen/']]}>
-  <p>Everything I do used to end up on one small laptop. Now it goes to a kitchen. I sit at the Counter, a MacBook, and send the heavy work back: to a server at home that never sleeps, and to a gaming PC with a proper graphics card.</p>
-  <p>I started on December 20. On Christmas Day the server went live, and coding agents and I merged 32 pull requests. This site is made on it.</p>
+  <p>My work used to end up on one small laptop. Now the heavy jobs go to a kitchen. I sit at the Counter, a MacBook, and send them back: to a server at home that is always on, or to the Grill, my gaming PC.</p>
+  <p>I started on December 20. On Christmas Day the server went live, and coding agents and I merged 32 pull requests. Agents work on this site there too.</p>
 </Hero>
 
 <div class="fp-widget" id="orders-lab" style="--accent:#e84438">
@@ -61,7 +61,7 @@ const STATIONS = [
 <Learned of={[
   ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing may depend on it. <code>cook status</code> says “off until needed” and not “error”. When it sees a game start, CookOS closes itself.'],
   ['Reserve first, then send.', 'My first version checked that the graphics card was free, then sent the job. Two jobs could both see it free. Now a job holds the Grill from before the first file is sent until the results are back.'],
-  ['Give agents a room, not the house.', 'On the Oven an agent can do anything it likes. Two firewalls keep it away from my files and my other machines. The one way out is a job for the Grill, and that runs in a sandbox.'],
+  ['Give agents a room, not the house.', 'On the Oven an agent can do anything it likes, and go online. Two firewalls keep it away from my other machines. The one door is a job for the Grill, and that runs in a sandbox. There’s no email on the Oven either, so an agent that gets tricked finds nothing personal.'],
   ['Syncing is not a backup.', 'If I delete a file, syncing deletes it everywhere. So the Mac is copied to the Pantry every day, and the Pantry to a second drive and to somewhere outside the house every night.'],
 ]} />
 
@@ -75,11 +75,11 @@ const STATIONS = [
   ['At the Counter', [
     'Nine workspaces, each with one job. A Swift app in the menu bar draws them as floor plans.',
     'Caps Lock moves me between them, and Caps Lock + / shows a keyboard with every key that does something.',
-    'The Pass is a Mac app with every agent, job, machine and pull request in one window. In a restaurant, the pass is where plates get checked before they go out.',
+    'The Pass is a Mac app with the agents, jobs, machines and pull requests in one window, and a list of what needs me. In a restaurant, the pass is where plates get checked before they go out.',
   ]],
   ['In the Kitchen', [
     'One small server runs three Linux machines: the Oven, the Stove and the Pantry. Backups go to a separate drive, the Freezer.',
-    'Agents open pull requests. The ones for CookOS and this site only merge when I approve them.',
+    'Agents open pull requests. I read them in The Pass, and the ones for CookOS and this site only merge when I approve them.',
     'Nothing at home is open to the internet. My sites run on Cloudflare, and <code>cook site up</code> puts a new one there.',
   ]],
   ['On the Grill', [

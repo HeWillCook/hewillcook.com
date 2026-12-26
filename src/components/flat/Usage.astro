@@ -14,7 +14,7 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
   <ul class="key"></ul>
   <h3>Tokens by model</h3>
   <ol class="models"></ol>
-  <p class="quiet small"><span id="usage-date"></span></p>
+  <p class="quiet small">The last 13 weeks. Most tokens are the same context being read again, which is why the totals look so big. My laptop updates these numbers with <a href="/projects/agent-tooling/">usage-dash</a>. <span id="usage-date"></span></p>
 </section>
 <script type="application/json" id="usage-boot" set:html={JSON.stringify(boot).replace(/</g, '\\u003c')}></script>
 <script>
@@ -44,6 +44,7 @@ const boot = { url: USAGE_URL, usage: await getBuiltUsage(), names: PROJECTS };
     const rows = u.projects.map((p) => ({ p, li: list.querySelector<HTMLElement>(`[data-id="${CSS.escape(p.id)}"]`) })).filter((r) => r.li).sort((a, b) => b.p.lastActive.localeCompare(a.p.lastActive));
     rows.reverse().forEach(({ p, li }) => {
       const high = Math.max(1, ...p.weeks);
+      li!.classList.add('counted');
       li!.querySelector('svg')!.innerHTML = p.weeks.map((v, i) => { const h = v ? Math.max(3, (v / high) * 28) : 1.5; return `<rect x="${i * 8}" y="${28 - h}" width="5.5" height="${h}"/>`; }).join('');
       list.prepend(li!);
     });

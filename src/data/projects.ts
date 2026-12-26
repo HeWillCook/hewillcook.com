@@ -3,7 +3,7 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   xv6: {
     title: 'xv6 kernel',
     description:
-      'A semester inside a small Unix kernel. I added threads, copy-on-write fork, a scheduler and a network card driver, in C.',
+      'A semester inside a small Unix kernel. I added threads, copy-on-write fork, a scheduler and a network card driver, all in C.',
   },
   cookos: {
     title: 'CookOS',
@@ -43,6 +43,6 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   'ruf-house': {
     title: 'RUF.house',
     description:
-      'Shows who is at our study spot on campus right now. More than 20 students have used it.',
+      'Shows who is at the RUF House, our study spot on campus, right now. More than 20 students have used it.',
   },
 };
