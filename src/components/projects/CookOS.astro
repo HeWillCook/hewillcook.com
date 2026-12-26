@@ -40,7 +40,7 @@ const STATIONS = [
   <div class="fp-widget-head"><h3><span class="fp-ldot" style="--lc:#ff9a4d"></span>Follow one to the Grill</h3></div>
   <div class="fp-grill">
     <div>
-      <p class="fp-grill-cmd"><i>$</i> cook grill run blender -b film.blend</p>
+      <p class="fp-grill-cmd"><i>$</i> cook grill run blender -b boom.blend -P blank.py</p>
       <ol>
         <li>Reserve the Grill</li>
         <li>Send the folder</li>
@@ -49,6 +49,7 @@ const STATIONS = [
         <li>Let the Grill go</li>
       </ol>
       <button class="fp-btn" type="button" data-run>Send the job</button>
+      <p class="fp-lab-sr" data-status aria-live="polite"></p>
     </div>
     <figure>
       <div class="fp-grill-screen" role="img" aria-label="Frames of this site’s film, rendered on the Grill" style={`background-image:url(${grillStrip.src})`}></div>
@@ -58,7 +59,7 @@ const STATIONS = [
 </div>
 
 <Learned of={[
-  ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing may depend on it. <code>cook status</code> says “off until needed” and not “error”. When I start a game, everything of CookOS on it closes by itself.'],
+  ['A machine is allowed to be off.', 'The Grill is also my gaming PC, so nothing may depend on it. <code>cook status</code> says “off until needed” and not “error”. When it sees a game start, CookOS closes itself.'],
   ['Reserve first, then send.', 'My first version checked that the graphics card was free, then sent the job. Two jobs could both see it free. Now a job holds the Grill from before the first file is sent until the results are back.'],
   ['Give agents a room, not the house.', 'On the Oven an agent can do anything it likes. Two firewalls keep it away from my files and my other machines. The one way out is a job for the Grill, and that runs in a sandbox.'],
   ['Syncing is not a backup.', 'If I delete a file, syncing deletes it everywhere. So the Mac is copied to the Pantry every day, and the Pantry to a second drive and to somewhere outside the house every night.'],
@@ -73,7 +74,7 @@ const STATIONS = [
 <Works of={[
   ['At the Counter', [
     'Nine workspaces, each with one job. A Swift app in the menu bar draws them as floor plans.',
-    'Caps Lock runs every shortcut, and Caps Lock + / shows a keyboard with the ones you can use.',
+    'Caps Lock moves me between them, and Caps Lock + / shows a keyboard with every key that does something.',
     'The Pass is a Mac app with every agent, job, machine and pull request in one window. In a restaurant, the pass is where plates get checked before they go out.',
   ]],
   ['In the Kitchen', [
@@ -83,6 +84,6 @@ const STATIONS = [
   ]],
   ['On the Grill', [
     '<code>cook grill run</code> sends a folder, runs a command there and brings the results back.',
-    'It has the same workspaces, shortcuts and bar as the Mac.',
+    'It has the same workspaces and shortcuts as the Mac, and a bar of its own written for Windows.',
   ]],
 ]} />

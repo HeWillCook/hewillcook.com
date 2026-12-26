@@ -13,7 +13,7 @@ export const PROJECT_PAGES: Record<string, { title: string; description: string 
   prentis: {
     title: 'Prentis',
     description:
-      'A Mac study app. An AI teacher writes interactive lessons, and its hints never give the answer away.',
+      'A Mac study app. An AI teacher writes interactive lessons, and its hints stop short of the answer.',
   },
   pixle: {
     title: 'Pixle',

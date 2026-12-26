@@ -82,7 +82,8 @@ export function startCube(app: AppBridge) {
       canvas.addEventListener('webglcontextlost', () => { root.classList.remove('cube-live'); });
       canvas.addEventListener('webglcontextrestored', () => { root.classList.add('cube-live'); cube.wake(); });
       cube.attach(scene as any);
-      root.classList.add('cube-live');
+      root.classList.add('cube-live', 'cube-fresh');
+      setTimeout(() => root.classList.remove('cube-fresh'), 700);
       return scene;
     } catch (e) {
       console.warn('The 3D scene did not load; the pages still work.', e);

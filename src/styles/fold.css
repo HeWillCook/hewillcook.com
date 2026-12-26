@@ -165,7 +165,6 @@
 .flat .project .fp-proj-hero { padding: 28px 34px 30px; }
 .flat .project .fp-learned { padding: 28px 34px 32px; }
 .flat .project :is(.fp-widget, .fp-gallery) { border-radius: 20px; }
-.flat .project .fp-gal-thumbs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 236px); }
 .flat .project .fp-spec-card { border: 0; padding: 0; }
 .flat .project .fp-spec-card h3 { margin-bottom: 10px; font: 600 19px/1.3 var(--font-display); }
 .flat .project .fp-spec-grid { padding: 28px 34px 30px; gap: 26px 44px; }

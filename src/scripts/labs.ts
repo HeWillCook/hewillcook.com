@@ -82,7 +82,7 @@ export function startLabs() {
       keyword.setAttribute('aria-pressed', String(out));
       keyword.innerHTML = `${out ? 'Put back' : 'Take out'} <code>volatile</code>`;
       btn!.textContent = out ? 'Send five packets' : 'Send a packet';
-      tell(out ? 'Now the driver reads the head once and never looks again. Keep sending.' : 'The driver looks at the real head again, and there is plenty of room.');
+      tell(out ? 'Now the driver reads the head once and never looks again. Keep sending.' : `The driver looks at the real head again.${tail - head < 5 ? ' There was room all along.' : ''}`);
     });
     function transmit() {
       const s = slots[head % N];
@@ -136,7 +136,7 @@ export function startLabs() {
       { text: 'Homework that needs Docker', to: 'stove', yes: 'The Stove is for work I do with my own hands, like classes and labs.', no: { oven: 'Agents have the run of the Oven, so homework never goes there.', counter: 'It would fit, and fill the rest of a small disk.' } },
       { text: 'Put away last semester', to: 'pantry', yes: 'Finished work goes in the Pantry, and every night a copy goes to a second drive.', no: { counter: 'That’s how the laptop filled up in the first place.' } },
       { text: 'Answer an email', to: 'counter', yes: 'Anything personal stays at the Counter.', no: { oven: 'No email there. If an agent is ever tricked, there should be nothing personal for it to find.' } },
-      { text: 'Train a small model', to: 'grill', yes: 'Another one for the graphics card. If I’m in the middle of a game, it waits.', no: { oven: 'It can place this order, but not cook it. It sends the job on to another station.' } },
+      { text: 'Train a small model', to: 'grill', yes: 'Another one for the graphics card, as long as I’m not in the middle of a game.', no: { oven: 'It can place this order, but not cook it. It sends the job on to another station.' } },
     ];
     const NO: Record<string, string> = {
       counter: 'It could, but the point is to keep the Counter light.',
@@ -169,17 +169,23 @@ export function startLabs() {
   const grill = $('grill-lab');
   if (grill) {
     const steps = [...grill.querySelectorAll('li')], count = grill.querySelector<HTMLElement>('[data-count]')!, screen = grill.querySelector<HTMLElement>('.fp-grill-screen')!, run = grill.querySelector<HTMLButtonElement>('[data-run]')!;
+    const status = grill.querySelector<HTMLElement>('[data-status]')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
     const FRAMES = 412, STILLS = 12, wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const show = (frame: number) => { const i = Math.min(STILLS - 1, Math.floor((frame / FRAMES) * STILLS)); screen.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${(Math.floor(i / 4) / 2) * 100}%`; count.textContent = `${frame} of ${FRAMES} frames`; };
-    const at = (n: number) => steps.forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'doing' : ''; });
+    const at = (n: number) => {
+      steps.forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'doing' : ''; });
+      status.textContent = steps[n]?.firstChild?.textContent?.trim() ?? 'Done. The frames are back, and the Grill is free.';
+    };
     run.addEventListener('click', async () => {
-      run.disabled = true; screen.classList.add('off');
+      if (run.getAttribute('aria-disabled') === 'true') return;
+      run.setAttribute('aria-disabled', 'true'); screen.classList.add('off');
       at(0); await wait(650); at(1); await wait(850); at(2);
       screen.classList.remove('off');
-      for (let f = 1; f <= FRAMES; f += 6) { show(f); await wait(70); }
+      if (calm.matches) await wait(1500);
+      else for (let f = 1; f <= FRAMES; f += 6) { show(f); await wait(70); }
       show(FRAMES); at(3); await wait(800); at(4); await wait(600); at(5);
       count.textContent = `${FRAMES} frames`;
-      run.disabled = false; run.textContent = 'Send it again';
+      run.setAttribute('aria-disabled', 'false'); run.textContent = 'Send it again';
     });
   }
 
@@ -200,18 +206,19 @@ export function startLabs() {
       const H = 152;
       const mid = W / 2;
       const base = 114;
+      const PX = 9; // of the drawing, for one unit
       const pts = (sd: number, maxH: number) => {
         const list: string[] = [];
         for (let x = 20; x <= W - 20; x += 4) {
-          const z = (x - mid) / (sd * 14);
+          const z = (x - mid) / (sd * PX);
           const y = base - maxH * Math.exp(-0.5 * z * z);
           list.push(`${x},${y.toFixed(1)}`);
         }
         return list.join(' ');
       };
-      const popPts = pts(6.2, 40);
+      const popPts = pts(12, 34);
       const sePts = pts(se, Math.min(92, 42 + (6 - se) * 11));
-      const spreadPx = Math.min(180, se * 14);
+      const spreadPx = se * PX;
       svg.innerHTML = `
         <line x1="20" y1="${base}" x2="${W - 20}" y2="${base}" stroke="#2d343e" stroke-width="1"/>
         <line x1="${mid}" y1="16" x2="${mid}" y2="${base}" stroke="#2d343e" stroke-dasharray="3 4"/>
@@ -224,33 +231,38 @@ export function startLabs() {
         <text x="${mid}" y="146" fill="#9bb4ce" font-family="JetBrains Mono, monospace" font-size="14" text-anchor="middle">±1 SE = ±${se.toFixed(2)}</text>
       `;
     };
-    slider.addEventListener('input', renderCurve);
     renderCurve();
 
     const HINTS = ['Look at where n sits in the formula.', 'SE is σ / √n. To cut it in half, √n has to double.', 'So you need a new n with √new = 2√n. Square both sides. That was the last hint.'];
     const log = $('pr-log'), hintBtn = $('pr-hint');
-    let hints = 0, tries = 0, done = false;
-    hintBtn.addEventListener('click', () => {
-      $('pr-fb').textContent = HINTS[hints++];
-      if (hints === HINTS.length) hintBtn.hidden = true;
-      else hintBtn.textContent = 'Another hint';
-    });
-    $('pr-opts')?.addEventListener('click', (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>('.fp-pr-opt');
-      if (!btn) return;
-      $('pr-opts').querySelectorAll('.fp-pr-opt').forEach((b) => b.classList.remove('right', 'wrong'));
-      const times = Number(btn.dataset.times), n = Number(slider.value), from = (12 / Math.sqrt(n)).toFixed(2), to = (12 / Math.sqrt(n * times)).toFixed(2);
-      btn.classList.add(times === 4 ? 'right' : 'wrong');
+    let hints = 0, tries = 0, done = false, chosen = 0;
+    const note = () => {
+      if (!tries) return;
+      log.hidden = false;
+      log.textContent = `Prentis writes down: ${done ? 'solved' : 'not solved yet'}, ${tries} ${tries === 1 ? 'try' : 'tries'}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}.`;
+    };
+    const reply = () => {
+      const n = Number(slider.value), from = (12 / Math.sqrt(n)).toFixed(2), to = (12 / Math.sqrt(n * chosen)).toFixed(2);
       $('pr-fb').textContent = {
         4: `Right. n sits inside the square root, so four times n halves the standard error: ${from} becomes ${to}.`,
         2: `Not quite. Twice n only divides it by √2: ${from} becomes ${to}.`,
         0.5: `That goes the other way. With half of n the standard error grows: ${from} becomes ${to}.`,
         8: `Too much. Eight times n divides it by √8: ${from} becomes ${to}.`,
-      }[times]!;
-      if (done) return;
-      tries++; done = times === 4; hintBtn.hidden ||= done;
-      log.hidden = false;
-      log.textContent = `Prentis writes down: ${done ? 'solved' : 'not solved yet'}, ${tries} ${tries === 1 ? 'try' : 'tries'}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}.`;
+      }[chosen]!;
+    };
+    slider.addEventListener('input', () => { renderCurve(); if (chosen) reply(); });
+    hintBtn.addEventListener('click', () => {
+      $('pr-fb').textContent = HINTS[hints++]; chosen = 0; note();
+      if (hints === HINTS.length) { hintBtn.hidden = true; $('pr-opts').querySelector<HTMLElement>('.fp-pr-opt')!.focus({ preventScroll: true }); }
+      else hintBtn.textContent = 'Another hint';
+    });
+    $('pr-opts')?.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('.fp-pr-opt');
+      if (!btn || done) return;
+      $('pr-opts').querySelectorAll('.fp-pr-opt').forEach((b) => b.classList.remove('right', 'wrong'));
+      chosen = Number(btn.dataset.times); tries++; done = chosen === 4; hintBtn.hidden ||= done;
+      btn.classList.add(done ? 'right' : 'wrong');
+      reply(); note();
     });
   })();
 
@@ -278,19 +290,21 @@ export function startLabs() {
       }
       from = [x, y];
     };
-    grid.addEventListener('pointerdown', (e) => { painting = true; from = [e.clientX, e.clientY]; line(e.clientX, e.clientY); });
+    grid.addEventListener('pointerdown', (e) => { if (e.button) return; painting = true; grid.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY]; line(e.clientX, e.clientY); });
     grid.addEventListener('pointermove', (e) => { if (painting) line(e.clientX, e.clientY); });
-    for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, () => (painting = false));
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) grid.addEventListener(end, () => (painting = false));
     // And with the keyboard: arrows move, Space paints
     let spot = 0;
+    const where = $('pix-where'), named = (color = '') => $('pix-swatches').querySelector(`[data-color="${color}"]`)!.getAttribute('aria-label')!.replace('Eraser', 'Empty');
+    const tell = () => { where.textContent = `Row ${Math.floor(spot / 10) + 1}, column ${(spot % 10) + 1}. ${named(cells[spot].dataset.on)}.`; };
     const mark = (on: boolean) => cells.forEach((c, i) => c.classList.toggle('here', on && i === spot));
     grid.tabIndex = 0;
     grid.addEventListener('focus', () => mark(grid.matches(':focus-visible')));
     grid.addEventListener('blur', () => mark(false));
     grid.addEventListener('keydown', (e) => {
       const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      if (go) { const x = (spot % 10) + go[0], y = Math.floor(spot / 10) + go[1]; if (x >= 0 && x < 10 && y >= 0 && y < 10) spot = y * 10 + x; mark(true); }
-      else if (e.key === ' ' || e.key === 'Enter') paint(cells[spot]);
+      if (go) { const x = (spot % 10) + go[0], y = Math.floor(spot / 10) + go[1]; if (x >= 0 && x < 10 && y >= 0 && y < 10) spot = y * 10 + x; mark(true); tell(); }
+      else if (e.key === ' ' || e.key === 'Enter') { paint(cells[spot]); tell(); }
       else return;
       e.preventDefault(); e.stopPropagation();
     });
@@ -311,7 +325,7 @@ export function startLabs() {
     $('pix-clear').addEventListener('click', () => { clear(); say.textContent = 'A clean canvas.'; });
     $('pix-next').addEventListener('click', () => {
       prompt = PROMPTS[(PROMPTS.indexOf(prompt) + 1) % PROMPTS.length];
-      $('pix-prompt').textContent = prompt; clear(); say.textContent = 'Don’t tell the judge.';
+      $('pix-prompt').textContent = prompt; clear(); say.textContent = `Now paint ${prompt}. Don’t tell the judge.`;
     });
     $('pix-judge').addEventListener('click', () => {
       const on = cells.map((c) => Boolean(c.dataset.on)), colors = new Set(cells.map((c) => c.dataset.on).filter(Boolean)).size;
@@ -371,14 +385,22 @@ export function startLabs() {
     let read = 0;
     const list = new Intl.ListFormat('en');
     $('spr-text').addEventListener('click', () => {
-      const [text, yes, maybe] = CHAT[read++ % CHAT.length];
+      // A message only comes if the numbers have room for it. After the last one it starts over
+      const fits = (el: HTMLInputElement, by: number) => Number(el.value) + by >= Number(el.min) && Number(el.value) + by <= Number(el.max);
+      while (read < CHAT.length && !(fits(yesEl, CHAT[read][1]) && fits(maybeEl, CHAT[read][2]))) read++;
+      if (read === CHAT.length) {
+        read = 0; yesEl.value = yesEl.defaultValue; maybeEl.value = maybeEl.defaultValue; update();
+        $('spr-say').textContent = calm; $('spr-text').textContent = 'Check the group chat';
+        return;
+      }
+      const [text, yes, maybe] = CHAT[read++];
       yesEl.value = String(Number(yesEl.value) + yes); maybeEl.value = String(Number(maybeEl.value) + maybe);
       const changes = update();
       $('spr-say').textContent = `${text} ${changes.length ? `Now you ${yes + maybe / 2 < 0 ? 'only ' : ''}need ${list.format(changes)}.` : yes || maybe ? 'You already have enough of everything.' : 'Ice. The answer is always ice.'}`;
-      $('spr-text').textContent = 'Check it again';
+      $('spr-text').textContent = read === CHAT.length ? 'Start over' : 'Check it again';
     });
-    yesEl.addEventListener('input', update);
-    maybeEl.addEventListener('input', update);
+    const calm = $('spr-say').textContent;
+    for (const el of [yesEl, maybeEl]) el.addEventListener('input', () => { update(); $('spr-say').textContent = calm; });
     update();
   })();
 
@@ -450,7 +472,7 @@ export function startLabs() {
       statusEl.classList.remove('pwn', 'safe', 'won');
       if (patched && raw.length >= 16) {
         statusEl.classList.add('safe');
-        statusEl.textContent = `Fixed. strncpy() stopped after 15 bytes, so the return address is still ${eipVal} and the vault stays shut.`;
+        statusEl.textContent = `Fixed. The copy stops after 15 bytes and a zero, so the return address is still ${eipVal} and the vault stays shut.`;
       } else if (eipVal === '0x44434241') {
         statusEl.classList.add('won');
         statusEl.textContent = 'vault() is open. Twenty bytes to get there, then its address, lowest byte first. Now fix the code.';
@@ -509,7 +531,7 @@ export function startLabs() {
       const cnt = r.querySelector('.count');
       if (cnt) cnt.textContent = '1';
       const n = rowsC.filter((x) => x.classList.contains('wrote')).length;
-      $('cow-say').textContent = n === 6 ? 'All six are copied now. Most programs never get this far: they start another program and throw these pages away.' : `The child wrote to page ${i}, so the kernel copied ${n === 1 ? 'that one page' : 'that one too'}. ${n === 1 ? 'A plain fork would have copied all six.' : `${6 - n} still shared.`}`;
+      $('cow-say').textContent = n === 6 ? 'All six are copied now. In a shell it rarely gets this far: the child starts another program and throws these pages away.' : `The child wrote to page ${i}, so the kernel copied ${n === 1 ? 'that one page' : 'that one too'}. ${n === 1 ? 'A plain fork would have copied all six.' : `${6 - n} still shared.`}`;
       $('cow-btn').textContent = n === 6 ? 'Fork again' : 'Write to a page';
     }
     rowsC.forEach((r, i) => {
@@ -566,9 +588,9 @@ export function startLabs() {
         return say(role === 'staff' ? (step ? 'It’s in your list now.' : 'Nothing in your list yet.') : 'Back to class.');
       }
       if (b.dataset.do === 'report') {
-        if (step === 3) { step = 0; history.replaceChildren(); }
-        if (step) return say('Somebody already did. You can see where it is on the right.');
         if (role !== 'student') return say('In this story, a student has to notice it first.');
+        if (step === 3) { step = 0; history.replaceChildren(); }
+        if (step) return say('Somebody already did. The history shows how far it is.');
         step = 1; note('Reported by a student'); say('It’s on the list. Now it’s up to the staff.');
       } else if (role === 'student') say('Only staff can do that. Good try.');
       else if (!step) say('Nobody has reported it yet.');
@@ -591,7 +613,7 @@ export function startLabs() {
       ruf.querySelector('[data-count]')!.textContent = since ? '1 person' : '0 people';
       enter.textContent = since ? 'Check out' : 'Check in'; renew.disabled = !since;
     };
-    const leave = (why: string) => { clearInterval(clock); since = 0; show(); say(why); };
+    const leave = (why: string) => { clearInterval(clock); since = 0; if (document.activeElement === renew) enter.focus({ preventScroll: true }); show(); say(why); };
     const tick = () => {
       const now = performance.now(), left = until - now, minutes = Math.floor((now - since) / MINUTE), h = Math.floor(minutes / 60);
       ruf.querySelector('[data-time]')!.textContent = `studying for ${h ? `${h} h ` : ''}${minutes % 60} min`;

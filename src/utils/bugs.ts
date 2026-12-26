@@ -9,39 +9,39 @@ const SLIPS: Record<string, Slip[]> = {
   'home:intro': [
     { at: 'He will', add: 'not' },
     { at: 'and yes, that’s my real name', add: '(it’s not)' },
-    { at: 'to turn it', add: 'off' },
+    { at: 'mostly operating systems and security', add: 'questions I forgot' },
   ],
   'home:writing': [{ at: 'The disk fills up,', add: 'the stove catches fire,' }],
   'proj:xv6': [
-    { at: 'I added about 20 system calls', add: 'by accident' },
-    { at: 'parent and child share the same memory', add: 'and never speak again' },
-    { at: 'The driver adds packets at the tail,', add: 'loses them,' },
+    { at: 'It boots', add: '(sometimes)' },
+    { at: 'parent and child use the same pages of memory', add: 'and never speak again' },
+    { at: 'I had to read Intel’s manual', add: 'out loud' },
   ],
   'proj:cookos': [
-    { at: 'I have nine workspaces, each with one job', add: '(napping)' },
-    { at: 'raycast turns Caps Lock into a shortcut key', add: 'and me into a pumpkin' },
-    { at: 'It will take long jobs and backups,', add: 'then naps,' },
+    { at: 'Nine workspaces, each with one job', add: '(napping)' },
+    { at: 'Agents open pull requests', add: 'and beers' },
+    { at: 'a server at home that never sleeps', add: 'or calls' },
   ],
   'proj:prentis': [
     { at: 'with the answers hidden', add: 'forever' },
-    { at: 'keeps a log of your attempts', add: 'to laugh at' },
+    { at: 'logs your attempts', add: 'to laugh at' },
   ],
   'proj:pixle': [
-    { at: 'undo, redo and a fill bucket', add: 'of water' },
-    { at: 'Friends join with a four-character room code', add: 'and a blood oath' },
+    { at: 'Great art', add: '(it’s a stick figure)' },
+    { at: 'A four-character code', add: 'and a blood oath' },
   ],
   'proj:spread': [
-    { at: 'Guests never sign in', add: 'or show up' },
-    { at: 'like 8 buns or 12 cans', add: 'of regret' },
+    { at: 'The host can edit the split', add: 'and the guests' },
+    { at: 'they come in packs of eight', add: 'regrets' },
     { at: 'Guests reply without an account', add: 'or pants' },
   ],
   'proj:stackcraft': [
-    { at: 'so nothing runs on your machine', add: 'ever again' },
-    { at: 'It starts with a single off-by-one', add: 'or two' },
+    { at: 'watch your bytes land on the stack', add: 'and cry' },
+    { at: 'It starts with a single byte', add: 'or two' },
   ],
   'proj:agent-tooling': [
-    { at: 'it is rolled back and never published', add: '(probably)' },
-    { at: 'Open source, built with Bun', add: 'and hope' },
+    { at: 'nothing is published', add: '(probably)' },
+    { at: 'Runs by itself every morning', add: 'around the block' },
   ],
   'proj:campusfix': [
     { at: 'JUnit tests', add: 'that all fail' },
@@ -49,7 +49,7 @@ const SLIPS: Record<string, Slip[]> = {
   ],
   'proj:ruf-house': [
     { at: 'Check-ins show up for everyone right away', add: 'or by Tuesday' },
-    { at: 'It checks you out', add: ', judges you' },
+    { at: 'your browser reminds you first', add: ', loudly' },
   ],
   'post:welcome-to-the-kitchen': [
     { at: 'which I keep fast and uncluttered', add: '(it is neither)' },
@@ -57,14 +57,14 @@ const SLIPS: Record<string, Slip[]> = {
     { at: 'and each one has a job', add: 'interview' },
   ],
   'build:recent': [
-    { at: 'scripts that run my Mac', add: 'into the ground' },
+    { at: 'my gaming PC work as one', add: 'more excuse to game' },
     { at: 'Checks job boards every morning', add: ', sighs,' },
-    { at: 'the shopping list and cost split', add: 'the group and' },
+    { at: 'that starts with one link', add: 'and ends in tears' },
   ],
   'build:models': [{ at: 'My laptop updates these numbers', add: 'by guessing' }],
   'about:bio': [
-    { at: 'Email is', add: 'not' },
-    { at: 'The work I like', add: 'least' },
+    { at: 'the low level pulled me in', add: 'and won’t let go' },
+    { at: 'I came here to learn how to build AI', add: ', or to be replaced by it' },
   ],
   'about:skills': [
     { at: 'x86 Assembly', add: '(for fun)' },

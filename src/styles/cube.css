@@ -138,6 +138,8 @@
   .cube-live .fp-proj-grid { transform-style: preserve-3d; }
   .cube-live .fp-pane,
   .cube-live .fp-pane.focused { background: none; box-shadow: none; }
+  /* The glass comes up over 600ms. Until then the page keeps its own dark, or the text would lie on the sky */
+  .cube-fresh .fp-room.active .fp-pane { animation: pane-gone 600ms both; }
   .cube-live .fp-pane::after,
   .cube-live .fp-outline,
   .cube-live .fp-intro-ridge,
@@ -481,3 +483,4 @@ html[data-cube]:not([data-cube='page']) .fp-keys-normal > span:nth-of-type(n+2) 
 }
 /* The line of keys only where there is room for it next to the cube. The rest is a button, or in Shortcuts */
 @media (min-width: 861px) and (max-width: 1599px), (min-width: 861px) and (max-aspect-ratio: 17/10) { .fp-keys-normal > span:nth-of-type(n+3):not(.status-r *) { display: none; } }
+@keyframes pane-gone { from { background-color: var(--pf-soot); } }

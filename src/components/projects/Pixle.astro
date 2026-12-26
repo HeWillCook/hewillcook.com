@@ -25,6 +25,7 @@ import Works from './Works.astro';
   </div>
   <div class="fp-pix-lab">
     <div class="fp-pix-grid" id="pix-grid" role="application" aria-roledescription="pixel canvas" aria-label="10 by 10 pixel canvas. Arrow keys move, Space paints."></div>
+    <p class="fp-lab-sr" id="pix-where" aria-live="polite"></p>
     <div class="fp-pix-ctrl">
       <p class="fp-lab-say">
         Pick a color, then click or drag. The arrow keys and Space work too.
@@ -52,7 +53,7 @@ import Works from './Works.astro';
 <Learned of={[
   ['Ask for a guess before giving the answer.', 'A judge that knows the prompt can find it in almost any drawing. So Haiku has to say what it sees first, and only then hears what you were asked to paint.'],
   ['Don’t trust the browser.', 'The server checks every pixel, runs the clock, and keeps everyone else’s canvas hidden until the round is over.'],
-  ['Cap anything that costs money.', 'Every score is a paid AI call, so the whole game shares a budget of 2,000 a day.'],
+  ['Cap anything that costs money.', 'Judging one painting takes two AI calls, so the whole game shares a budget of 2,000 calls a day.'],
 ]} />
 
 <Works of={[

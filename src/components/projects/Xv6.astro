@@ -8,7 +8,7 @@ import Works from './Works.astro';
 ---
 
 <Hero when="Fall 2026, on my own, for CS 3210" tools={['C', 'x86', 'QEMU', 'GDB', 'PCI / MMIO / DMA', 'tcpdump']} links={[]}>
-  <p>xv6 is a small Unix that MIT wrote for teaching. It boots, runs a shell, and leaves out nearly everything else. I put some of it in: threads, copy-on-write fork, a priority scheduler, about 20 system calls and a driver for Intel’s e1000 network card. It came to a little over 2,000 lines of C.</p>
+  <p>xv6 is a small Unix that MIT wrote for teaching. It boots and runs a shell, and a lot is left out on purpose. I put some of it in: threads, copy-on-write fork, a priority scheduler, about 20 system calls and a driver for Intel’s e1000 network card. It came to a little over 2,000 lines of C.</p>
   <p>Two of those parts are below. Go ahead and break them.</p>
 </Hero>
 
@@ -34,7 +34,7 @@ import Works from './Works.astro';
       <h3><span class="fp-ldot" style="--lc:#68c7e8"></span>Fork without copying</h3>
     </div>
     <p class="fp-lab-say">
-      After <code>fork()</code>, parent and child share every page of memory. A
+      After <code>fork()</code>, parent and child use the same pages of memory. A
       page is copied only when one of them writes to it. Click a page on the
       child’s side.
     </p>
@@ -48,7 +48,7 @@ import Works from './Works.astro';
 
 <Learned of={[
   ['Design first, then code.', 'My first copy-on-write fork got so complicated that I stopped for the day. The next morning I started over with a simpler design and finished in a few hours. No project has shaped me more.'],
-  ['One keyword can be the whole bug.', 'The network card changes memory by itself. Without <code>volatile</code>, the compiler assumes nobody else touches that memory and keeps using an old value. I learned that the hard way. You can take it out of the ring above and see.'],
+  ['One keyword can be the whole bug.', 'The network card changes memory by itself. Without <code>volatile</code>, the compiler may assume nobody else touches that memory, and go on using an old value. I learned that the hard way. You can take it out of the ring above and see.'],
   ['The manual is most of the work.', 'Before I could send a packet, I had to read Intel’s manual and write an <code>lspci</code> system call just to find the card. By the end, two xv6 machines were sending packets to each other.'],
 ]} />
 
